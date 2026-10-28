@@ -1,0 +1,329 @@
+{
+  "checked": {
+    "artifact_identity": "5e92f9bda8725b92ec86eec5c5c122147ce913c5042a07c729c48c567f5d74dd",
+    "base": "a5246ca1f695a2e3c725e36f80687a548acba960",
+    "diff_identity": "1466ce7ca1cf88ef81fe989b0838d742f1ce60133f0ddb05ad124e8b1c61521f",
+    "files": {
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrSettingsPersistenceTest.kt": {
+        "kind": "file",
+        "sha256": "c1c542027aca3579a2fd3b3101a1e8c55d66a6f8ea608a1526d2f269de875bcb"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ocr/OcrSettingsPrivacyTest.kt": {
+        "kind": "file",
+        "sha256": "0b270e91edf24b07f9d635919cc7207c23f3f8e07342f9443c8a35268c023b24"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/OcrSettings.kt": {
+        "kind": "file",
+        "sha256": "54a69f72edef3de1723baeb117b6bd7df6f37b44db15371b5701bee360de1f2c"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/AiInfrastructureModule.kt": {
+        "kind": "file",
+        "sha256": "b20f00b203bae8e76311afe5e46077e3210a8d5cc2fb897e9f9d698a790ce0ad"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/DataStoreOcrSettingsRepository.kt": {
+        "kind": "file",
+        "sha256": "7b93f59f95c6a45a0fe52ac289edfb6ab567f1e05d3e771d8ea8b03937f9097a"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrConfigurationService.kt": {
+        "kind": "file",
+        "sha256": "b2afd2fd39b33299987d84814ad55f98e1d1b10c2a0812ffb74ecf33486e94f9"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/navigation/FoodYouAppNavHost.kt": {
+        "kind": "file",
+        "sha256": "ebf0db621d480393b98e7de11ca8b518430a70c0a60c3bed9661f24b174de0d8"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/UiModule.kt": {
+        "kind": "file",
+        "sha256": "77e1b2cfc46c89e8e6043e69aebed8964d1c0392fdd378dbdbe9f29b45a3022b"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/OcrSettingsListItem.kt": {
+        "kind": "file",
+        "sha256": "974d9c4d4f24bd19e53586b875f73ee676e578f5968c02a9819581710ad23411"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/SettingsScreen.kt": {
+        "kind": "file",
+        "sha256": "c035dc12cdfdf003748147d33479bc2fdf09080d9f348f6ffd50d6f1682b7585"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ocr/OcrSettingsModule.kt": {
+        "kind": "file",
+        "sha256": "390d7da5e58abb2edbdcc7c1d8d174ff7ab23fa2905f057a027a03aec0ed21df"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ocr/OcrSettingsScreen.kt": {
+        "kind": "file",
+        "sha256": "c224464b486e539f43b7ba78eb8d54397ca1c05d90805719147bf43d631ed0b6"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ocr/OcrSettingsViewModel.kt": {
+        "kind": "file",
+        "sha256": "9db24b8ed3e378d2811627f74ed6fd239ba7efeb6e1f36695a2cc685b61de579"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrSettingsTest.kt": {
+        "kind": "file",
+        "sha256": "e2e130ced5384a3199780b82e77836ceb3075ab0737418ca055040069594434a"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "72c6e58e0603e12c203c12e836567aaf4152ba63ec91582dcf32d2ab8eb28f3c"
+      },
+      "shared/resources/src/commonMain/composeResources/values/ocr_settings.xml": {
+        "kind": "file",
+        "sha256": "8afa8f76d7b1cbe64b210b662576cbc33ab1c543adc04a7dd0249fdaece91436"
+      }
+    },
+    "head": "a5246ca1f695a2e3c725e36f80687a548acba960"
+  },
+  "commit_authority": "Owner requested per-Story build, running and commit-log --commit on2026-10-29",
+  "commit_policy": "single",
+  "decisions": [
+    "Owner authorized per-Story commit-log --commit after build/runtime.",
+    "OCRdefaultoff; onlycandidateOCR.space available, finalprovider choice/key remain pending.",
+    "Story32 localfunctionalacceptance is complete; live reachability/accuracy explicitlyunrun as permitted by its verification clause; no liveclaim.",
+    "Upon32closure:33M2closed+10B=43; generation3milestone2release5 retained;code146."
+  ],
+  "delivery": {
+    "artifact_identity": "0f7c43e75f8f2d531f6b2666967046e6da2fc6a300356be508d462abf4854cd6",
+    "base": "a5246ca1f695a2e3c725e36f80687a548acba960",
+    "committed_files": {
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrSettingsPersistenceTest.kt": {
+        "git_blob": "ecf0f06d0519e7f30aa3e8f4772a90a60218e5a4",
+        "kind": "file"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ocr/OcrSettingsPrivacyTest.kt": {
+        "git_blob": "0cac20959eb5a5ae48cf7ed3a3a6731fa828afb2",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/OcrSettings.kt": {
+        "git_blob": "e236e55c3f42f8f868cfaf2c8e4b9d05fe204a50",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/AiInfrastructureModule.kt": {
+        "git_blob": "a6f23610ea12ca4649ec1224cf3f25ba6f2c9560",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/DataStoreOcrSettingsRepository.kt": {
+        "git_blob": "b11a5f5fa572c96401588c25060a8661853022d1",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrConfigurationService.kt": {
+        "git_blob": "58a8b9da3e0167d905ce3076d4f98cf6924c71f7",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/navigation/FoodYouAppNavHost.kt": {
+        "git_blob": "6e232b19792e54068b69ecba5922d671e1455e9b",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/UiModule.kt": {
+        "git_blob": "4b05dedf843830c76383ebdeeea48d32e4b9e37d",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/OcrSettingsListItem.kt": {
+        "git_blob": "e9b5dd36b17d1b380d09d9e1938f6ed5fd5e580d",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/SettingsScreen.kt": {
+        "git_blob": "d8c3752096c6cab4ffe3974d2a5e88eb7cba5122",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ocr/OcrSettingsModule.kt": {
+        "git_blob": "a8b6c120def807f0907bf5c4f2e8ac59c0ad7a41",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ocr/OcrSettingsScreen.kt": {
+        "git_blob": "2e4d1122ed36cec20e633d5cc0fab03fae80b201",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ocr/OcrSettingsViewModel.kt": {
+        "git_blob": "ca34dd9f8d5d375cda6a776561228748ed56d87f",
+        "kind": "file"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrSettingsTest.kt": {
+        "git_blob": "adca5d0a28789c9b376fca55a6f747b3743f69fa",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "git_blob": "743a94e779a2da52cc2e5b1fa84ed2cc8cdebe9d",
+        "kind": "file"
+      },
+      "context/design.md": {
+        "git_blob": "bda5d94fa38cce4b1834f8333a67866442e44fc6",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-2/story-32-ocr-settings/plan.md": {
+        "git_blob": "b3a98ee37e2e194a5b5d6b6894d7543d15c18b93",
+        "kind": "file"
+      },
+      "context/milestones/milestone-2.md": {
+        "git_blob": "be6fa915b6f090ae89636afa67163e2605422770",
+        "kind": "file"
+      },
+      "gradle/libs.versions.toml": {
+        "git_blob": "e8a06fbd29e31aa2d08cf790a5671e104d036a11",
+        "kind": "file"
+      },
+      "shared/resources/src/commonMain/composeResources/values/ocr_settings.xml": {
+        "git_blob": "a589e5eb42cd27bda5c6be98b3dbfa10ae97e9ec",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "7ff5710ccb476c67669edeee815fc505b644ad5e5d0c6e9698c79addaa680a39",
+    "files": {
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrSettingsPersistenceTest.kt": {
+        "kind": "file",
+        "sha256": "c1c542027aca3579a2fd3b3101a1e8c55d66a6f8ea608a1526d2f269de875bcb"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ocr/OcrSettingsPrivacyTest.kt": {
+        "kind": "file",
+        "sha256": "0b270e91edf24b07f9d635919cc7207c23f3f8e07342f9443c8a35268c023b24"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/OcrSettings.kt": {
+        "kind": "file",
+        "sha256": "54a69f72edef3de1723baeb117b6bd7df6f37b44db15371b5701bee360de1f2c"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/AiInfrastructureModule.kt": {
+        "kind": "file",
+        "sha256": "b20f00b203bae8e76311afe5e46077e3210a8d5cc2fb897e9f9d698a790ce0ad"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/DataStoreOcrSettingsRepository.kt": {
+        "kind": "file",
+        "sha256": "7b93f59f95c6a45a0fe52ac289edfb6ab567f1e05d3e771d8ea8b03937f9097a"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrConfigurationService.kt": {
+        "kind": "file",
+        "sha256": "b2afd2fd39b33299987d84814ad55f98e1d1b10c2a0812ffb74ecf33486e94f9"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/navigation/FoodYouAppNavHost.kt": {
+        "kind": "file",
+        "sha256": "ebf0db621d480393b98e7de11ca8b518430a70c0a60c3bed9661f24b174de0d8"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/UiModule.kt": {
+        "kind": "file",
+        "sha256": "77e1b2cfc46c89e8e6043e69aebed8964d1c0392fdd378dbdbe9f29b45a3022b"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/OcrSettingsListItem.kt": {
+        "kind": "file",
+        "sha256": "974d9c4d4f24bd19e53586b875f73ee676e578f5968c02a9819581710ad23411"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/SettingsScreen.kt": {
+        "kind": "file",
+        "sha256": "c035dc12cdfdf003748147d33479bc2fdf09080d9f348f6ffd50d6f1682b7585"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ocr/OcrSettingsModule.kt": {
+        "kind": "file",
+        "sha256": "390d7da5e58abb2edbdcc7c1d8d174ff7ab23fa2905f057a027a03aec0ed21df"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ocr/OcrSettingsScreen.kt": {
+        "kind": "file",
+        "sha256": "c224464b486e539f43b7ba78eb8d54397ca1c05d90805719147bf43d631ed0b6"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ocr/OcrSettingsViewModel.kt": {
+        "kind": "file",
+        "sha256": "9db24b8ed3e378d2811627f74ed6fd239ba7efeb6e1f36695a2cc685b61de579"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrSettingsTest.kt": {
+        "kind": "file",
+        "sha256": "e2e130ced5384a3199780b82e77836ceb3075ab0737418ca055040069594434a"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "kind": "file",
+        "sha256": "c8a516f81e1925039d999aed49bc41b2912c95f422def956ac769740d3ab29af"
+      },
+      "context/design.md": {
+        "kind": "file",
+        "sha256": "2008a52f23761039ee39ca0a58573a8983068e9168f9f19d611feac5fa63c10c"
+      },
+      "context/implementation-plans/milestone-2/story-32-ocr-settings/plan.md": {
+        "kind": "file",
+        "sha256": "b96253319fb860e72a1902b4838930dcf17387c8b0b6ca63511018d1878c9b80"
+      },
+      "context/milestones/milestone-2.md": {
+        "kind": "file",
+        "sha256": "97c22d5fee8dbdaba2c4150ced61fc89a01392d08c87b5569123fa528ead9235"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "72c6e58e0603e12c203c12e836567aaf4152ba63ec91582dcf32d2ab8eb28f3c"
+      },
+      "shared/resources/src/commonMain/composeResources/values/ocr_settings.xml": {
+        "kind": "file",
+        "sha256": "8afa8f76d7b1cbe64b210b662576cbc33ab1c543adc04a7dd0249fdaece91436"
+      }
+    },
+    "head": "a5246ca1f695a2e3c725e36f80687a548acba960"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "5e92f9bda8725b92ec86eec5c5c122147ce913c5042a07c729c48c567f5d74dd",
+        "command": ".\\gradlew.bat --no-daemon :app:testDebugUnitTest --tests com.maksimowiczm.foodyou.ai.infrastructure.OcrSettingsTest :app:assembleDebug :app:assembleDebugAndroidTest",
+        "details": "JDK21;11tests zero failures/errors/skips; BUILD SUCCESSFUL1m22s; story32-build3.log",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "5e92f9bda8725b92ec86eec5c5c122147ce913c5042a07c729c48c567f5d74dd",
+        "command": ".\\harness\\ui-name-coverage\\run.ps1",
+        "details": "0unnamed/0duplicate; harness/ui-name-coverage/runs/20261028T224153708789Z/report.json; production UI unchanged afterward",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "5e92f9bda8725b92ec86eec5c5c122147ce913c5042a07c729c48c567f5d74dd",
+        "command": "adb shell am instrument -w -r -e class com.maksimowiczm.foodyou.ai.infrastructure.OcrSettingsPersistenceTest,com.maksimowiczm.foodyou.app.ui.settings.ocr.OcrSettingsPrivacyTest io.github.jarrydadaens.foodus.dev.test/androidx.test.runner.AndroidJUnitRunner",
+        "details": "SamsungSM-A057F/API35;OK6tests29.813s; synthetic settings/private file only; actual held-source export both inspector modes",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "5e92f9bda8725b92ec86eec5c5c122147ce913c5042a07c729c48c567f5d74dd",
+        "command": "Inspect synthetic key-field captures, before/after reveal, inspector and recreation",
+        "details": "Coordinator visually inspected four representative PNGs in app/build/story32-visuals; bullets bydefault/remasking, synthetic key only on explicitreveal, eyecontrol clear; no owner content",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "5e92f9bda8725b92ec86eec5c5c122147ce913c5042a07c729c48c567f5d74dd",
+        "command": "adb shell am start -W -n dev/MainActivity; adb shell pidof dev; copy metadata-selected app APK to both authorized destinations and compare SHA-256",
+        "details": "{\"processAlive\":\"PASS\",\"verifiedDestinations\":2,\"version\":\"3.2.43.5-dev\",\"phoneLaunch\":\"PASS\",\"apk\":\"foodus-dev-3_2_43_5.apk\",\"sha256\":\"6c66c6ee1ea5879448ebc35d41d7a96ad1db3fe402dcb5b9cabf2bbcf3132f81\",\"versionCode\":146,\"phoneInstall\":\"PASS\",\"nativeTests\":6}",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "5e92f9bda8725b92ec86eec5c5c122147ce913c5042a07c729c48c567f5d74dd",
+        "command": "Inspect generated BuildConfig credential presence without printing its value",
+        "details": "AI fallback key confirmed blank; no OCR BuildConfig fallback exists",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Owner authorized per-Story commit-log --commit after build/runtime.",
+      "OCRdefaultoff; onlycandidateOCR.space available, finalprovider choice/key remain pending.",
+      "Story32 localfunctionalacceptance is complete; live reachability/accuracy explicitlyunrun as permitted by its verification clause; no liveclaim.",
+      "Upon32closure:33M2closed+10B=43; generation3milestone2release5 retained;code146."
+    ],
+    "review": {
+      "artifact_identity": "5e92f9bda8725b92ec86eec5c5c122147ce913c5042a07c729c48c567f5d74dd",
+      "details": "Source/configuration/recorded checks reviewed; final16-file manifest633a4a42c8ce5a2c7c5e72041b1245e25dc02a08d1fb3a659d307a941791746a",
+      "outcome": "PASS",
+      "reviewer": "/root/review32"
+    },
+    "review_required": true
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+      "kind": "file",
+      "sha256": "76178ad031c1336dff5af56575a0fc86010337231e569303649f708b54d21cf7"
+    },
+    "context/design.md": {
+      "kind": "file",
+      "sha256": "5257cce35bdc5cee8206b40cf830c1667d74e6b377fa4729731516cbbba660d4"
+    },
+    "context/implementation-plans/milestone-2/story-32-ocr-settings/plan.md": {
+      "kind": "file",
+      "sha256": "b67eebf898a5dc623dd988ec0081f3c16a69981fca382c5ba7e14245b4c62738"
+    },
+    "context/milestones/milestone-2.md": {
+      "kind": "file",
+      "sha256": "92cf209c66ebd2093364aaa72566f47a03cd1515c3bcf49e8e0353455cfe8e5f"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-2-ocr-sequential/story-32-receipt.json",
+  "repo": "D:\\forked-projects\\FoodYou",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-2.md#story-32",
+  "transaction_id": "1761b510dfce4aabb29d6ba7128b8eda"
+}

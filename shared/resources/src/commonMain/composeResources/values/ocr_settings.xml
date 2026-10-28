@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="headline_ocr_settings">OCR</string>
+    <string name="description_ocr_settings">Optional nutrition-label text recognition</string>
+    <string name="ocr_enable">Enable nutrition-label OCR</string>
+    <string name="ocr_privacy_explanation">With OCR enabled and configured, label photos first go to your AI service for classification, then to the OCR provider. Recognised text goes to the same AI service for nutrition parsing. Ordinary food photos use AI only.</string>
+    <string name="ocr_status_disabled">OCR is off. AI-only scanning remains available.</string>
+    <string name="ocr_status_incomplete">Add an OCR API key to finish configuration. AI-only scanning remains available.</string>
+    <string name="ocr_status_invalid">OCR configuration needs attention. AI-only scanning remains available.</string>
+    <string name="ocr_status_ready">OCR is configured. Review all recognised label facts before saving.</string>
+    <string name="ocr_provider_candidate">Available provider: OCR.space</string>
+    <string name="ocr_use_candidate">Use OCR.space</string>
+    <string name="ocr_endpoint">OCR endpoint</string>
+    <string name="ocr_endpoint_help">HTTPS only. Leave blank to use the default endpoint.</string>
+    <string name="ocr_key_storage">Stored on this device using the same settings protection as your AI key. Clear the field and save to remove it.</string>
+    <string name="ocr_test_disclosure">Test sends a small bundled synthetic image to the entered OCR endpoint and may use provider quota. Your current photo is never used. This checks request acceptance, not label accuracy.</string>
+    <string name="ocr_test_action">Test OCR configuration</string>
+    <string name="ocr_test_idle">No configuration test has run.</string>
+    <string name="ocr_test_running">Testing the synthetic request…</string>
+    <string name="ocr_test_accepted">The provider accepted the synthetic request. Real-label accuracy has not been tested.</string>
+    <string name="ocr_test_missing_key">Enter an OCR API key before testing.</string>
+    <string name="ocr_test_invalid_key">The API key has an invalid format.</string>
+    <string name="ocr_test_invalid_endpoint">Enter an HTTPS endpoint without credentials, query parameters or a fragment.</string>
+    <string name="ocr_test_unsupported_provider">The stored provider is unavailable. Select OCR.space before testing.</string>
+    <string name="ocr_test_failed">The OCR test failed. Check the key, endpoint and connection, then try again.</string>
+    <string name="ocr_privacy_link">OCR.space privacy policy</string>
+</resources>

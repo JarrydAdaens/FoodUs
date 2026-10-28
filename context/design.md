@@ -471,7 +471,8 @@ The owner selected the [25 October OCR addendum](dictations-tier-0/2026-10-25_mi
 for Milestone 2 on 2026-10-26. [Stories 30–37](milestones/milestone-2.md#ocr-delivery-order)
 own implementation and acceptance; this section owns the maintained design. The original
 attachment remains exact intake evidence. Story 30 shared contracts passed acceptance on
-2026-10-29; production OCR activation and live quality acceptance remain outstanding.
+2026-10-29. Story32 settings, default-off configuration and explicit synthetic testing are
+also accepted; production OCR activation and live quality acceptance remain outstanding.
 
 | Configuration / image | External work for one successful submission | Result |
 | --- | --- | --- |

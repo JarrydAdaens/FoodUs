@@ -58,6 +58,7 @@ import com.maksimowiczm.foodyou.app.ui.personalization.PersonalizationScreen
 import com.maksimowiczm.foodyou.app.ui.personalization.PersonalizeNutritionFactsScreen
 import com.maksimowiczm.foodyou.app.ui.settings.SettingsScreen
 import com.maksimowiczm.foodyou.app.ui.settings.ai.AiSettingsScreen
+import com.maksimowiczm.foodyou.app.ui.settings.ocr.OcrSettingsScreen
 import com.maksimowiczm.foodyou.app.ui.settings.relay.RelaySettingsScreen
 import com.maksimowiczm.foodyou.app.ui.sponsor.SponsorScreen
 import com.maksimowiczm.foodyou.app.ui.theme.ThemeScreen
@@ -187,11 +188,15 @@ fun FoodYouAppNavHost(onDatabaseBackup: () -> Unit, modifier: Modifier = Modifie
                 onDatabase = { navController.navigateSingleTop(DatabaseSettings) },
                 onExternalDatabases = { navController.navigateSingleTop(ExternalDatabases) },
                 onAiSettings = { navController.navigateSingleTop(AiSettings) },
+                onOcrSettings = { navController.navigateSingleTop(OcrSettings) },
                 onRelaySettings = { navController.navigateSingleTop(RelaySettings) },
             ) }
         }
         forwardBackwardComposable<AiSettings> {
             UiSourceScope(uiInspectionSource.element("FoodYouAppNavHost.AiSettingsScreen.1", "com.maksimowiczm.foodyou.app.ui.settings.ai.AiSettingsScreen", "FoodYouAppNavHost")) { AiSettingsScreen(onBack = { navController.popBackStackInclusive<AiSettings>() }) }
+        }
+        forwardBackwardComposable<OcrSettings> {
+            UiSourceScope(uiInspectionSource.element("FoodYouAppNavHost.OcrSettingsScreen", "com.maksimowiczm.foodyou.app.ui.settings.ocr.OcrSettingsScreen", "FoodYouAppNavHost")) { OcrSettingsScreen(onBack = { navController.popBackStackInclusive<OcrSettings>() }) }
         }
         forwardBackwardComposable<RelaySettings> {
             UiSourceScope(uiInspectionSource.element("FoodYouAppNavHost.RelaySettingsScreen.1", "com.maksimowiczm.foodyou.app.ui.settings.relay.RelaySettingsScreen", "FoodYouAppNavHost")) { RelaySettingsScreen(onBack = { navController.popBackStackInclusive<RelaySettings>() }) }
@@ -659,6 +664,7 @@ private object DiarySlotSetup
 
 @Serializable private object GoalsSetup
 
+@Serializable private object OcrSettings
 @Serializable private object AiSettings
 
 @Serializable private object RelaySettings

@@ -14,6 +14,11 @@ import kotlinx.serialization.json.Json
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
+import org.koin.dsl.onClose
+import com.maksimowiczm.foodyou.ai.domain.OcrTextExtractor
+import com.maksimowiczm.foodyou.ai.domain.OcrConfigurationTester
+import com.maksimowiczm.foodyou.ai.domain.OcrConfigurationValidator
+import com.maksimowiczm.foodyou.ai.domain.ObserveOcrConfigured
 
 /**
  * Koin wiring for the reusable AI endpoint client (Milestone 2, Story 6). The [HttpClient] is
@@ -41,6 +46,11 @@ fun Module.aiInfrastructureModule() {
 
     // On-device persistence for the user-entered AI settings (Story 22).
     userPreferencesRepositoryOf(::DataStoreAiSettingsRepository)
+    userPreferencesRepositoryOf(::DataStoreOcrSettingsRepository)
+    single { OcrSpaceTextExtractor() }.onClose { it?.close() }.bind<OcrTextExtractor>()
+    factory<OcrConfigurationValidator> { DefaultOcrConfigurationValidator() }
+    factory<OcrConfigurationTester> { DefaultOcrConfigurationTester(validator = get(), extractor = get()) }
+    factory { ObserveOcrConfigured(repository = userPreferencesRepository(), validator = get()) }
 
     // Reactive "is the AI configured?" signal for UI gates (Story 21), reusing the runtime-config
     // precedence so a user-entered key enables affordances even with a blank BuildConfig fallback.

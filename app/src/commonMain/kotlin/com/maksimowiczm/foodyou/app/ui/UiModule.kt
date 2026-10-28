@@ -13,6 +13,7 @@ import com.maksimowiczm.foodyou.app.ui.notifications.notificationsUi
 import com.maksimowiczm.foodyou.app.ui.onboarding.onboarding
 import com.maksimowiczm.foodyou.app.ui.personalization.personalization
 import com.maksimowiczm.foodyou.app.ui.settings.ai.aiSettingsModule
+import com.maksimowiczm.foodyou.app.ui.settings.ocr.ocrSettingsModule
 import com.maksimowiczm.foodyou.app.ui.settings.relay.relaySettingsModule
 import com.maksimowiczm.foodyou.app.ui.sponsor.sponsor
 import com.maksimowiczm.foodyou.app.ui.theme.theme
@@ -27,6 +28,7 @@ val uiModule = module {
     viewModel { AppViewModel(settingsRepository = userPreferencesRepository()) }
 
     aiSettingsModule()
+    ocrSettingsModule()
     changelog()
     database()
     food()

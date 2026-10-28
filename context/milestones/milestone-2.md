@@ -73,7 +73,7 @@ and offline comparisons must make accuracy, cost and latency measurable without 
 
 In Progress — reopened 2026-07-26 by the
 [owner's addendum](../dictations-tier-0/2026-07-26_addendum_ai-settings-branding-foodus.md) after
-daily use. **32 of 40 Stories Complete, 1 Blocked, 1 In Progress, and 6 Not Started.** All addendum
+daily use. **33 of 40 Stories Complete, 1 Blocked, 1 In Progress, and 5 Not Started.** All addendum
 Stories 21–23 landed 2026-07-27. Story 16 (FoodSwitch) remains blocked on an external
 data licence. Stories 25 (domain separation), 26 (Product terminology/portions), and 27 (Recipe
 composition/portions) passed acceptance under the [serial run](../_boss-runs/milestone-2-domain-meals-sequential/briefing.md). Story 24 (Meals library/editor) also passed acceptance.
@@ -82,7 +82,8 @@ faithful personal-library import and passed acceptance on 2026-10-26 under its a
 Story 29 delivered the owner-requested UI name bar for agent collaboration, with debug,
 minified runtime, source lookup, and coverage acceptance on 2026-10-26.
 Stories 30–37 schedule the owner's OCR nutrition-label and evaluation addendum on 2026-10-26.
-Story 30 common contracts passed acceptance on 2026-10-29; Stories 31–37 remain open.
+Stories 30 (shared contracts) and 32 (OCR settings) passed acceptance on 2026-10-29.
+Story31 candidate implementation is delivered with live acceptance open; Stories33–37 remain open.
 The owner authorized sequential implementation, build/runtime verification and per-Story commits;
 provider selection, credentials and live evaluation remain outstanding.
 Story 38 delivered the unified Recipes, Meals & Products library in Settings (Complete, 2026-10-27).
@@ -152,7 +153,7 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 29 | Complete | [Developer UI name bar for agent collaboration](#story-29) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-29-developer-ui-name-bar/plan.md) |
 | 30 | Complete | [Shared OCR routing, nutrition-basis and trace contracts](#story-30) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-30-ocr-contracts/plan.md) |
 | 31 | In Progress | [OCR.space provider adapter](#story-31) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-31-ocr-space-adapter/plan.md) |
-| 32 | Not Started | [OCR settings and safe configuration testing](#story-32) | Feature | — | — | — | — |
+| 32 | Complete | [OCR settings and safe configuration testing](#story-32) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-32-ocr-settings/plan.md) |
 | 33 | Not Started | [Single-call vision classification and food estimation](#story-33) | Feature | — | — | — | — |
 | 34 | Not Started | [Strict OCR-text nutrition parser](#story-34) | Feature | — | — | — | — |
 | 35 | Not Started | [OCR-assisted capture, review and recovery](#story-35) | Feature | — | — | — | — |
@@ -1332,7 +1333,10 @@ tests can proceed independently of the vision/parser implementations after the c
 
 **Type:** Feature
 
-**Status:** Not Started
+**Status:** Complete (2026-10-29; provisional until completion receipt reconciles). Live provider reachability/accuracy remain explicitly unrun without credentials.
+
+**Plan:** [OCR settings implementation and acceptance](../implementation-plans/milestone-2/story-32-ocr-settings/plan.md).
+**Delivery:** [Completion receipt](../_boss-runs/milestone-2-ocr-sequential/story-32-receipt.json).
 
 **Outcome:** Let the user explicitly configure and test OCR in its own Settings sub-page,
 without introducing another AI endpoint/model configuration.

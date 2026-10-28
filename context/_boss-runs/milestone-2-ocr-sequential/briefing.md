@@ -74,3 +74,23 @@ Story32 privacy/source review dispatch intent: stable15-file draft manifest unde
 Story31 checked identity `5e0b1f78a58144bf7e21c1047bc830cc44ff737bf8fc00731d70fdd7cf32f2ac`;15HTTPfixtures PASS, final build PASS, testing-phone install/launch/process PASS, both local APK hashes match. `story-31-implementation-receipt.json` PREPARING accepts offline implementation only; Story31 remains In Progress, live provider/key/image gate open. Seal/commit/reconcile next. Source fixes (streaming limit and lexical authority) were independently re-reviewed.
 
 After31commit apply32manifest with baseline/hash checks, anticipated closure version only if acceptance completes, compile main/test APK and11unitcases, run UI-name gate,6synthetic Android methods and inspect captures/source export. Worker33 currently drafting opt-in vision route/transport; do not apply it before32commit. Reviewer32 source PASS WITH NOTES; populated synthetic endpoint fixture correction is already in updated32draft manifest.
+
+Story31 offline receipt reconciled COMPLETED_COMMITTED at `a5246ca1f695a2e3c725e36f80687a548acba960`; fullStory31 live gate remains open.
+
+Story32 15-file hash/baseline manifest checked and applied. Prospective closure catalog3.2.43.5/code146 prepared before final tests (33M2closed+10B if32accepts; release5 unchanged). Story32 remains In Progress until6native methods,11unitcases,naming,visual/privacy checks/build/phone acceptance pass. If required acceptance cannot pass, do not count closure or ship prospective version as final. Independent source review PASS WITH NOTES, synthetic endpoint fixture corrected. Worker33 still isolated drafts.
+
+Story33 draft returned (`/root/story33`, inherit/unknown):6mirrored files and14fixture methods, shared bounded one-shot JSON NutritionAiTransport and opt-in route scanner/prompt; no real source changed.
+
+Story34 dispatch intent: one worker drafts strict source-only text parser against Story30 common nutrition/reference contracts and33draft transport, in ignored `app/build/ocr-story34-draft/` plus its primary plan. No DI/UI/legacy scan activation. Own new parser/prompt/validation/tests only; shared transport changes require coordinator merge. Preserve printed references, unknowns and unit compatibility; no raw production text persistence or live calls.
+
+Story33 independent source/transport review dispatch intent: stable6-file draft manifest checked read-only for strict routes, bounded one-shot paid requests, safe model/config/usage/cost, legacy compatibility and fixture quality. Build/runtime/real classification quality remain separate required evidence.
+
+Story34 draft returned (`/root/story34`, inherit/unknown):4newmirrored files and18fixtures in `app/build/ocr-story34-draft/manifest.json`; source-grounded strict label parser against33transport, no real source changes. Known integration seam: usability helper rejects nutrient/unit-header-only numeric layouts;35 owns focused shared-helper/test extension.
+
+Story35 dispatch intent: one worker drafts complete opt-in scan orchestration/review/recovery, preserved QuickAdd/diary snapshot handoff and DI/UI/resources plus deterministic/native regressions in ignored `app/build/ocr-story35-draft/` and its plan. Read32actualsource plus33/34drafts; no real edits before prior Story commits. Must preserve legacy AI-only/text/multi-food and label units/nulls; no owner data, live calls or schema/history mutation. Coordinator owns final runtime/minified/coverage/phone/delivery/commit.
+
+Story34 independent source review dispatch intent: stable4-file parser draft reviewed for exact source/column grounding, unit/reference/null safety, injection resistance, sanitized transport/errors and meaningful18fixtures. Model accuracy/liveness not inferred from fixture review. Worker35 may read its public APIs but owns no copied parser source.
+
+## Authoritative continuation after Story32 acceptance
+
+Checked identity`5e92f9bda8725b92ec86eec5c5c122147ce913c5042a07c729c48c567f5d74dd`;11unit+6physicalphone tests PASS; naming0/0; four representative synthetic captures visually accepted; independent source/config/checks reviewPASS. APK3.2.43.5/code146 hashmatchesboth local destinations, MainActivity launch/processPASS. Story32 terminal metadata prepared under story-32-receipt.json; seal/commit/reconcile next. No liveprovideraccuracy/reachability claim;31live gate remains open. Then apply33six-filemanifest (metricfixes reviewed), anticipatedcomponentclosure version44/code147, run14fixtures/build/phone beforecommit. Worker35 currently drafting integration in ignored tree;34parser source review active.

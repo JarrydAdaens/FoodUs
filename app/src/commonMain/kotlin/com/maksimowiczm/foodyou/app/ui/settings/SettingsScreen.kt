@@ -40,6 +40,7 @@ fun SettingsScreen(
     onAiSettings: () -> Unit,
     onRelaySettings: () -> Unit,
     onLibrary: () -> Unit = {},
+    onOcrSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -119,6 +120,11 @@ fun SettingsScreen(
                     color = color,
                     contentColor = contentColor, modifier = Modifier.uiName("SettingsScreen.AiSettingsListItem.1", "com.maksimowiczm.foodyou.app.ui.settings.AiSettingsListItem", uiInspectionSource, "SettingsScreen")
                 )
+            }
+
+            item {
+                OcrSettingsListItem(onClick = onOcrSettings, shape = shape, color = color, contentColor = contentColor,
+                    modifier = Modifier.uiName("SettingsScreen.OcrSettingsListItem", "com.maksimowiczm.foodyou.app.ui.settings.OcrSettingsListItem", uiInspectionSource, "SettingsScreen"))
             }
 
             item {
