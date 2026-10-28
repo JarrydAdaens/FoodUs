@@ -73,7 +73,7 @@ and offline comparisons must make accuracy, cost and latency measurable without 
 
 In Progress — reopened 2026-07-26 by the
 [owner's addendum](../dictations-tier-0/2026-07-26_addendum_ai-settings-branding-foodus.md) after
-daily use. **32 of 40 Stories Complete, 1 Blocked, and 7 Not Started.** All addendum
+daily use. **32 of 40 Stories Complete, 1 Blocked, 1 In Progress, and 6 Not Started.** All addendum
 Stories 21–23 landed 2026-07-27. Story 16 (FoodSwitch) remains blocked on an external
 data licence. Stories 25 (domain separation), 26 (Product terminology/portions), and 27 (Recipe
 composition/portions) passed acceptance under the [serial run](../_boss-runs/milestone-2-domain-meals-sequential/briefing.md). Story 24 (Meals library/editor) also passed acceptance.
@@ -151,7 +151,7 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 28 | Complete | [Structured personal-library import](#story-28) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-28-structured-personal-import/plan.md) |
 | 29 | Complete | [Developer UI name bar for agent collaboration](#story-29) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-29-developer-ui-name-bar/plan.md) |
 | 30 | Complete | [Shared OCR routing, nutrition-basis and trace contracts](#story-30) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-30-ocr-contracts/plan.md) |
-| 31 | Not Started | [OCR.space provider adapter](#story-31) | Feature | — | — | — | — |
+| 31 | In Progress | [OCR.space provider adapter](#story-31) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-31-ocr-space-adapter/plan.md) |
 | 32 | Not Started | [OCR settings and safe configuration testing](#story-32) | Feature | — | — | — | — |
 | 33 | Not Started | [Single-call vision classification and food estimation](#story-33) | Feature | — | — | — | — |
 | 34 | Not Started | [Strict OCR-text nutrition parser](#story-34) | Feature | — | — | — | — |
@@ -1292,7 +1292,10 @@ This is the first implementation prerequisite, not an additional research milest
 
 **Type:** Feature
 
-**Status:** Not Started
+**Status:** In Progress — offline candidate implementation accepted (2026-10-29); provider selection/key and controlled live acceptance remain open.
+
+**Plan:** [Adapter implementation and evidence](../implementation-plans/milestone-2/story-31-ocr-space-adapter/plan.md).
+**Offline delivery:** [Implementation receipt](../_boss-runs/milestone-2-ocr-sequential/story-31-implementation-receipt.json); provisional until reconciliation.
 
 **Outcome:** Convert a submitted label image into bounded provider-neutral text and metadata,
 with reliable error handling and no OCR.space DTO leakage into the feature.

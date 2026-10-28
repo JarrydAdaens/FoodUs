@@ -1,0 +1,156 @@
+{
+  "checked": {
+    "artifact_identity": "5e0b1f78a58144bf7e21c1047bc830cc44ff737bf8fc00731d70fdd7cf32f2ac",
+    "base": "86abc6f90adc29a2feab7bcf7624b062e976bdb3",
+    "diff_identity": "712a89e5188efe0ebcb231e44ccac368916499c2de3a46fdc7b926e272d80242",
+    "files": {
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrSpaceTextExtractor.kt": {
+        "kind": "file",
+        "sha256": "4bcd96c8b19da1b6a3e8b29104062640eacbab31a4e0223e440bca17bd5e6e53"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrSpaceTextExtractorTest.kt": {
+        "kind": "file",
+        "sha256": "0491e21dc98e628d5971b9de0c41570ff164619def88a715048a5e1d09e8b8ee"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "4a938ea18b9a74cb9b93503a2764b865085deca7f86f3af4ad598ee35c626541"
+      }
+    },
+    "head": "86abc6f90adc29a2feab7bcf7624b062e976bdb3"
+  },
+  "commit_authority": "Owner requested per-Story build, running and commit-log --commit on 2026-10-29",
+  "commit_policy": "single",
+  "decisions": [
+    "Owner authorized per-Story build/runtime/commit-log --commit.",
+    "This receipt accepts offline candidate implementation only, not full Story31 live behavior.",
+    "Provider choice, key and controlled image/live request remain outstanding; Story31 status stays In Progress and closed count unchanged.",
+    "No production scan activation or live provider call in this delivery."
+  ],
+  "delivery": {
+    "artifact_identity": "865780287b990f482176f7273712767ea820d948acc027c330e3c55c91d37d86",
+    "base": "86abc6f90adc29a2feab7bcf7624b062e976bdb3",
+    "committed_files": {
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrSpaceTextExtractor.kt": {
+        "git_blob": "88649e2b6190e0775da474015ba28d5c0b4717f7",
+        "kind": "file"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrSpaceTextExtractorTest.kt": {
+        "git_blob": "345ba079b3f7966ba1dd38f5e8df410e646a7dd3",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "git_blob": "f8edcbafee5c399c8e0c0e2094a0e86b1060b164",
+        "kind": "file"
+      },
+      "context/design.md": {
+        "git_blob": "bea3d9a71d5914c08cc2284dd3d31679c1fca134",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-2/story-31-ocr-space-adapter/plan.md": {
+        "git_blob": "974037bc126063569d02295fcdd36434a830943c",
+        "kind": "file"
+      },
+      "context/milestones/milestone-2.md": {
+        "git_blob": "33cd1b568a148240ab36592318b3b89133db2299",
+        "kind": "file"
+      },
+      "gradle/libs.versions.toml": {
+        "git_blob": "c7aa7e2166f247e73e9d3818d073eef32118597b",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "dad51d7fe03b5e9007e83620a7d7f9d3c24943f06632b87157bb0568df04a84b",
+    "files": {
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrSpaceTextExtractor.kt": {
+        "kind": "file",
+        "sha256": "4bcd96c8b19da1b6a3e8b29104062640eacbab31a4e0223e440bca17bd5e6e53"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OcrSpaceTextExtractorTest.kt": {
+        "kind": "file",
+        "sha256": "0491e21dc98e628d5971b9de0c41570ff164619def88a715048a5e1d09e8b8ee"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "kind": "file",
+        "sha256": "40c94ae0ec47345d76d9564d45fdf4b9dd8ded95a6655be0bd0d1337dd3f67f1"
+      },
+      "context/design.md": {
+        "kind": "file",
+        "sha256": "5257cce35bdc5cee8206b40cf830c1667d74e6b377fa4729731516cbbba660d4"
+      },
+      "context/implementation-plans/milestone-2/story-31-ocr-space-adapter/plan.md": {
+        "kind": "file",
+        "sha256": "54606b39a747292ae80ab1abdec9d8ffad196a855abb152f6d6580932c8bb2e0"
+      },
+      "context/milestones/milestone-2.md": {
+        "kind": "file",
+        "sha256": "30d1342e6a7bdaeaa997a51dae76ccea2e8401bf51f37b36d8ad3253ba354d75"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "4a938ea18b9a74cb9b93503a2764b865085deca7f86f3af4ad598ee35c626541"
+      }
+    },
+    "head": "86abc6f90adc29a2feab7bcf7624b062e976bdb3"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "5e0b1f78a58144bf7e21c1047bc830cc44ff737bf8fc00731d70fdd7cf32f2ac",
+        "command": ".\\gradlew.bat --no-daemon :app:testDebugUnitTest --tests com.maksimowiczm.foodyou.ai.infrastructure.OcrSpaceTextExtractorTest :app:assembleDebug",
+        "details": "JDK21,15tests zero failures/errors/skips, BUILD SUCCESSFUL1m59s; app/build/story31-offline-build2.log; version3.2.42.5 code145",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "5e0b1f78a58144bf7e21c1047bc830cc44ff737bf8fc00731d70fdd7cf32f2ac",
+        "command": "adb install -r metadata-selected app APK; adb shell am start -W -n dev/MainActivity; adb shell pidof dev",
+        "details": "Phone install Success; MainActivity Status: ok; process alive after3seconds",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "5e0b1f78a58144bf7e21c1047bc830cc44ff737bf8fc00731d70fdd7cf32f2ac",
+        "command": "Copy metadata-selected app APK to both authorized local destinations and verify SHA-256",
+        "details": "{\"version\":\"3.2.42.5-dev\",\"apk\":\"foodus-dev-3_2_42_5.apk\",\"processAlive\":\"PASS\",\"phoneLaunch\":\"PASS\",\"versionCode\":145,\"phoneInstall\":\"PASS\",\"verifiedDestinations\":2,\"sha256\":\"6e4cdf52e635d969dab4a11c9503c9c142c38c87e235abee3f7ad7a08e93baac\"}",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Owner authorized per-Story build/runtime/commit-log --commit.",
+      "This receipt accepts offline candidate implementation only, not full Story31 live behavior.",
+      "Provider choice, key and controlled image/live request remain outstanding; Story31 status stays In Progress and closed count unchanged.",
+      "No production scan activation or live provider call in this delivery."
+    ],
+    "review": {
+      "artifact_identity": "5e0b1f78a58144bf7e21c1047bc830cc44ff737bf8fc00731d70fdd7cf32f2ac",
+      "details": "Source+catalog manifest75aea5556f2d339ed098c9788f111f7e3f0efb1eb9145dd8e2e638041ef4991b; streaming and empty-authority defects fixed; no source blocker",
+      "outcome": "PASS",
+      "reviewer": "/root/review31"
+    },
+    "review_required": true,
+    "scope": "Story31 offline implementation delivery only; full Story remains In Progress"
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+      "kind": "file",
+      "sha256": "816feb6054a2757bd4edcec64e40a753fd6182d7a1a9fce17328c93b60b0ab8f"
+    },
+    "context/design.md": {
+      "kind": "file",
+      "sha256": "86d643716b1750e84d5d663aa402c0c3c8cc4024a293c882f6fef376c0e60305"
+    },
+    "context/implementation-plans/milestone-2/story-31-ocr-space-adapter/plan.md": {
+      "kind": "file",
+      "sha256": "92dbc14fc8029f8ea260dc6f0db21f81bc6d749268305902619d8a1faf46aa95"
+    },
+    "context/milestones/milestone-2.md": {
+      "kind": "file",
+      "sha256": "8d6be696580e28ab92e51c936c313553a39962dc37862ec32e63726fefab890f"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-2-ocr-sequential/story-31-implementation-receipt.json",
+  "repo": "D:\\forked-projects\\FoodYou",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-2.md#story-31",
+  "transaction_id": "68ae6fe822824e4bb6efee56eb07a776"
+}

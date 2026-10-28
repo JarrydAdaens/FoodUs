@@ -58,3 +58,19 @@ Story 31 source review dispatch intent: `/root/review31` reviews stable isolated
 ## Authoritative continuation after Story30 acceptance
 
 Story30 source+catalog checked identity `b48d8e350f0d0f7db525ea8b2a806bd6e8b3772bef3ddadaa6e4a6c14679ce7a`. Full suite245/0 failures/errors/skips; final build PASS; phone install/launch/process PASS; both local APK hashes verified. Story30 terminal metadata prepared under `story-30-receipt.json`; commit/seal/reconcile pending. Prospective catalog is now supported by Story closure. No live API activity. Next: seal and per-Story commit30, then apply31 adapter drafts and test; worker32 remains confined to ignored drafts/its plan.
+
+Story30 reconciled COMPLETED_COMMITTED at `86abc6f90adc29a2feab7bcf7624b062e976bdb3` with current_matches true at delivery. Sealed receipt stays immutable.
+
+Story31 candidate drafts applied to actual source/test after30 commit. Coordinator owns streaming response-limit correction and15th incremental producer regression. Source evaluator rechecking narrow delta. Full Story31 remains In Progress because live provider/key/fixture gate is open; offline implementation may be committed separately when deterministic build/phone checks pass. Version name3.2.42.5 unchanged, installation code145 advances local test build. Worker32 continues ignored drafts only. Next run focused adapter tests + Android build; no live API request.
+
+Story32 draft returned by `/root/story32` (inherit/unknown):15mirrored files with SHA/baseline manifest,11common tests and6native methods. No real source touched. Coordinator applies after31commit and owns checks.
+
+Story33 dispatch intent: one worker prepares opt-in vision classification/direct estimation, shared versioned prompt/request/response usage mapping and deterministic fixtures in ignored `app/build/ocr-story33-draft/`, plus its plan. Existing scanner and production label path remain unchanged/inactive. No DI file draft based on pre32source; later integration owns bindings. No live calls.
+
+Story32 privacy/source review dispatch intent: stable15-file draft manifest under `app/build/ocr-story32-draft/` reviewed read-only before application; coordinator retains runtime/naming/visual acceptance. Source review cannot approve unrun phone or live checks.
+
+## Authoritative continuation after Story31 offline acceptance
+
+Story31 checked identity `5e0b1f78a58144bf7e21c1047bc830cc44ff737bf8fc00731d70fdd7cf32f2ac`;15HTTPfixtures PASS, final build PASS, testing-phone install/launch/process PASS, both local APK hashes match. `story-31-implementation-receipt.json` PREPARING accepts offline implementation only; Story31 remains In Progress, live provider/key/image gate open. Seal/commit/reconcile next. Source fixes (streaming limit and lexical authority) were independently re-reviewed.
+
+After31commit apply32manifest with baseline/hash checks, anticipated closure version only if acceptance completes, compile main/test APK and11unitcases, run UI-name gate,6synthetic Android methods and inspect captures/source export. Worker33 currently drafting opt-in vision route/transport; do not apply it before32commit. Reviewer32 source PASS WITH NOTES; populated synthetic endpoint fixture correction is already in updated32draft manifest.

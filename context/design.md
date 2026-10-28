@@ -413,7 +413,7 @@ Kotlin targets: `androidTarget` (JVM 21), `iosArm64`, `iosSimulatorArm64`.
   (2026-07-26 addendum; supersedes the original baked-into-private-builds key design), for
   photo-based food identification and search-query generation. See "Security and Privacy" for
   the boundary this creates.
-- OCR provider (Milestone 2, selected but not implemented) — a separate optional nutrition-label
+- OCR provider (Milestone 2, candidate adapter implemented; activation/live acceptance pending) — a separate optional nutrition-label
   extraction capability, initially OCR.space, with its own on-device endpoint/key settings.
   It receives label images only after the configured vision model routes them to OCR.
   The same existing AI endpoint/model subsequently parses recognised text; no classifier-model
