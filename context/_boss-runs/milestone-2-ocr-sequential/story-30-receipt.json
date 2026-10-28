@@ -1,0 +1,201 @@
+{
+  "checked": {
+    "artifact_identity": "b48d8e350f0d0f7db525ea8b2a806bd6e8b3772bef3ddadaa6e4a6c14679ce7a",
+    "base": "d888c2ebadc699f223a58b75cbb58319feb8c757",
+    "diff_identity": "91491256f30f783a17c93bae776cb6a7ba83da46739bcc17646a1aead285b30c",
+    "files": {
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiImageRouteParser.kt": {
+        "kind": "file",
+        "sha256": "c6d9fb121f6713ae919ad624f702750fb799dacef2b31bc106f2d1514f6c7286"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiRuntimeConfig.kt": {
+        "kind": "file",
+        "sha256": "6289e6293f3488e97944035463ee336350424ed3445507f67fadb08b5aa79560"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/CaptureCallTrace.kt": {
+        "kind": "file",
+        "sha256": "4c306ff0317a05687134a6cd16844a07832362fd32e6340a6ecd90776eee5e16"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/LabelNutritionReview.kt": {
+        "kind": "file",
+        "sha256": "bed83058a14a33eeeee97e87bcfd5c819485091a9b2f3ed59f1487b66389e632"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCaptureContracts.kt": {
+        "kind": "file",
+        "sha256": "48308c574ddf81bbf066d469311532547b655695070029307a9854f21743be1b"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCaptureContractsTest.kt": {
+        "kind": "file",
+        "sha256": "0857a9b080777e966d332701c2b447337dc75d968e254aea6ad1c81b17dc4614"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "09f91039e5f826721f81e75f36ac9b2788e6b4c57f7b2db6f8e12e3ee5a42c92"
+      }
+    },
+    "head": "d888c2ebadc699f223a58b75cbb58319feb8c757"
+  },
+  "commit_authority": "Owner requested per-Story build, running and commit-log --commit on 2026-10-29",
+  "commit_policy": "single",
+  "decisions": [
+    "Owner explicitly authorized separate per-Story commits using commit-log --commit after build and runtime checks.",
+    "Story30 common contracts only; OCR remains inactive; provider selection and live credentials not supplied.",
+    "Story terminal status reconciles 32 M2 closed plus10 B; generation3 milestone2 release5 retained."
+  ],
+  "delivery": {
+    "artifact_identity": "cd7f8051449c4f38238148e15ddd531c9306078ea9705414004bb10b181aae77",
+    "base": "d888c2ebadc699f223a58b75cbb58319feb8c757",
+    "committed_files": {
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiImageRouteParser.kt": {
+        "git_blob": "699efb4631dc6b37de0ac7b09d06957d640033f1",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiRuntimeConfig.kt": {
+        "git_blob": "807e3865ce1d44fdf9d1e92f7aa1623d2e8dec1f",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/CaptureCallTrace.kt": {
+        "git_blob": "5df38eaba770f74b966d2a47dd5dbcf5010aae5d",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/LabelNutritionReview.kt": {
+        "git_blob": "7487db250522e1eb33c5f5043f8b53278e931769",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCaptureContracts.kt": {
+        "git_blob": "ba8acacb51aec7b48b18cf0f0dd04a3c7c53c192",
+        "kind": "file"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCaptureContractsTest.kt": {
+        "git_blob": "729990b438061c6811c46b07d1f77594ff164396",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "git_blob": "e9029ac16d0cb07f27516956fd32aee10ee2d2e8",
+        "kind": "file"
+      },
+      "context/design.md": {
+        "git_blob": "34587edce1e0dd8a6d784387eee86a5c8f1080aa",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-2/story-30-ocr-contracts/plan.md": {
+        "git_blob": "6fed283a776d3a7a8cdc3b9c9f57c03b96e396c4",
+        "kind": "file"
+      },
+      "context/milestones/milestone-2.md": {
+        "git_blob": "80d1e88f53383d3ca8539fc5f25cdd2ad1974d25",
+        "kind": "file"
+      },
+      "gradle/libs.versions.toml": {
+        "git_blob": "2a2447eb3a0e5df96fef53106e4eacf30009aa3e",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "4c4fb2c6d6975fbdf292427f95856264a24598f59e4a67ceaa39af4ad593260e",
+    "files": {
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiImageRouteParser.kt": {
+        "kind": "file",
+        "sha256": "c6d9fb121f6713ae919ad624f702750fb799dacef2b31bc106f2d1514f6c7286"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiRuntimeConfig.kt": {
+        "kind": "file",
+        "sha256": "6289e6293f3488e97944035463ee336350424ed3445507f67fadb08b5aa79560"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/CaptureCallTrace.kt": {
+        "kind": "file",
+        "sha256": "4c306ff0317a05687134a6cd16844a07832362fd32e6340a6ecd90776eee5e16"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/LabelNutritionReview.kt": {
+        "kind": "file",
+        "sha256": "bed83058a14a33eeeee97e87bcfd5c819485091a9b2f3ed59f1487b66389e632"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCaptureContracts.kt": {
+        "kind": "file",
+        "sha256": "48308c574ddf81bbf066d469311532547b655695070029307a9854f21743be1b"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCaptureContractsTest.kt": {
+        "kind": "file",
+        "sha256": "0857a9b080777e966d332701c2b447337dc75d968e254aea6ad1c81b17dc4614"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "kind": "file",
+        "sha256": "bf6eaa9a6946e88babadad680b6f2c6891245c56dd2313a0472dee58cf0d3a14"
+      },
+      "context/design.md": {
+        "kind": "file",
+        "sha256": "86d643716b1750e84d5d663aa402c0c3c8cc4024a293c882f6fef376c0e60305"
+      },
+      "context/implementation-plans/milestone-2/story-30-ocr-contracts/plan.md": {
+        "kind": "file",
+        "sha256": "05d1e66aed33e2c9e820f2fdb5ce6af06f437fbcdd6b5ded90eddc8f576ac4f0"
+      },
+      "context/milestones/milestone-2.md": {
+        "kind": "file",
+        "sha256": "d553ebaaea90e20efb7b95eedf9c565730ebf5fc09bd57bb71e173ecc38bd95e"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "09f91039e5f826721f81e75f36ac9b2788e6b4c57f7b2db6f8e12e3ee5a42c92"
+      }
+    },
+    "head": "d888c2ebadc699f223a58b75cbb58319feb8c757"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "b48d8e350f0d0f7db525ea8b2a806bd6e8b3772bef3ddadaa6e4a6c14679ce7a",
+        "command": ".\\gradlew.bat --no-daemon :app:testDebugUnitTest :app:assembleDebug",
+        "details": "JDK21; final version3.2.42.5 code144; BUILD SUCCESSFUL 2m4s; 245 tests, zero failures/errors/skips; app/build/story30-final-build.log",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "b48d8e350f0d0f7db525ea8b2a806bd6e8b3772bef3ddadaa6e4a6c14679ce7a",
+        "command": "adb -s <testing-phone> install -r <metadata-selected-app-apk>; shell am start -W -n <dev/MainActivity>; shell pidof <dev>",
+        "details": "Samsung SM-A057F API35; install Success; COLD start Status: ok; process remained running; app/build/story30-phone-launch.log",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "b48d8e350f0d0f7db525ea8b2a806bd6e8b3772bef3ddadaa6e4a6c14679ce7a",
+        "command": "Copy metadata-selected testing app APK to both authorized destinations; compare SHA-256",
+        "details": "{\"version\":\"3.2.42.5-dev\",\"apk\":\"foodus-dev-3_2_42_5.apk\",\"processAlive\":\"PASS\",\"phoneLaunch\":\"PASS\",\"versionCode\":144,\"phoneInstall\":\"PASS\",\"verifiedDestinations\":2,\"sha256\":\"0bbae9ddfde484fd75abf18983c005b89fea8fd0be5b1ff69245045605252f5b\"}",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Owner explicitly authorized separate per-Story commits using commit-log --commit after build and runtime checks.",
+      "Story30 common contracts only; OCR remains inactive; provider selection and live credentials not supplied.",
+      "Story terminal status reconciles 32 M2 closed plus10 B; generation3 milestone2 release5 retained."
+    ],
+    "review": {
+      "artifact_identity": "b48d8e350f0d0f7db525ea8b2a806bd6e8b3772bef3ddadaa6e4a6c14679ce7a",
+      "details": "Independent source and configuration review, unchanged six-file source hashes; seven-file review manifest c99275c3880515f46c2e264dd983958c612fa2264a37455dd337868dfee60a6b",
+      "outcome": "PASS",
+      "reviewer": "/root/review30"
+    },
+    "review_required": true
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+      "kind": "file",
+      "sha256": "1366be36d7643ac95687202a1141739b65f984233687a334797f2c28e04a40a5"
+    },
+    "context/design.md": {
+      "kind": "file",
+      "sha256": "581e49de6429d39162988e4473cc3b6be182323da518388d7310728f4916a747"
+    },
+    "context/implementation-plans/milestone-2/story-30-ocr-contracts/plan.md": {
+      "kind": "file",
+      "sha256": "f63cb4b812d46463b1a31b6fc50b85a67df9352edf7b547f30be1b670bf186b3"
+    },
+    "context/milestones/milestone-2.md": {
+      "kind": "file",
+      "sha256": "58f890039cb19902f9253229542ceee64576da7fd6fbac4185496c7ba650ae98"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-2-ocr-sequential/story-30-receipt.json",
+  "repo": "D:\\forked-projects\\FoodYou",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-2.md#story-30",
+  "transaction_id": "59aadcd4f4094690be6fb37263f4370f"
+}

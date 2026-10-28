@@ -16,6 +16,9 @@ data class AiRuntimeConfig(val apiKey: String, val endpoint: String, val model: 
     val isConfigured: Boolean
         get() = apiKey.isNotBlank()
 
+    /** Credentials and user-entered endpoints never belong in diagnostic output. */
+    override fun toString(): String = "AiRuntimeConfig(redacted)"
+
     companion object {
         const val DEFAULT_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
         const val DEFAULT_MODEL = "openai/gpt-4o-mini"

@@ -73,7 +73,7 @@ and offline comparisons must make accuracy, cost and latency measurable without 
 
 In Progress — reopened 2026-07-26 by the
 [owner's addendum](../dictations-tier-0/2026-07-26_addendum_ai-settings-branding-foodus.md) after
-daily use. **31 of 40 Stories Complete, 1 Blocked, and 8 Not Started.** All addendum
+daily use. **32 of 40 Stories Complete, 1 Blocked, and 7 Not Started.** All addendum
 Stories 21–23 landed 2026-07-27. Story 16 (FoodSwitch) remains blocked on an external
 data licence. Stories 25 (domain separation), 26 (Product terminology/portions), and 27 (Recipe
 composition/portions) passed acceptance under the [serial run](../_boss-runs/milestone-2-domain-meals-sequential/briefing.md). Story 24 (Meals library/editor) also passed acceptance.
@@ -82,8 +82,9 @@ faithful personal-library import and passed acceptance on 2026-10-26 under its a
 Story 29 delivered the owner-requested UI name bar for agent collaboration, with debug,
 minified runtime, source lookup, and coverage acceptance on 2026-10-26.
 Stories 30–37 schedule the owner's OCR nutrition-label and evaluation addendum on 2026-10-26.
-They are Not Started; this context work authorizes neither their implementation nor paid/live
-evaluation. Existing closed counts and the policy-derived app version remain unchanged.
+Story 30 common contracts passed acceptance on 2026-10-29; Stories 31–37 remain open.
+The owner authorized sequential implementation, build/runtime verification and per-Story commits;
+provider selection, credentials and live evaluation remain outstanding.
 Story 38 delivered the unified Recipes, Meals & Products library in Settings (Complete, 2026-10-27).
 Story 39 adds the owner's diary-slot bulk menu actions. Status: Complete (2026-10-26; 213 unit tests, 26 executed emulator checks, schema 43 migration, both layouts, snapshot/rollback and process-restart acceptance passed).
 Story 40 delivered the latest seven phone-review refinements (Complete, 2026-10-28); its linked plan owns acceptance and local testing delivery evidence.
@@ -149,7 +150,7 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 27 | Complete | [Recipe composition, yield, and diary portions](#story-27) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-27-recipe-composition-portions/plan.md) |
 | 28 | Complete | [Structured personal-library import](#story-28) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-28-structured-personal-import/plan.md) |
 | 29 | Complete | [Developer UI name bar for agent collaboration](#story-29) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-29-developer-ui-name-bar/plan.md) |
-| 30 | Not Started | [Shared OCR routing, nutrition-basis and trace contracts](#story-30) | Feature | — | — | — | — |
+| 30 | Complete | [Shared OCR routing, nutrition-basis and trace contracts](#story-30) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-30-ocr-contracts/plan.md) |
 | 31 | Not Started | [OCR.space provider adapter](#story-31) | Feature | — | — | — | — |
 | 32 | Not Started | [OCR settings and safe configuration testing](#story-32) | Feature | — | — | — | — |
 | 33 | Not Started | [Single-call vision classification and food estimation](#story-33) | Feature | — | — | — | — |
@@ -1244,7 +1245,10 @@ the whole requested capability; the discussion's possible work slices are not se
 
 **Type:** Feature
 
-**Status:** Not Started
+**Status:** Complete (2026-10-29; provisional until completion receipt reconciles)
+
+**Delivery:** [Plan and acceptance evidence](../implementation-plans/milestone-2/story-30-ocr-contracts/plan.md),
+[completion receipt](../_boss-runs/milestone-2-ocr-sequential/story-30-receipt.json).
 
 **Outcome:** Establish the common contracts used by both image routes, the OCR adapter, review
 and evaluation, without introducing an OCR-specific nutrient model.
@@ -1817,7 +1821,8 @@ The highest uncertainty is safe reference-basis convergence, then real-world rou
 and live provider behavior. There is no credible elapsed estimate before Story 30's mapping and
 controlled fixture/provider checks. Corpus collection, user-supplied keys, network/quota and live
 evaluation are external waits; they must not be disguised as implementation completion. All eight
-Stories remain Not Started. This refinement creates no implementation, commit or publication run.
+Stories were originally Not Started at scheduling. Current Story statuses and linked plans above
+own the authorized implementation run and acceptance; no publication is authorized.
 
 ---
 

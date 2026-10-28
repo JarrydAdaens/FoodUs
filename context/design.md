@@ -470,7 +470,8 @@ FoodYou/
 The owner selected the [25 October OCR addendum](dictations-tier-0/2026-10-25_milestone-2_ocr-assisted-nutrition-capture.md)
 for Milestone 2 on 2026-10-26. [Stories 30–37](milestones/milestone-2.md#ocr-delivery-order)
 own implementation and acceptance; this section owns the maintained design. The original
-attachment remains exact intake evidence. This is scheduled work, not a claim of delivered OCR.
+attachment remains exact intake evidence. Story 30 shared contracts passed acceptance on
+2026-10-29; production OCR activation and live quality acceptance remain outstanding.
 
 | Configuration / image | External work for one successful submission | Result |
 | --- | --- | --- |
