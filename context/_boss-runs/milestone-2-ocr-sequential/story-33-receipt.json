@@ -1,0 +1,203 @@
+{
+  "checked": {
+    "artifact_identity": "afde1d75ecb309827ca70affa696b8320e2c36fec0f04b5d163f8274721f20ba",
+    "base": "17770548d24dbbda9437d811a03146540323f55a",
+    "diff_identity": "b08a3a4bf8b6f347e85f5a701abee1530e1badb094984b7ca298d590a0246fde",
+    "files": {
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiImageRoutePrompt.kt": {
+        "kind": "file",
+        "sha256": "5e09e7a77daf161f7232d2c1c7a925dcebb206046fd8e8ca0e76b605af386316"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiImageRouteScanner.kt": {
+        "kind": "file",
+        "sha256": "524abbf9dc3d4121401e99412a021c3495dfa5c0801c28876471d3d7c2e6a8bc"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/NutritionAiTransport.kt": {
+        "kind": "file",
+        "sha256": "0866826cbc428ed1af910f3ac98ba7f40c3e6854aec6a05c71fa6bb53eca7bf4"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OpenRouterAiImageRouteScanner.kt": {
+        "kind": "file",
+        "sha256": "9d6527b125f52a0bcd6dfa93fe185ca6a35aba9cb664e89c0e55221992ecf5dd"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/model/ChatCompletion.kt": {
+        "kind": "file",
+        "sha256": "c11a32490079f72cdfbaacf0f4170d75c3945778a3f487186711f4afaab93eb2"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/AiImageRouteScannerTest.kt": {
+        "kind": "file",
+        "sha256": "bc8b323a9efd6f4fad811a5522405f32ddf9b009462d198658902443c472fa77"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "a8865be1a94c963da3dcec097f3f3bfc99cf039c0503d8a7231cd8ea8c519897"
+      }
+    },
+    "head": "17770548d24dbbda9437d811a03146540323f55a"
+  },
+  "commit_authority": "Owner requested per-Story build, running and commit-log --commit on2026-10-29",
+  "commit_policy": "single",
+  "decisions": [
+    "Owner authorized eachStory build/run/commit-log --commit.",
+    "Componentfunctionalcontract acceptance only; realroutingaccuracy is deferred to explicitlylinked36\u00e2\u20ac\u201c37corpus gate, never inferredfrommocks.",
+    "No productionlabelroute activation before35 and no liveAI/OCRcall.",
+    "Upon33closure:34M2closed+10B=44; generation3/delivery2/release5retained, code147advances146."
+  ],
+  "delivery": {
+    "artifact_identity": "7156eab8063778f437ad3fb09598b2f015f11b578f8543a164def32d475b6a55",
+    "base": "17770548d24dbbda9437d811a03146540323f55a",
+    "committed_files": {
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiImageRoutePrompt.kt": {
+        "git_blob": "2339f4c7a04bfaeb56017ab1b87c666cf5da8855",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiImageRouteScanner.kt": {
+        "git_blob": "5d41c0c70f83d4f6c357a547084598f00c9b1e9a",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/NutritionAiTransport.kt": {
+        "git_blob": "78b7cd71f6c20cabb95b8ae912ea6bd894db9f21",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OpenRouterAiImageRouteScanner.kt": {
+        "git_blob": "ac3a19b6a5250f93835c76a7ea6108828d533767",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/model/ChatCompletion.kt": {
+        "git_blob": "52f909a823e125ff5db1f22075a007d4b831f6b5",
+        "kind": "file"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/AiImageRouteScannerTest.kt": {
+        "git_blob": "dd4707e548bb2374077b15e320058c76580d28ae",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "git_blob": "ea02436942f8486cb754fe6e8930edae079bddb2",
+        "kind": "file"
+      },
+      "context/design.md": {
+        "git_blob": "18ebbd497c186debc236e9ad6ba13a3b09874ab4",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-2/story-33-vision-routing/plan.md": {
+        "git_blob": "8061ae95537a7155769687b979ba5fe8abefb0d4",
+        "kind": "file"
+      },
+      "context/milestones/milestone-2.md": {
+        "git_blob": "78b63cad4f2cf140f5963877f5f1cf52b51817ff",
+        "kind": "file"
+      },
+      "gradle/libs.versions.toml": {
+        "git_blob": "1e470923de365d1b19ca2c1c0230788fb381f41a",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "17e814267894d7a72da23dfd12f35320c2629fb711b4b45760e4d4177f7d5c84",
+    "files": {
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiImageRoutePrompt.kt": {
+        "kind": "file",
+        "sha256": "5e09e7a77daf161f7232d2c1c7a925dcebb206046fd8e8ca0e76b605af386316"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiImageRouteScanner.kt": {
+        "kind": "file",
+        "sha256": "524abbf9dc3d4121401e99412a021c3495dfa5c0801c28876471d3d7c2e6a8bc"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/NutritionAiTransport.kt": {
+        "kind": "file",
+        "sha256": "0866826cbc428ed1af910f3ac98ba7f40c3e6854aec6a05c71fa6bb53eca7bf4"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OpenRouterAiImageRouteScanner.kt": {
+        "kind": "file",
+        "sha256": "9d6527b125f52a0bcd6dfa93fe185ca6a35aba9cb664e89c0e55221992ecf5dd"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/model/ChatCompletion.kt": {
+        "kind": "file",
+        "sha256": "c11a32490079f72cdfbaacf0f4170d75c3945778a3f487186711f4afaab93eb2"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/AiImageRouteScannerTest.kt": {
+        "kind": "file",
+        "sha256": "bc8b323a9efd6f4fad811a5522405f32ddf9b009462d198658902443c472fa77"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "kind": "file",
+        "sha256": "e4d572e4cdd99f27da1c0034ea9c19243c510dbdc949cb5fd4e6f770c8501714"
+      },
+      "context/design.md": {
+        "kind": "file",
+        "sha256": "3162572b65a05984b6957b3afce859669743aa2651f3f6e2c5b9e0c90d257da1"
+      },
+      "context/implementation-plans/milestone-2/story-33-vision-routing/plan.md": {
+        "kind": "file",
+        "sha256": "a5876b48aaded8c4f4a414c677741e521c2476b1b054a808b25f1662507e0ed1"
+      },
+      "context/milestones/milestone-2.md": {
+        "kind": "file",
+        "sha256": "6bf24fcb19801510ac70649745f0f01176e1c02ffc8743a5b091e6ceeecbdc54"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "a8865be1a94c963da3dcec097f3f3bfc99cf039c0503d8a7231cd8ea8c519897"
+      }
+    },
+    "head": "17770548d24dbbda9437d811a03146540323f55a"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "afde1d75ecb309827ca70affa696b8320e2c36fec0f04b5d163f8274721f20ba",
+        "command": ".\\gradlew.bat --no-daemon :app:testDebugUnitTest --tests com.maksimowiczm.foodyou.ai.infrastructure.AiImageRouteScannerTest :app:assembleDebug",
+        "details": "JDK21;14fixtures zero failures/errors/skips; BUILD SUCCESSFUL2m48s; story33-build.log; prospective3.2.44.5/code147",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "afde1d75ecb309827ca70affa696b8320e2c36fec0f04b5d163f8274721f20ba",
+        "command": "adb install -r metadata-selected app APK; adb shell am start -W -n dev/MainActivity; adb shell pidof dev",
+        "details": "Phone install Success; MainActivity Status:ok; process alive after3seconds",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "afde1d75ecb309827ca70affa696b8320e2c36fec0f04b5d163f8274721f20ba",
+        "command": "Copy metadata-selected app APK to both authorized destinations and compare SHA-256",
+        "details": "{\"version\":\"3.2.44.5-dev\",\"apk\":\"foodus-dev-3_2_44_5.apk\",\"processAlive\":\"PASS\",\"phoneLaunch\":\"PASS\",\"versionCode\":147,\"phoneInstall\":\"PASS\",\"verifiedDestinations\":2,\"sha256\":\"92378392e2f95bae6615c748d6223618456b375a130267e42d4b54570b99f8af\"}",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Owner authorized eachStory build/run/commit-log --commit.",
+      "Componentfunctionalcontract acceptance only; realroutingaccuracy is deferred to explicitlylinked36\u00e2\u20ac\u201c37corpus gate, never inferredfrommocks.",
+      "No productionlabelroute activation before35 and no liveAI/OCRcall.",
+      "Upon33closure:34M2closed+10B=44; generation3/delivery2/release5retained, code147advances146."
+    ],
+    "review": {
+      "artifact_identity": "afde1d75ecb309827ca70affa696b8320e2c36fec0f04b5d163f8274721f20ba",
+      "details": "Final6-file source contentmanifest4438d64cff454e21300ce51905e0e668ff1a3afb7b7417db8fa2ca0ad4066ac4; metricsum andcustomorigincost findings corrected; sourceunchanged throughbuild",
+      "outcome": "PASS",
+      "reviewer": "/root/review33"
+    },
+    "review_required": true
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+      "kind": "file",
+      "sha256": "be2fdd65df4d3b4a6a84edac5ac6720f656b1c04662a25f252694fd2d2d54af3"
+    },
+    "context/design.md": {
+      "kind": "file",
+      "sha256": "2008a52f23761039ee39ca0a58573a8983068e9168f9f19d611feac5fa63c10c"
+    },
+    "context/implementation-plans/milestone-2/story-33-vision-routing/plan.md": {
+      "kind": "file",
+      "sha256": "da900c4a9c1986587f50c0c333745051fc5a89dae34a46a9bbbb8de54bd8a7ac"
+    },
+    "context/milestones/milestone-2.md": {
+      "kind": "file",
+      "sha256": "6c9d58d149240d30c5104f57afa09d4e23cb0f81dcc6dcc4a799992945b8a734"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-2-ocr-sequential/story-33-receipt.json",
+  "repo": "D:\\forked-projects\\FoodYou",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-2.md#story-33",
+  "transaction_id": "49cbe8e8bb514b5993b2ca1323c17ce6"
+}

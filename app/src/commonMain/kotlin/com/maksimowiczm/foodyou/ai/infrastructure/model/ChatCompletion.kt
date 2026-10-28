@@ -2,6 +2,7 @@ package com.maksimowiczm.foodyou.ai.infrastructure.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 /**
  * Minimal OpenRouter / OpenAI-compatible chat-completions DTOs for multimodal (text + image)
@@ -32,7 +33,11 @@ internal data class ImageContent(@SerialName("image_url") val imageUrl: ImageUrl
 @Serializable internal data class ImageUrl(val url: String)
 
 @Serializable
-internal data class ChatCompletionResponse(val choices: List<Choice> = emptyList())
+internal data class ChatCompletionResponse(
+    val choices: List<Choice> = emptyList(),
+    // Optional metadata is parsed separately: malformed/unsupported usage must not invent metrics.
+    val usage: JsonElement? = null,
+)
 
 @Serializable internal data class Choice(val message: ResponseMessage? = null)
 

@@ -472,7 +472,8 @@ for Milestone 2 on 2026-10-26. [Stories 30–37](milestones/milestone-2.md#ocr-d
 own implementation and acceptance; this section owns the maintained design. The original
 attachment remains exact intake evidence. Story 30 shared contracts passed acceptance on
 2026-10-29. Story32 settings, default-off configuration and explicit synthetic testing are
-also accepted; production OCR activation and live quality acceptance remain outstanding.
+also accepted. Story33 standalone single-call route/transport component is accepted against
+fixtures; production OCR activation and live routing/label quality acceptance remain outstanding.
 
 | Configuration / image | External work for one successful submission | Result |
 | --- | --- | --- |

@@ -94,3 +94,13 @@ Story34 independent source review dispatch intent: stable4-file parser draft rev
 ## Authoritative continuation after Story32 acceptance
 
 Checked identity`5e92f9bda8725b92ec86eec5c5c122147ce913c5042a07c729c48c567f5d74dd`;11unit+6physicalphone tests PASS; naming0/0; four representative synthetic captures visually accepted; independent source/config/checks reviewPASS. APK3.2.43.5/code146 hashmatchesboth local destinations, MainActivity launch/processPASS. Story32 terminal metadata prepared under story-32-receipt.json; seal/commit/reconcile next. No liveprovideraccuracy/reachability claim;31live gate remains open. Then apply33six-filemanifest (metricfixes reviewed), anticipatedcomponentclosure version44/code147, run14fixtures/build/phone beforecommit. Worker35 currently drafting integration in ignored tree;34parser source review active.
+
+Story32 receipt reconciled COMPLETED_COMMITTED at `17770548d24dbbda9437d811a03146540323f55a`.
+
+Story33 six-file refreshed manifest validated and applied after32commit; additiveDTOusage and standalone transport/scanner only, no productionDI/scanactivation. Reviewer sourcePASSWITHNOTES, finalcontentmanifest4438d64cff454e21300ce51905e0e668ff1a3afb7b7417db8fa2ca0ad4066ac4. Metric contradiction/origincost fixes included. Preparing prospective componentclosure3.2.44.5/code147 (34M2+10B); Story33 stays In Progress until14fixture/build/phonechecks. Its realroutingaccuracy stays explicit36–37gate, notmockclaim. Worker35draftreadsinterfacesonly;34parsergroundingfixre-reviewpending.
+
+## Authoritative continuation after Story33 component acceptance
+
+Checked identity`afde1d75ecb309827ca70affa696b8320e2c36fec0f04b5d163f8274721f20ba`;14fixtures/build/phoneinstall+launch+process/bothlocalhashes PASS. Component Story33 terminal metadata prepared in story-33-receipt.json; realclassificationquality stays36–37gate and productionactivation35. Seal/commit/reconcile next.
+
+Then apply34six-filemanifest(4parserfiles+2usabilityseamfiles handedoverfrom35), after checkingbaselinehashes. Core21parserfixtures re-reviewedPASS; supplemental2usabilityfixtures reviewed/coordinatorchecked as recorded. Prospective34closure version45/code148 requires23fixtures/build/phone first. Parser fixes close omittedheading/factrow/servingmetric truncation andexactzero; disjoint/unclear layouts conservativelyreject. Worker35 continuesintegrationdrafts, excludes2usabilityfiles. No actualapphelper change before33commit.
