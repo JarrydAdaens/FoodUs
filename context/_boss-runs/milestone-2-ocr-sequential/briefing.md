@@ -104,3 +104,27 @@ Story33 six-file refreshed manifest validated and applied after32commit; additiv
 Checked identity`afde1d75ecb309827ca70affa696b8320e2c36fec0f04b5d163f8274721f20ba`;14fixtures/build/phoneinstall+launch+process/bothlocalhashes PASS. Component Story33 terminal metadata prepared in story-33-receipt.json; realclassificationquality stays36–37gate and productionactivation35. Seal/commit/reconcile next.
 
 Then apply34six-filemanifest(4parserfiles+2usabilityseamfiles handedoverfrom35), after checkingbaselinehashes. Core21parserfixtures re-reviewedPASS; supplemental2usabilityfixtures reviewed/coordinatorchecked as recorded. Prospective34closure version45/code148 requires23fixtures/build/phone first. Parser fixes close omittedheading/factrow/servingmetric truncation andexactzero; disjoint/unclear layouts conservativelyreject. Worker35 continuesintegrationdrafts, excludes2usabilityfiles. No actualapphelper change before33commit.
+
+Story33 receipt reconciled COMPLETED_COMMITTED at `49875ca2028c489849798f45db066f2782e9812e`.
+
+Story34six-filemanifest checked/applied after33commit; source reviewPASS(core+unitheaderseam) contentmanifest7f9b069e9a8763c465d9c5e674c62864f4bfc2bbfa054c18c7b088f8f8834c67. No DI/UI/productionactivation. Coordinator owns2-fileusabilityseam under34;35excludesit. Next JDK21 new23fixtures plus existing15contract+15adapter regressions(53total) anddebugAPK; prospectivecomponentclosure3.2.45.5/code148requirespass/phone/deliverybeforecommit. RealAIlabelquality/unsupported-layoutrecall remains36–37externalgate. Worker35stillisolatedfullintegrationdraft.
+
+## Story36 preparation evidence (not corpus acceptance)
+
+Coordinator found five candidate real-label photo sources on Wikimedia Commons, licensing checked on2026-10-29; no images downloaded or expected facts verified yet. Preserve separate image licences/attribution and strip camera metadata during documented fixture preparation. Candidates:
+
+- [Basmati rice label](https://commons.wikimedia.org/wiki/File:Nutrition-label.jpg), MarkusKuhn, public-domain dedication.
+- [Candy saturated-fat label](https://commons.wikimedia.org/wiki/File:Nutrition_Facts_label_with_94%25_saturated_fat_per_serving.jpg), B137, CC0.
+- [LittleHug packaging](https://commons.wikimedia.org/wiki/File:Nutrition_facts_2014-03-17_08-47.jpg), Tcoe33, CC-BY-SA3.0.
+- [Canadian bilingual label](https://commons.wikimedia.org/wiki/File:NutritionFactsValeurNutritive.jpg), ConorAlexander, CC-BY-SA4.0.
+- [British dual-unit label](https://commons.wikimedia.org/wiki/File:BritishNutritionLabel.jpg), ConorAlexander, CC-BY-SA4.0.
+
+These are candidate source/licence facts only, not a complete corpus or manual truth. Five ordinaryfood photos/semantic truth are still needed. No owner/private images, app studies or provider calls.
+
+Potential execution seam for36: keep machinery under nutrition-eval, compile a CLI in Android-unit-test friendclasspath and register a JavaExec using testDebugUnitTest.classpath, reusing actual production transport/scanner/parser instead of duplicating HTTP/parsing in Python. Investigate this narrow setup when36starts; do not add speculative dependencies. The real code and accepted module contract decide. Register the module contract and trigger in harnessREADME; existing AGENTS0.2 generic module routing remains applicable.
+
+## Authoritative continuation after Story34 component acceptance
+
+Checked identity`e5560fb8b2b1384cc696522cf28f2584008358c7ef3048afbb8032b682157dbe`;53tests/build/phoneinstall+launch+process/bothlocalhashes PASS. Source/parser/helper reviewPASS, all known grounding findings corrected. Story34 terminal metadata prepared under story-34-receipt.json; seal/commit/reconcile next. Live quality and conservative-layout recall remain external evaluation work;31live gate stillopen.
+
+Then inspect stable35draftmanifest/baselines whenworkerreturns; standalone2usabilityfiles already delivered under34 and excluded35.35requires fullunit/main+testbuild, namegate, actualsavedvalue/recovery/cancel/multifood/privacy phoneflows, representative minifiedruntime andvisual/source-export acceptance beforeclosure. No real35source applied yet.36candidatecorpuslicensing/source research above is preparation only.

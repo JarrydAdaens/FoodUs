@@ -1,0 +1,203 @@
+{
+  "checked": {
+    "artifact_identity": "e5560fb8b2b1384cc696522cf28f2584008358c7ef3048afbb8032b682157dbe",
+    "base": "49875ca2028c489849798f45db066f2782e9812e",
+    "diff_identity": "71def9299f85f21f81ce5170cadb530cd150ad07a2649ae4d9aa7b8fcf460c35",
+    "files": {
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/LabelNutritionPrompt.kt": {
+        "kind": "file",
+        "sha256": "a183083c638f19bcdba5456037e3a27d3c386d8597dccb75bde40a8222f191e2"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCaptureContracts.kt": {
+        "kind": "file",
+        "sha256": "3bd111e4bcb0a2f40893cd344690cb0c0cc9e1e6782c90061cca8324309911cb"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OpenRouterLabelNutritionParser.kt": {
+        "kind": "file",
+        "sha256": "77c85f407116b63f30303c52f67e7de71f0e8df1f694f636f7fa98084e6890e0"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/StrictLabelNutritionResponseParser.kt": {
+        "kind": "file",
+        "sha256": "6e3945d359fd56d05f084e974bf3143295a53232c8083c8f80c7a217b14d18f4"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/domain/LabelTextUsabilityLayoutTest.kt": {
+        "kind": "file",
+        "sha256": "edadac0ec98fd543e58ab21f5a17d139ca914086b7185670ab774920f6631934"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/LabelNutritionParserTest.kt": {
+        "kind": "file",
+        "sha256": "ea041a981958a1b01e53e831e9b9ff356ac9703f1d8074e18522cb3dcb9832bd"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "c3d729c0e38216459f42ddff747b18768ff89e72b2401da99f9ab8638fe1313d"
+      }
+    },
+    "head": "49875ca2028c489849798f45db066f2782e9812e"
+  },
+  "commit_authority": "Owner requested per-Story build, running and commit-log --commit on2026-10-29",
+  "commit_policy": "single",
+  "decisions": [
+    "Owner authorized perStorybuild/run/commit-log --commit.",
+    "Source-groundedcomponentacceptance only; realAIquality/strict-layoutrecall stays36\u00e2\u20ac\u201c37gate.",
+    "No rawsourceexcerpts retained inreturnedmetadata; no density/name/servings invented and no productionactivation before35.",
+    "Upon34closure:35M2closed+10B=45, generation3delivery2release5retained, code148advances147."
+  ],
+  "delivery": {
+    "artifact_identity": "2951229842d4de08b552a8c24b25e2b6e960e6f586ef225f2fe64023ff9dd7ec",
+    "base": "49875ca2028c489849798f45db066f2782e9812e",
+    "committed_files": {
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/LabelNutritionPrompt.kt": {
+        "git_blob": "e75ac96d3c7dcee9a6315bd6a551448b718cf1b8",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCaptureContracts.kt": {
+        "git_blob": "0bd8e933c2a1e6e3dfa5ba17b81eb33981238ae0",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OpenRouterLabelNutritionParser.kt": {
+        "git_blob": "13f56168a3f2782039af9b022dffeca35000a7ff",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/StrictLabelNutritionResponseParser.kt": {
+        "git_blob": "f712370ce7b6d3ea0a9e741290c6f4f72549005a",
+        "kind": "file"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/domain/LabelTextUsabilityLayoutTest.kt": {
+        "git_blob": "08a81a8d021301935216463a5ed5b563a49e23c6",
+        "kind": "file"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/LabelNutritionParserTest.kt": {
+        "git_blob": "41c7cb990e2692149c3cdc344f4021f5e85459b2",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "git_blob": "078ff182ca7c35ccef9b5c801dc76851741bb425",
+        "kind": "file"
+      },
+      "context/design.md": {
+        "git_blob": "0c5d65d7e8542d2ce97dc7aed95d0b95eb8779f9",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-2/story-34-label-parser/plan.md": {
+        "git_blob": "fbe1b1939a00fe3a39c493d9adc0e2830076400b",
+        "kind": "file"
+      },
+      "context/milestones/milestone-2.md": {
+        "git_blob": "e7a06b9bf0120e96d1e8bb0fa816733e5f07a778",
+        "kind": "file"
+      },
+      "gradle/libs.versions.toml": {
+        "git_blob": "7a9cfbc6bfffaaff7647ee3596980256bbe55e1a",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "8449b0447bf6d067d6ee2c6457237dfc5dec8456afcf224bb4b7e1061f99693b",
+    "files": {
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/LabelNutritionPrompt.kt": {
+        "kind": "file",
+        "sha256": "a183083c638f19bcdba5456037e3a27d3c386d8597dccb75bde40a8222f191e2"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCaptureContracts.kt": {
+        "kind": "file",
+        "sha256": "3bd111e4bcb0a2f40893cd344690cb0c0cc9e1e6782c90061cca8324309911cb"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OpenRouterLabelNutritionParser.kt": {
+        "kind": "file",
+        "sha256": "77c85f407116b63f30303c52f67e7de71f0e8df1f694f636f7fa98084e6890e0"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/StrictLabelNutritionResponseParser.kt": {
+        "kind": "file",
+        "sha256": "6e3945d359fd56d05f084e974bf3143295a53232c8083c8f80c7a217b14d18f4"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/domain/LabelTextUsabilityLayoutTest.kt": {
+        "kind": "file",
+        "sha256": "edadac0ec98fd543e58ab21f5a17d139ca914086b7185670ab774920f6631934"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/LabelNutritionParserTest.kt": {
+        "kind": "file",
+        "sha256": "ea041a981958a1b01e53e831e9b9ff356ac9703f1d8074e18522cb3dcb9832bd"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "kind": "file",
+        "sha256": "57d1879d059d1f4d0a2ab61e0525037100771c2e8d3605bb2a8aec72137ceb95"
+      },
+      "context/design.md": {
+        "kind": "file",
+        "sha256": "fbf8bcf49f118586849b6bca9b3454a9eb5a8cfd01af557f6524d2d8344052b2"
+      },
+      "context/implementation-plans/milestone-2/story-34-label-parser/plan.md": {
+        "kind": "file",
+        "sha256": "178638321c8c754801e864e4aded35ef4448bd138951aa66fd6fb0538fab6277"
+      },
+      "context/milestones/milestone-2.md": {
+        "kind": "file",
+        "sha256": "bf8d58a81bdd175c5e60186ab0d56e198f72ec5a967143645132070aa2266e1d"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "c3d729c0e38216459f42ddff747b18768ff89e72b2401da99f9ab8638fe1313d"
+      }
+    },
+    "head": "49875ca2028c489849798f45db066f2782e9812e"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "e5560fb8b2b1384cc696522cf28f2584008358c7ef3048afbb8032b682157dbe",
+        "command": ".\\gradlew.bat --no-daemon :app:testDebugUnitTest --tests com.maksimowiczm.foodyou.ai.infrastructure.LabelNutritionParserTest --tests com.maksimowiczm.foodyou.ai.domain.LabelTextUsabilityLayoutTest --tests com.maksimowiczm.foodyou.ai.domain.NutritionCaptureContractsTest --tests com.maksimowiczm.foodyou.ai.infrastructure.OcrSpaceTextExtractorTest :app:assembleDebug",
+        "details": "JDK21;53tests zero failures/errors/skips (23new+30existingregressions); BUILD SUCCESSFUL2m41s; story34-build.log; prospective3.2.45.5/code148",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "e5560fb8b2b1384cc696522cf28f2584008358c7ef3048afbb8032b682157dbe",
+        "command": "adb install -r metadata-selected app APK; adb shell am start -W -n dev/MainActivity; adb shell pidof dev",
+        "details": "Phone install Success; MainActivity Status:ok; process alive after3seconds",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "e5560fb8b2b1384cc696522cf28f2584008358c7ef3048afbb8032b682157dbe",
+        "command": "Copy metadata-selected app APK to both authorized local destinations and compare SHA-256",
+        "details": "{\"version\":\"3.2.45.5-dev\",\"apk\":\"foodus-dev-3_2_45_5.apk\",\"processAlive\":\"PASS\",\"phoneLaunch\":\"PASS\",\"versionCode\":148,\"phoneInstall\":\"PASS\",\"verifiedDestinations\":2,\"sha256\":\"4f3da782fcccb344baf282832d3c720f1e1ab6b3d899e62bc9c4087c69a9fd8e\"}",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Owner authorized perStorybuild/run/commit-log --commit.",
+      "Source-groundedcomponentacceptance only; realAIquality/strict-layoutrecall stays36\u00e2\u20ac\u201c37gate.",
+      "No rawsourceexcerpts retained inreturnedmetadata; no density/name/servings invented and no productionactivation before35.",
+      "Upon34closure:35M2closed+10B=45, generation3delivery2release5retained, code148advances147."
+    ],
+    "review": {
+      "artifact_identity": "e5560fb8b2b1384cc696522cf28f2584008358c7ef3048afbb8032b682157dbe",
+      "details": "Core+focusedusability6-file source contentmanifest7f9b069e9a8763c465d9c5e674c62864f4bfc2bbfa054c18c7b088f8f8834c67; all source blockers fixed; unchanged throughcompile",
+      "outcome": "PASS",
+      "reviewer": "/root/review34"
+    },
+    "review_required": true
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+      "kind": "file",
+      "sha256": "b48a78a62cdcd1b3ff7ecb24dad46526db6e746ea9587ab0a87b90831b2f0085"
+    },
+    "context/design.md": {
+      "kind": "file",
+      "sha256": "3162572b65a05984b6957b3afce859669743aa2651f3f6e2c5b9e0c90d257da1"
+    },
+    "context/implementation-plans/milestone-2/story-34-label-parser/plan.md": {
+      "kind": "file",
+      "sha256": "94884687b144f0380ec528e30a036305aeeda440b10c3ba19f23bbbfc4be5c21"
+    },
+    "context/milestones/milestone-2.md": {
+      "kind": "file",
+      "sha256": "4d653a418016fe237e62a777a422199e0355c484b57025db7946fbd077dda789"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-2-ocr-sequential/story-34-receipt.json",
+  "repo": "D:\\forked-projects\\FoodYou",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-2.md#story-34",
+  "transaction_id": "d27e1d8ac3a9483abd72f19f5adf8830"
+}

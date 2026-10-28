@@ -77,8 +77,13 @@ object LabelTextUsability {
         "[0-9]+(?:[.,][0-9]+)?\\s*(?:kcal|kj|mg|mcg|µg|g|ml)\\b",
         RegexOption.IGNORE_CASE,
     )
+    private val unitHeaderFact = Regex(
+        "^\\(\\s*(?:kcal|kj|mg|mcg|µg|g|ml)\\s*\\)\\s*[:=]?\\s*[0-9]+(?:[.,][0-9]+)?(?=\\s|$)(?!\\s*%)",
+        RegexOption.IGNORE_CASE,
+    )
     fun isUsable(text: String): Boolean = nutrient.findAll(text).any { match ->
         val afterNutrient = text.substring(match.range.last + 1).trimStart().trimStart(':', '=', '<', '>', '≤', '≥').trimStart()
-        numericFact.find(afterNutrient)?.range?.first == 0
+        numericFact.find(afterNutrient)?.range?.first == 0 ||
+            unitHeaderFact.containsMatchIn(afterNutrient)
     }
 }

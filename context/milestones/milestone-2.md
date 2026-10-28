@@ -73,7 +73,7 @@ and offline comparisons must make accuracy, cost and latency measurable without 
 
 In Progress — reopened 2026-07-26 by the
 [owner's addendum](../dictations-tier-0/2026-07-26_addendum_ai-settings-branding-foodus.md) after
-daily use. **34 of 40 Stories Complete, 1 Blocked, 1 In Progress, and 4 Not Started.** All addendum
+daily use. **35 of 40 Stories Complete, 1 Blocked, 1 In Progress, and 3 Not Started.** All addendum
 Stories 21–23 landed 2026-07-27. Story 16 (FoodSwitch) remains blocked on an external
 data licence. Stories 25 (domain separation), 26 (Product terminology/portions), and 27 (Recipe
 composition/portions) passed acceptance under the [serial run](../_boss-runs/milestone-2-domain-meals-sequential/briefing.md). Story 24 (Meals library/editor) also passed acceptance.
@@ -82,8 +82,9 @@ faithful personal-library import and passed acceptance on 2026-10-26 under its a
 Story 29 delivered the owner-requested UI name bar for agent collaboration, with debug,
 minified runtime, source lookup, and coverage acceptance on 2026-10-26.
 Stories 30–37 schedule the owner's OCR nutrition-label and evaluation addendum on 2026-10-26.
-Stories30(shared contracts),32(OCR settings) and33(single-call vision component) passed acceptance on2026-10-29.
-Story31 candidate implementation is delivered with live acceptance open; Stories34–37 remain open.
+Stories 30 (shared contracts), 32 (OCR settings), 33 (single-call vision component) and
+34 (strict label parser) passed acceptance on 2026-10-29.
+Story 31 candidate implementation is delivered with live acceptance open; Stories 35–37 remain open.
 The owner authorized sequential implementation, build/runtime verification and per-Story commits;
 provider selection, credentials and live evaluation remain outstanding.
 Story 38 delivered the unified Recipes, Meals & Products library in Settings (Complete, 2026-10-27).
@@ -155,7 +156,7 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 31 | In Progress | [OCR.space provider adapter](#story-31) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-31-ocr-space-adapter/plan.md) |
 | 32 | Complete | [OCR settings and safe configuration testing](#story-32) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-32-ocr-settings/plan.md) |
 | 33 | Complete | [Single-call vision classification and food estimation](#story-33) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-33-vision-routing/plan.md) |
-| 34 | Not Started | [Strict OCR-text nutrition parser](#story-34) | Feature | — | — | — | — |
+| 34 | Complete | [Strict OCR-text nutrition parser](#story-34) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-34-label-parser/plan.md) |
 | 35 | Not Started | [OCR-assisted capture, review and recovery](#story-35) | Feature | — | — | — | — |
 | 36 | Not Started | [Controlled AI/OCR corpus and evaluation runner](#story-36) | Tooling | — | — | — | — |
 | 37 | Not Started | [Nutrition grading, stability and offline comparisons](#story-37) | Tooling | — | — | — | — |
@@ -1412,7 +1413,10 @@ chat response DTO and existing multi-food parser. Independent of Story 31 implem
 
 **Type:** Feature
 
-**Status:** Not Started
+**Status:** Complete (2026-10-29; provisional until completion receipt reconciles). Source-grounded parser and layout contracts are accepted; live AI quality and strict-layout recall remain the later evaluation gate.
+
+**Plan:** [Strict label parser implementation and evidence](../implementation-plans/milestone-2/story-34-label-parser/plan.md).
+**Delivery:** [Completion receipt](../_boss-runs/milestone-2-ocr-sequential/story-34-receipt.json).
 
 **Outcome:** Map recognised label text into the same FoodUs nutrient/reference and review
 contract, preserving printed facts without estimation.
