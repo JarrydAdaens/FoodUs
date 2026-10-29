@@ -2,6 +2,10 @@ package com.maksimowiczm.foodyou.app.ui.food.diary.aiscan
 
 
 /** UI state for the AI scanning screen (Milestone 2, Story 6). */
+import com.maksimowiczm.foodyou.ai.domain.CaptureCallTrace
+import com.maksimowiczm.foodyou.ai.domain.CaptureFailure
+import com.maksimowiczm.foodyou.ai.domain.LabelNutritionReview
+
 internal sealed interface AiScanUiState {
 
     /** The captured photo, or null before anything has been taken. */
@@ -23,8 +27,16 @@ internal sealed interface AiScanUiState {
         override val jpeg: ByteArray?,
         val review: AiScanReviewSession,
         val rejectedCount: Int = 0,
+        val labelDerived: Boolean = false,
+        val traces: List<CaptureCallTrace> = emptyList(),
     ) : AiScanUiState
 
+    data class Label(override val jpeg: ByteArray?, val review: LabelNutritionReview,
+        val traces: List<CaptureCallTrace> = emptyList()) : AiScanUiState {
+        override fun toString(): String = "AiScanUiState.Label(redacted)"
+    }
+
     /** The request failed; [message] is safe to display. */
-    data class Failed(override val jpeg: ByteArray?, val message: String) : AiScanUiState
+    data class Failed(override val jpeg: ByteArray?, val message: String,
+        val failure: CaptureFailure? = null, val traces: List<CaptureCallTrace> = emptyList()) : AiScanUiState
 }

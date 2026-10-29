@@ -1,6 +1,9 @@
 package com.maksimowiczm.foodyou.app.ui.food.diary.aiscan
 
 import android.Manifest
+import com.maksimowiczm.foodyou.ai.domain.*
+import com.maksimowiczm.foodyou.common.domain.food.*
+import androidx.compose.material3.Text
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -184,6 +187,48 @@ class AiScanRetakeTest {
             }
         }
 
+    @Test fun labelReviewRetakeCancellationKeepsNameQuantityAndSourceUntilReplacement() = withPhoto(labelReview = true) {
+        val original = currentState()
+        assertTrue(original is AiScanUiState.Label)
+        driver.onMain {
+            model.labelName.edit { replace(0, length, "Synthetic confirmed label") }
+            model.labelAmount.edit { replace(0, length, "40") }
+        }
+        retake()
+        completeCamera(null)
+        assertRetained(original, 0)
+        assertEquals("Synthetic confirmed label", driver.onMain { model.labelName.text.toString() })
+        assertEquals("40", driver.onMain { model.labelAmount.text.toString() })
+        retake()
+        val replacement = syntheticBitmap(Color.RED)
+        try {
+            completeCamera(replacement)
+            assertReplacement(requireNotNull(original.jpeg), 1, 24, 24)
+            assertEquals("", driver.onMain { model.labelName.text.toString() })
+            assertEquals("", driver.onMain { model.labelAmount.text.toString() })
+        } finally { replacement.recycle() }
+    }
+
+    @Test fun galleryAcquiredLabelReviewKeepsThePhotoAndDraftWhenCameraRetakeIsCancelled() =
+        withPhoto(initialPhoto = false, labelReview = true) {
+            driver.clickText(driver.label(Res.string.action_pick_from_gallery))
+            assertEquals(listOf(Acquisition.Gallery), launches())
+            val image = File.createTempFile("synthetic-ocr-gallery-", ".jpg", requireNotNull(decor).context.cacheDir)
+            try {
+                image.writeBytes(syntheticJpeg(Color.BLUE))
+                driver.onMain { registry.completeGallery(Uri.fromFile(image)) }
+                driver.await("synthetic label gallery image") { captureCount() == 1 }
+                driver.onMain { model.submit() }
+                driver.await("gallery label review") { currentState() is AiScanUiState.Label }
+                val original = currentState()
+                driver.onMain { model.labelAmount.edit { replace(0, length, "25") } }
+                retake()
+                completeCamera(null)
+                assertRetained(original, 1)
+                assertEquals("25", driver.onMain { model.labelAmount.text.toString() })
+            } finally { assertTrue(image.delete()) }
+        }
+
     private fun retake() {
         val label = driver.label(Res.string.neutral_tap_photo_to_retake)
         // Compose can expose its Button role separately from the described actionable View.
@@ -230,7 +275,7 @@ class AiScanRetakeTest {
     private fun captureCount() = driver.onMain { capturedCount }
     private fun launches() = driver.onMain { registry.launches.toList() }
 
-    private fun withPhoto(initialPhoto: Boolean = true, checkFlow: () -> Unit) {
+    private fun withPhoto(initialPhoto: Boolean = true, labelReview: Boolean = false, checkFlow: () -> Unit) {
         val applicationKoin = GlobalContext.get()
         val config = object : AppConfig by applicationKoin.get<AppConfig>() {
             override val aiApiKey = ""
@@ -263,11 +308,16 @@ class AiScanRetakeTest {
                     registry = ControlledRegistry()
                     permissionContext = CameraPermissionContext(activity)
                     model = AiScanViewModel(scanner, applicationKoin.get<NutritionalItemSearchUseCase>(),
-                        ObserveAiConfigured(settings, config))
+                        ObserveAiConfigured(settings, config), if (labelReview) object : NutritionCapture {
+                            override val ocrAvailable = MutableStateFlow(true)
+                            override suspend fun capture(request: AiFoodScanRequest): NutritionCaptureResult =
+                                NutritionCaptureResult.Label(LabelNutritionReview(null, ReportedNutrition(
+                                    NutritionFacts(proteins = NutrientValue.Complete(10.0)), ReportedBasis.REFERENCE_SERVING,
+                                    PortionDescription(metricAmount = 100.0, metricUnit = MetricUnit.GRAM)), LabelReferenceKind.METRIC))
+                        } else null)
                     store.put("synthetic-retake", model)
                     if (initialPhoto) {
                         model.onPhotoCaptured(syntheticJpeg(Color.BLUE))
-                        model.submit()
                     }
                     val owner = object : ActivityResultRegistryOwner {
                         override val activityResultRegistry = registry
@@ -276,8 +326,10 @@ class AiScanRetakeTest {
                         CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner,
                             LocalContext provides permissionContext) {
                             val state by model.state.collectAsState()
+                            val configured by model.aiConfigured.collectAsState()
                             MaterialTheme {
                                 Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                                    Text(if (configured) "Synthetic scanner configured" else "Synthetic scanner loading")
                                     AiScanCameraSection(
                                         jpeg = state.jpeg,
                                         onPhotoCaptured = { capturedCount++; model.onPhotoCaptured(it) },
@@ -289,7 +341,13 @@ class AiScanRetakeTest {
                     }
                 }
                 instrumentation.waitForIdleSync()
-                if (initialPhoto) driver.await("synthetic initial review") { currentState() is AiScanUiState.Result }
+                driver.await("synthetic scanner configured") { model.aiConfigured.value }
+                if (initialPhoto) {
+                    driver.onMain { model.submit() }
+                    driver.await("synthetic initial review") {
+                        if (labelReview) currentState() is AiScanUiState.Label else currentState() is AiScanUiState.Result
+                    }
+                }
                 checkFlow()
             }
         } finally {

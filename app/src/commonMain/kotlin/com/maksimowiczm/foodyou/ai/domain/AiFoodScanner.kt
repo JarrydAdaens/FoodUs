@@ -33,6 +33,9 @@ interface AiFoodScanner {
      */
     suspend fun scan(jpeg: ByteArray, hint: String? = null): AiScanResult
 
+    /** Captured submission overload; existing test/custom scanners retain their legacy operation. */
+    suspend fun scan(request: AiFoodScanRequest, config: ScanSubmissionConfig): AiScanResult = scan(request)
+
     suspend fun scan(request: AiFoodScanRequest): AiScanResult = request.jpeg?.takeIf { it.isNotEmpty() }
         ?.let { scan(it, request.description) } ?: AiScanResult.Failure("Text input is unavailable.")
 }

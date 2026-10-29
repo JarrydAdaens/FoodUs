@@ -212,6 +212,11 @@ android {
         create("miniDevRelease") {
             initWith(getByName("devRelease"))
             isMinifyEnabled = true
+            applicationIdSuffix = ".minitest"
+            versionNameSuffix = "-minitest"
+            manifestPlaceholders["applicationLabel"] = "FoodUs Minified Test"
+            manifestPlaceholders["applicationIcon"] = "@mipmap/ic_launcher_preview"
+            manifestPlaceholders["applicationRoundIcon"] = "@mipmap/ic_launcher_round_preview"
         }
         create("preview") {
             initWith(getByName("release"))
@@ -254,4 +259,9 @@ compose.resources {
     publicResClass = true
     packageOfResClass = "com.maksimowiczm.foodyou.app.generated.resources"
     generateResClass = always
+}
+
+// Instrumentation-only references must survive target shrinking on the opt-in runtime gate.
+if (providers.gradleProperty("foodus.testBuildType").orNull == "miniDevRelease") {
+    apply(from = "gradle/minified-instrumentation-keep.gradle")
 }

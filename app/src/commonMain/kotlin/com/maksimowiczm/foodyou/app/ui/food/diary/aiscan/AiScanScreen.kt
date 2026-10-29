@@ -92,6 +92,7 @@ fun AiScanScreen(
     val viewModel: AiScanViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val configured by viewModel.aiConfigured.collectAsStateWithLifecycle()
+    val ocrAvailable by viewModel.ocrAvailable.collectAsStateWithLifecycle()
 
     var alignQuery by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(savedScanItemId) {
@@ -133,6 +134,10 @@ fun AiScanScreen(
                 onPhotoCaptured = viewModel::onPhotoCaptured, modifier = Modifier.uiName("AiScanScreen.AiScanCameraSection.1", "com.maksimowiczm.foodyou.app.ui.food.diary.aiscan.AiScanCameraSection", uiInspectionSource, "AiScanScreen")
             )
 
+            Text(stringResource(if (ocrAvailable) Res.string.ocr_capture_available else Res.string.ocr_capture_unavailable),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.uiName("AiScanScreen.OcrAvailability", "androidx.compose.material3.Text", uiInspectionSource, "AiScanScreen"))
+
             when (val current = state) {
                 is AiScanUiState.NoPhoto,
                 is AiScanUiState.Captured,
@@ -152,9 +157,32 @@ fun AiScanScreen(
                     )
                 }
 
-                is AiScanUiState.Scanning -> ScanningIndicator( modifier = Modifier.uiName("AiScanScreen.ScanningIndicator.1", "com.maksimowiczm.foodyou.app.ui.food.diary.aiscan.ScanningIndicator", uiInspectionSource, "AiScanScreen"))
+                is AiScanUiState.Scanning -> {
+                    ScanningIndicator(modifier = Modifier.uiName("AiScanScreen.ScanningIndicator.1", "com.maksimowiczm.foodyou.app.ui.food.diary.aiscan.ScanningIndicator", uiInspectionSource, "AiScanScreen"))
+                    OutlinedButton(onClick = viewModel::cancelScan,
+                        modifier = Modifier.uiName("AiScanScreen.CancelAnalysis", "androidx.compose.material3.OutlinedButton", uiInspectionSource, "AiScanScreen")) {
+                        Text(stringResource(Res.string.ocr_capture_cancel), modifier = Modifier.uiName("AiScanScreen.CancelAnalysisLabel", "androidx.compose.material3.Text", uiInspectionSource, "AiScanScreen"))
+                    }
+                }
+                is AiScanUiState.Label -> {
+                    LabelNutritionReviewSection(review = current.review, name = viewModel.labelName,
+                        amount = viewModel.labelAmount, canContinue = viewModel.resolvedLabel() != null,
+                        onContinue = {
+                            viewModel.startLabelPortion()?.let { item ->
+                                onQueueStarted()
+                                onQueueProgress(0, 1)
+                                onSaveToQuickAdd(item.estimate, item.id)
+                            }
+                        }, modifier = Modifier.uiName("AiScanScreen.LabelReview", "com.maksimowiczm.foodyou.app.ui.food.diary.aiscan.LabelNutritionReviewSection", uiInspectionSource, "AiScanScreen"))
+                    TextButton(onClick = viewModel::editInput,
+                        modifier = Modifier.uiName("AiScanScreen.LabelEditInput", "androidx.compose.material3.TextButton", uiInspectionSource, "AiScanScreen")) {
+                        Text(stringResource(Res.string.action_ai_edit_input), modifier = Modifier.uiName("AiScanScreen.LabelEditInputLabel", "androidx.compose.material3.Text", uiInspectionSource, "AiScanScreen"))
+                    }
+                }
 
                 is AiScanUiState.Result -> {
+                    if (current.labelDerived) Text(stringResource(Res.string.ocr_capture_label_result),
+                        modifier = Modifier.uiName("AiScanScreen.LabelResultTitle", "androidx.compose.material3.Text", uiInspectionSource, "AiScanScreen"))
                     Text(stringResource(Res.string.neutral_ai_saved_count, current.review.savedIds.size), modifier = Modifier.uiName("AiScanScreen.Text.3", "androidx.compose.material3.Text", uiInspectionSource, "AiScanScreen"))
                     if (current.rejectedCount > 0) {
                         Text(stringResource(Res.string.neutral_ai_omitted_count, current.rejectedCount), modifier = Modifier.uiName("AiScanScreen.Text.4", "androidx.compose.material3.Text", uiInspectionSource, "AiScanScreen"))

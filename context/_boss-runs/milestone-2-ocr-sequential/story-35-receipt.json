@@ -1,0 +1,395 @@
+{
+  "checked": {
+    "artifact_identity": "30115c7304c6b4d8fcbc7ae0056ec04205564670ec872fac4b70614d1f63263b",
+    "base": "50b06f0abccb465e8bc8f547fd662ef11c93d72e",
+    "diff_identity": "74a6205163e62c218c5cd4d32f2f4631977e23629478e80aa4168b1b22fe5ec0",
+    "files": {
+      "app/build.gradle.kts": {
+        "kind": "file",
+        "sha256": "d7f243a2ea6e4f3e52affc3b72d387a1f524b6ed0be1c8e28be7b46f177f3ec3"
+      },
+      "app/gradle/minified-instrumentation-keep.gradle": {
+        "kind": "file",
+        "sha256": "aaa827db1c64a4122678ae0c734b2446352739f71adf28f42aaee18c359e89bb"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanRetakeTest.kt": {
+        "kind": "file",
+        "sha256": "e58d9612b370558584e5ddd32601ce8a7c0cc68b4ee4b90a0c6715711f08b5a4"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/quickadd/OcrCaptureWorkflowTest.kt": {
+        "kind": "file",
+        "sha256": "6b7e46ff9d6fbd05a1aff70937c438b2e338ffc13dea9ea953c769acfae947b2"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/quickadd/ScanDataPreservationTest.kt": {
+        "kind": "file",
+        "sha256": "7a555512874c43ede4b37af4a97e29247a67321a6d387695342b577a840b824a"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ai/AiSettingsKeyPrivacyTest.kt": {
+        "kind": "file",
+        "sha256": "12f4beecf42f76176559f9b921ac051bf83c3ae65ccc69a0efbb080595f72c7d"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiFoodScanner.kt": {
+        "kind": "file",
+        "sha256": "434d980b1330373c1f3b3455e783e44c3d952e2e75bba55385af33fa64573645"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCapture.kt": {
+        "kind": "file",
+        "sha256": "0b6ec9abaa4c302236ee17bfe5224622993ad3656a33befc7c04d462a978284d"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/ResolvedLabelScanEstimate.kt": {
+        "kind": "file",
+        "sha256": "a21482afa44fb40a520af78e99bf830d7d1c8550455126aa80fdbebe57066a46"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/AiInfrastructureModule.kt": {
+        "kind": "file",
+        "sha256": "e583d6e555dcf8b8f119f53814ec99786627b20176001d8c101d7468b01065f4"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/DefaultNutritionCaptureConfigSource.kt": {
+        "kind": "file",
+        "sha256": "a1e86913c35d2ec457ef2a4b74fd7b914756ae92e2bb39ed67e42afef7101007"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OpenRouterAiFoodScanner.kt": {
+        "kind": "file",
+        "sha256": "dee7e2ed986bfa59c150d5937786500f370446795addb179278334d795d05429"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanModule.kt": {
+        "kind": "file",
+        "sha256": "925d66ba24031789b125f1b47d2f9dd2c163acb05f47b6f471cb1127004c1846"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanScreen.kt": {
+        "kind": "file",
+        "sha256": "c0d6ad984dc11252375e504c871c6016a7557b8ff315ad685ed2deca08a219d0"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanUiState.kt": {
+        "kind": "file",
+        "sha256": "b19acd3163809836ee7c17d39b7aff900b306ffbb932a8a086e3de52173713d0"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanViewModel.kt": {
+        "kind": "file",
+        "sha256": "00d8ea7a8c3866c6397b288a5f7377d78005d9d6e59cb3d17ac26e73f45b4061"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/LabelNutritionReviewSection.kt": {
+        "kind": "file",
+        "sha256": "d2ce3716c6fff70b3a7ebcc06e4c12d352a36db4f623914cbda6ef0202a50d7e"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCaptureTest.kt": {
+        "kind": "file",
+        "sha256": "b1330587787fe2283df8a8934468df208582e52d27cbe059d658365fddeb05eb"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/NutritionCaptureConfigurationTest.kt": {
+        "kind": "file",
+        "sha256": "23def76d7325df5a711146fa1b259efd0fd318ccda7b89587b73a82b81255134"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "a268813384908bf1401b6411d107814cc7c6aaf7c49e807244828659f4fedf95"
+      },
+      "shared/resources/src/commonMain/composeResources/values/ocr_capture.xml": {
+        "kind": "file",
+        "sha256": "704c2417dc61cc12ca6ba8ef83acd3b16e23941c39ebe957f43ff12684bb537b"
+      }
+    },
+    "head": "50b06f0abccb465e8bc8f547fd662ef11c93d72e"
+  },
+  "commit_authority": "Owner requested per-Story build, running and commit-log --commit on2026-10-29",
+  "commit_policy": "single",
+  "decisions": [
+    "Owner authorized per-Story build, running and commit-log --commit.",
+    "Production integration accepted against deterministic/synthetic native evidence; live OCR provider and real model quality remain31/36/37 external gates.",
+    "Required minified assertions ran in separate Samsung test sandbox after emulator Android ANR blockage; no assertions waived and no owner data/settings mutated.",
+    "Upon35closure36M2closed+10B=46; generation3delivery2release5retained; versionCode149 advances148."
+  ],
+  "delivery": {
+    "artifact_identity": "b9f55e7bcd9c03f5b7793551c96443e1bd1e83969e366ee8f22c6cc0d403c9cd",
+    "base": "50b06f0abccb465e8bc8f547fd662ef11c93d72e",
+    "committed_files": {
+      "app/build.gradle.kts": {
+        "git_blob": "b5b8ef95ac8676659ec15f84444b32a4ace07901",
+        "kind": "file"
+      },
+      "app/gradle/minified-instrumentation-keep.gradle": {
+        "git_blob": "3cd293d3727cca53314b89e63a47c5028aa81b4b",
+        "kind": "file"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanRetakeTest.kt": {
+        "git_blob": "fe0ac53b63fb792b805e522c5622c823468e1c54",
+        "kind": "file"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/quickadd/OcrCaptureWorkflowTest.kt": {
+        "git_blob": "e46e218b93aebcc80b18f8ee3e867fc7b866dce9",
+        "kind": "file"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/quickadd/ScanDataPreservationTest.kt": {
+        "git_blob": "632306465b9b2f115e85303fae8b69d0cdd1cd96",
+        "kind": "file"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ai/AiSettingsKeyPrivacyTest.kt": {
+        "git_blob": "16e3feb304853956950b35f8d1c3542cf05aebbb",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiFoodScanner.kt": {
+        "git_blob": "34992dfb6fe21bc6f1eae46dc34c84c00826fb97",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCapture.kt": {
+        "git_blob": "498d145d9e536f5ecf338e1ecb2f0ff3aaf06a2f",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/ResolvedLabelScanEstimate.kt": {
+        "git_blob": "f564c5b8e0ec1ad2c5ce25d85114573eb5a1a573",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/AiInfrastructureModule.kt": {
+        "git_blob": "397b83774f01ec8e3a68756a69c571acbe831468",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/DefaultNutritionCaptureConfigSource.kt": {
+        "git_blob": "fe6afab7d338a774039b2385421d5aeb78374a33",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OpenRouterAiFoodScanner.kt": {
+        "git_blob": "86a52b532f22d549e0de58303afceb9403fb7645",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanModule.kt": {
+        "git_blob": "4bfc0d3f83ff014a016688848a434aa07ced6029",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanScreen.kt": {
+        "git_blob": "dc098af1e785c10a384a30aafbe97ab4c5897adf",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanUiState.kt": {
+        "git_blob": "098b73a1bf161b0a1238ae635003c44b91e6f3ce",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanViewModel.kt": {
+        "git_blob": "0635e9d55a29673497648749e9ec3e76ede54d09",
+        "kind": "file"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/LabelNutritionReviewSection.kt": {
+        "git_blob": "15c4e67a59bf40916742053d327b511fee4a3814",
+        "kind": "file"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCaptureTest.kt": {
+        "git_blob": "6a4dce50c483398de4f5ecea0b607d6ab95467d1",
+        "kind": "file"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/NutritionCaptureConfigurationTest.kt": {
+        "git_blob": "ca584ef441ae7d0b741a681d067794eb2fe01386",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "git_blob": "56282f79ea96f7b4b67e1987bd75466c358bc00c",
+        "kind": "file"
+      },
+      "context/design.md": {
+        "git_blob": "d687dc107207c14a107020281e51c177f9fcd72b",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-2/story-35-ocr-capture-review/plan.md": {
+        "git_blob": "aeacdfa069816a00ef5a58b6116c3d87367475f7",
+        "kind": "file"
+      },
+      "context/milestones/milestone-2.md": {
+        "git_blob": "fa69b0b970341244f60131af0b79af9b9c63e408",
+        "kind": "file"
+      },
+      "gradle/libs.versions.toml": {
+        "git_blob": "85efe6c0b68fb6e4e184990cad41dacf83d574b9",
+        "kind": "file"
+      },
+      "shared/resources/src/commonMain/composeResources/values/ocr_capture.xml": {
+        "git_blob": "26dd1ab10087e35368c1576f7e5da3a3128ce808",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "3ee8e2acd05dfb687d8ffe413d548fba6ce5e781e5461f50f9dbb2cfdbf8a2bf",
+    "files": {
+      "app/build.gradle.kts": {
+        "kind": "file",
+        "sha256": "d7f243a2ea6e4f3e52affc3b72d387a1f524b6ed0be1c8e28be7b46f177f3ec3"
+      },
+      "app/gradle/minified-instrumentation-keep.gradle": {
+        "kind": "file",
+        "sha256": "aaa827db1c64a4122678ae0c734b2446352739f71adf28f42aaee18c359e89bb"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanRetakeTest.kt": {
+        "kind": "file",
+        "sha256": "e58d9612b370558584e5ddd32601ce8a7c0cc68b4ee4b90a0c6715711f08b5a4"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/quickadd/OcrCaptureWorkflowTest.kt": {
+        "kind": "file",
+        "sha256": "6b7e46ff9d6fbd05a1aff70937c438b2e338ffc13dea9ea953c769acfae947b2"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/quickadd/ScanDataPreservationTest.kt": {
+        "kind": "file",
+        "sha256": "7a555512874c43ede4b37af4a97e29247a67321a6d387695342b577a840b824a"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/app/ui/settings/ai/AiSettingsKeyPrivacyTest.kt": {
+        "kind": "file",
+        "sha256": "12f4beecf42f76176559f9b921ac051bf83c3ae65ccc69a0efbb080595f72c7d"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/AiFoodScanner.kt": {
+        "kind": "file",
+        "sha256": "434d980b1330373c1f3b3455e783e44c3d952e2e75bba55385af33fa64573645"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCapture.kt": {
+        "kind": "file",
+        "sha256": "0b6ec9abaa4c302236ee17bfe5224622993ad3656a33befc7c04d462a978284d"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/domain/ResolvedLabelScanEstimate.kt": {
+        "kind": "file",
+        "sha256": "a21482afa44fb40a520af78e99bf830d7d1c8550455126aa80fdbebe57066a46"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/AiInfrastructureModule.kt": {
+        "kind": "file",
+        "sha256": "e583d6e555dcf8b8f119f53814ec99786627b20176001d8c101d7468b01065f4"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/DefaultNutritionCaptureConfigSource.kt": {
+        "kind": "file",
+        "sha256": "a1e86913c35d2ec457ef2a4b74fd7b914756ae92e2bb39ed67e42afef7101007"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/OpenRouterAiFoodScanner.kt": {
+        "kind": "file",
+        "sha256": "dee7e2ed986bfa59c150d5937786500f370446795addb179278334d795d05429"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanModule.kt": {
+        "kind": "file",
+        "sha256": "925d66ba24031789b125f1b47d2f9dd2c163acb05f47b6f471cb1127004c1846"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanScreen.kt": {
+        "kind": "file",
+        "sha256": "c0d6ad984dc11252375e504c871c6016a7557b8ff315ad685ed2deca08a219d0"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanUiState.kt": {
+        "kind": "file",
+        "sha256": "b19acd3163809836ee7c17d39b7aff900b306ffbb932a8a086e3de52173713d0"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/AiScanViewModel.kt": {
+        "kind": "file",
+        "sha256": "00d8ea7a8c3866c6397b288a5f7377d78005d9d6e59cb3d17ac26e73f45b4061"
+      },
+      "app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/ui/food/diary/aiscan/LabelNutritionReviewSection.kt": {
+        "kind": "file",
+        "sha256": "d2ce3716c6fff70b3a7ebcc06e4c12d352a36db4f623914cbda6ef0202a50d7e"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/domain/NutritionCaptureTest.kt": {
+        "kind": "file",
+        "sha256": "b1330587787fe2283df8a8934468df208582e52d27cbe059d658365fddeb05eb"
+      },
+      "app/src/commonTest/kotlin/com/maksimowiczm/foodyou/ai/infrastructure/NutritionCaptureConfigurationTest.kt": {
+        "kind": "file",
+        "sha256": "23def76d7325df5a711146fa1b259efd0fd318ccda7b89587b73a82b81255134"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "kind": "file",
+        "sha256": "02783530aa2b727b645f84bea76c8836ad7fee7270d062ef6837497fefb35092"
+      },
+      "context/design.md": {
+        "kind": "file",
+        "sha256": "6ebbc2cbeb2ba82685e86ddbcdbab24bf3771cfdf4510e972f1857c367c0d2f8"
+      },
+      "context/implementation-plans/milestone-2/story-35-ocr-capture-review/plan.md": {
+        "kind": "file",
+        "sha256": "eb4c6dd49ac4c9209004d047f75cdf5e27787239f2aac38339a739915ca1f268"
+      },
+      "context/milestones/milestone-2.md": {
+        "kind": "file",
+        "sha256": "40d6fe640a783f53b06a28c2017b8c415a79f97cf920ade7384586bfd194a99b"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "a268813384908bf1401b6411d107814cc7c6aaf7c49e807244828659f4fedf95"
+      },
+      "shared/resources/src/commonMain/composeResources/values/ocr_capture.xml": {
+        "kind": "file",
+        "sha256": "704c2417dc61cc12ca6ba8ef83acd3b16e23941c39ebe957f43ff12684bb537b"
+      }
+    },
+    "head": "50b06f0abccb465e8bc8f547fd662ef11c93d72e"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "30115c7304c6b4d8fcbc7ae0056ec04205564670ec872fac4b70614d1f63263b",
+        "command": ".\\gradlew.bat --no-daemon :app:testDebugUnitTest :app:assembleDebug",
+        "details": "JDK21; final BUILD SUCCESSFUL24s;330tests/0failures/0errors/0skips (valid up-to-date unit results); app/test APK compile checks also passed earlier.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "30115c7304c6b4d8fcbc7ae0056ec04205564670ec872fac4b70614d1f63263b",
+        "command": ".\\harness\\ui-name-coverage\\run.ps1",
+        "details": "PASS0missing/0duplicate; report20261029T011646015143Z.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "30115c7304c6b4d8fcbc7ae0056ec04205564670ec872fac4b70614d1f63263b",
+        "command": "AndroidJUnitRunner physical-phone five-class25, three-class13 and two-class7 batches",
+        "details": "All25distinct methods have latest PASS:6OcrCaptureWorkflow,6AiScanRetake,6MultiFoodScan,4ScanDataPreservation,3AiSettingsKeyPrivacy. Original failed batches retained in plan; expected-null, readiness, stale action and crop fixtures corrected and reviewed. Final7batch PASS48.998s.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "30115c7304c6b4d8fcbc7ae0056ec04205564670ec872fac4b70614d1f63263b",
+        "command": ".\\gradlew.bat --no-daemon --no-configuration-cache -Pfoodus.testBuildType=miniDevRelease :app:assembleMiniDevRelease :app:assembleMiniDevReleaseAndroidTest; AndroidJUnitRunner six selected methods on isolated physical-phone package",
+        "details": "BUILD SUCCESSFUL2m34s; metadata identity io.github.jarrydadaens.foodus.minitest/.minitest.test,code149; all6PASS18.98s including label save/held-source/gallery-retake and3SecureActivity methods. Separate test sandbox; no owner settings writes. Emulator ANR blocked earlier runs, so equivalent full assertions ran on Samsung.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "30115c7304c6b4d8fcbc7ae0056ec04205564670ec872fac4b70614d1f63263b",
+        "command": ":app:inferMiniDevReleaseInstrumentationKeep and full minified lint/R8 task graph",
+        "details": "33743target/1836source/863compiledtestclasses; traceexit0;14exactknown non-target SDK/annotation/desugaring symbols and0unknown. Concrete generated keep SHA256 c949d0f4455f2f7ed10d9054990489e81712a3f62ce15e78ae54e734f133d896. Compiler diagnostics/provenance retained locally.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "30115c7304c6b4d8fcbc7ae0056ec04205564670ec872fac4b70614d1f63263b",
+        "command": "view_image controlled label-review and label-quick-add PNGs; inspect actual held-field source export",
+        "details": "Debug/minified pairs byte-identical; review PNG c5b91bdce1ef0b41364f71d90b56b1fe70cf941583c30c9271dc6c6826c32322; QuickAdd PNG4ccb919ed5cc7c502de9c1d21d51c57afb30890e75846460e99d51ce2f27fe84. Explicit40g scales Protein10g/100g to4g, preserves0sugar/blank unknowns. Held source excludes typed synthetic name; minified test checks export internally; external cache read uses debuggable dev fixture.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "30115c7304c6b4d8fcbc7ae0056ec04205564670ec872fac4b70614d1f63263b",
+        "command": "Install metadata-selected owner debug APK in place; launch MainActivity; verify process; copy app APK to both authorized local destinations and compare SHA256",
+        "details": "{\"version\":\"3.2.46.5-dev\",\"apk\":\"foodus-dev-3_2_46_5.apk\",\"processAlive\":\"PASS\",\"phoneLaunch\":\"PASS\",\"versionCode\":149,\"phoneInstall\":\"PASS\",\"verifiedDestinations\":2,\"sha256\":\"b73541beb3dcd312f9d1d6de47f765532d4d7866134a29502e680861480415e2\"}",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Owner authorized per-Story build, running and commit-log --commit.",
+      "Production integration accepted against deterministic/synthetic native evidence; live OCR provider and real model quality remain31/36/37 external gates.",
+      "Required minified assertions ran in separate Samsung test sandbox after emulator Android ANR blockage; no assertions waived and no owner data/settings mutated.",
+      "Upon35closure36M2closed+10B=46; generation3delivery2release5retained; versionCode149 advances148."
+    ],
+    "review": {
+      "artifact_identity": "30115c7304c6b4d8fcbc7ae0056ec04205564670ec872fac4b70614d1f63263b",
+      "details": "Core16file draft and all narrow fixture/Gradle/privacy corrections reviewed; final inference helperSHA aaa827db1c64a4122678ae0c734b2446352739f71adf28f42aaee18c359e89bb and isolated package identity accepted. Runtime evidence is coordinator-owned.",
+      "outcome": "PASS",
+      "reviewer": "/root/review35"
+    },
+    "review_required": true
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+      "kind": "file",
+      "sha256": "cc4062023105990692ac7d6ba3760e456b8aee155bd4579b59f289d4d26128ee"
+    },
+    "context/design.md": {
+      "kind": "file",
+      "sha256": "fbf8bcf49f118586849b6bca9b3454a9eb5a8cfd01af557f6524d2d8344052b2"
+    },
+    "context/implementation-plans/milestone-2/story-35-ocr-capture-review/plan.md": {
+      "kind": "file",
+      "sha256": "c049f6e7f84e408275d8ddf287f93360b68b192c0293400bf275e4823d5c7e33"
+    },
+    "context/milestones/milestone-2.md": {
+      "kind": "file",
+      "sha256": "937fa71a2d4d51b21487896dfe01d7f47640c9a77da84762c37cce98db0c2ab4"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-2-ocr-sequential/story-35-receipt.json",
+  "repo": "D:\\forked-projects\\FoodYou",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-2.md#story-35",
+  "transaction_id": "1bd8a3fed6c048b9a844482c2337aab9"
+}

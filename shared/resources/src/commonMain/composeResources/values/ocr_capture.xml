@@ -1,0 +1,19 @@
+<resources>
+    <string name="ocr_capture_available">Nutrition label OCR is ready. A readable label photo may also be sent to your OCR provider; recognised text is then sent to your AI service.</string>
+    <string name="ocr_capture_unavailable">Nutrition label OCR is off or not configured. Photos and descriptions use the existing AI estimate.</string>
+    <string name="ocr_capture_label_title">From nutrition label</string>
+    <string name="ocr_capture_printed_reference">Printed values: %1$s</string>
+    <string name="ocr_capture_review_explanation">These values are for the printed reference amount. Enter the amount you consumed; missing nutrition stays unknown.</string>
+    <string name="ocr_capture_unresolved">The reference amount is unclear. Retake a clearer label or edit your input before logging.</string>
+    <string name="ocr_capture_name">Name for this food</string>
+    <string name="ocr_capture_name_required">Required before saving.</string>
+    <string name="ocr_capture_amount_g">Amount consumed (g)</string>
+    <string name="ocr_capture_amount_ml">Amount consumed (mL)</string>
+    <string name="ocr_capture_amount_servings">Printed servings consumed</string>
+    <string name="ocr_capture_amount_items">Whole items consumed</string>
+    <string name="ocr_capture_amount_unknown">Amount consumed</string>
+    <string name="ocr_capture_amount_required">Use the unit shown above.</string>
+    <string name="ocr_capture_continue">Review this portion</string>
+    <string name="ocr_capture_cancel">Cancel analysis</string>
+    <string name="ocr_capture_label_result">Label-derived portion totals</string>
+</resources>

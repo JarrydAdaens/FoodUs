@@ -256,10 +256,13 @@ class ScanDataPreservationTest {
                     }
                     if (json != null) {
                         model.onPhotoCaptured(syntheticJpeg)
-                        model.submit()
                     }
                 }
-                if (json != null) await("synthetic scan result") { model.state.value is AiScanUiState.Result }
+                if (json != null) {
+                    await("synthetic scanner configured") { model.aiConfigured.value }
+                    onMain { model.submit() }
+                    await("synthetic scan result") { model.state.value is AiScanUiState.Result }
+                }
                 instrumentation.waitForIdleSync()
                 checkFlow()
             }
@@ -317,7 +320,7 @@ class ScanDataPreservationTest {
     }
 
     private fun acceptReview() {
-        clickText(label(Res.string.action_save))
+        clickText(label(Res.string.action_save_selected_foods))
         findText(label(Res.string.headline_quick_add))
         val route = requireNotNull(acceptedRoute)
         assertNotNull(route.scanEstimateJson)

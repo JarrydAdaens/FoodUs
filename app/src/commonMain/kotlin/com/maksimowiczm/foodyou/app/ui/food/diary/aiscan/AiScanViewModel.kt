@@ -5,6 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.maksimowiczm.foodyou.ai.domain.*
+import com.maksimowiczm.foodyou.common.domain.food.MetricUnit
+import com.maksimowiczm.foodyou.common.domain.measurement.Measurement
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.flow.flowOf
 import com.maksimowiczm.foodyou.ai.domain.AiFoodScanner
 import com.maksimowiczm.foodyou.ai.domain.AiScanResult
 import com.maksimowiczm.foodyou.ai.domain.ObserveAiConfigured
@@ -26,6 +31,7 @@ internal class AiScanViewModel(
     private val aiFoodScanner: AiFoodScanner,
     private val foodSearchUseCase: NutritionalItemSearchUseCase,
     observeAiConfigured: ObserveAiConfigured,
+    private val nutritionCapture: NutritionCapture? = null,
 ) : ViewModel() {
 
     /**
@@ -39,6 +45,10 @@ internal class AiScanViewModel(
 
     /** Optional per-scan hint (layer 3): in-memory screen state only, never persisted. */
     val hint = TextFieldState()
+    val labelName = TextFieldState()
+    val labelAmount = TextFieldState()
+    val ocrAvailable: StateFlow<Boolean> = (nutritionCapture?.ocrAvailable ?: flowOf(false))
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private val _state = MutableStateFlow<AiScanUiState>(AiScanUiState.NoPhoto)
     val state: StateFlow<AiScanUiState> = _state.asStateFlow()
@@ -49,6 +59,8 @@ internal class AiScanViewModel(
     fun onPhotoCaptured(jpeg: ByteArray) {
         requestGeneration++
         scanJob?.cancel()
+        labelName.edit { replace(0, length, "") }
+        labelAmount.edit { replace(0, length, "") }
         _state.value = AiScanUiState.Captured(jpeg)
     }
 
@@ -60,27 +72,93 @@ internal class AiScanViewModel(
 
     @OptIn(ExperimentalUuidApi::class)
     fun submit() {
-        if (_state.value is AiScanUiState.Scanning || _state.value is AiScanUiState.Result) return
+        if (_state.value is AiScanUiState.Scanning || _state.value is AiScanUiState.Result || _state.value is AiScanUiState.Label) return
         val jpeg = _state.value.jpeg
         val input = com.maksimowiczm.foodyou.ai.domain.AiFoodScanRequest(jpeg, hint.text.toString())
         if (!input.isValid || !aiConfigured.value) return
         _state.value = AiScanUiState.Scanning(jpeg)
         val generation = ++requestGeneration
         scanJob = viewModelScope.launch {
-            val response = aiFoodScanner.scan(input)
-            if (generation != requestGeneration) return@launch
-            _state.value =
-                when (val result = response) {
-                    is AiScanResult.Success -> if (result.estimates.isEmpty()) {
-                        AiScanUiState.Failed(jpeg, "No usable foods were identified. Try another description or photo.")
-                    } else AiScanUiState.Result(
-                        jpeg, AiScanReviewSession.create(Uuid.random().toString(), result.estimates), result.rejectedCount,
-                    )
-                    is AiScanResult.Failure -> AiScanUiState.Failed(jpeg, result.message)
-                    AiScanResult.NotConfigured ->
-                        AiScanUiState.Failed(jpeg, NOT_CONFIGURED_MESSAGE)
+            try {
+                val captured = nutritionCapture?.capture(input)
+                if (generation != requestGeneration) return@launch
+                if (captured != null) {
+                    _state.value = when (captured) {
+                        is NutritionCaptureResult.Foods -> foods(jpeg, captured.result, captured.traces)
+                        is NutritionCaptureResult.Label -> {
+                            labelName.edit { replace(0, length, captured.review.name.orEmpty()) }
+                            labelAmount.edit { replace(0, length, "") }
+                            AiScanUiState.Label(jpeg, captured.review, captured.traces)
+                        }
+                        is NutritionCaptureResult.Failure -> AiScanUiState.Failed(jpeg,
+                            captureFailureMessage(captured.failure), captured.failure, captured.traces)
+                    }
+                } else {
+                    // Existing custom/test scanner construction remains usable; production DI always
+                    // supplies the complete capture service below.
+                    val result = aiFoodScanner.scan(input)
+                    if (generation != requestGeneration) return@launch
+                    _state.value = when (result) {
+                        is AiScanResult.Success -> foods(jpeg, result)
+                        is AiScanResult.Failure -> AiScanUiState.Failed(jpeg, result.message)
+                        AiScanResult.NotConfigured -> AiScanUiState.Failed(jpeg, NOT_CONFIGURED_MESSAGE)
+                    }
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (generation == requestGeneration) _state.value = AiScanUiState.Failed(jpeg,
+                    "Analysis failed. Your input is retained; try again or retake the photo.")
+            }
         }
+    }
+
+    @OptIn(ExperimentalUuidApi::class)
+    private fun foods(jpeg: ByteArray?, result: AiScanResult.Success, traces: List<CaptureCallTrace> = emptyList()): AiScanUiState =
+        if (result.estimates.isEmpty()) AiScanUiState.Failed(jpeg, "No usable foods were identified. Try another description or photo.")
+        else AiScanUiState.Result(jpeg, AiScanReviewSession.create(Uuid.random().toString(), result.estimates),
+            result.rejectedCount, traces = traces)
+
+    fun cancelScan() {
+        if (_state.value !is AiScanUiState.Scanning) return
+        requestGeneration++
+        scanJob?.cancel()
+        _state.value = _state.value.jpeg?.let { AiScanUiState.Captured(it) } ?: AiScanUiState.NoPhoto
+    }
+
+    fun resolvedLabel(): ResolvedLabelPortion? {
+        val label = (_state.value as? AiScanUiState.Label)?.review ?: return null
+        val name = labelName.text.toString().trim().takeIf { it.length in 1..256 } ?: return null
+        val raw = labelAmount.text.toString().trim()
+        if (raw.length !in 1..32 || !raw.matches(Regex("(?:[0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)"))) return null
+        val amount = raw.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 } ?: return null
+        val quantity = when (label.referenceKind) {
+            LabelReferenceKind.METRIC -> when (label.reported.reference?.metricUnit) {
+                MetricUnit.MILLILITER -> Measurement.Milliliter(amount)
+                MetricUnit.GRAM -> Measurement.Gram(amount)
+                null -> return null
+            }
+            LabelReferenceKind.SERVING -> Measurement.Serving(amount)
+            LabelReferenceKind.WHOLE_ITEM -> Measurement.Package(amount)
+            LabelReferenceKind.UNRESOLVED -> return null
+        }
+        return label.resolve(quantity, name)
+    }
+
+    @OptIn(ExperimentalUuidApi::class)
+    fun startLabelPortion(): ScanReviewItem? {
+        val current = _state.value as? AiScanUiState.Label ?: return null
+        val resolved = resolvedLabel() ?: return null
+        val session = AiScanReviewSession.create(Uuid.random().toString(), listOf(resolved.toScanEstimate())).start()
+        _state.value = AiScanUiState.Result(current.jpeg, session, labelDerived = true, traces = current.traces)
+        return session.next
+    }
+
+    private fun captureFailureMessage(failure: CaptureFailure): String = when {
+        failure.error == CaptureError.NOT_CONFIGURED -> NOT_CONFIGURED_MESSAGE
+        failure.stage == CaptureStage.OCR -> "The label text could not be read. Your photo is retained; retry or retake it."
+        failure.stage == CaptureStage.LABEL_PARSE -> "The label nutrition could not be validated. Your photo is retained; retry or retake it."
+        else -> "The photo could not be analysed. Your input is retained; retry or retake it."
     }
 
     fun select(id: String, selected: Boolean) {

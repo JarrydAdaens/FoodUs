@@ -242,7 +242,20 @@ class AiSettingsKeyPrivacyTest {
     private fun captureSyntheticKeyField(state: String) {
         hideKeyboard()
         instrumentation.waitForIdleSync()
-        SystemClock.sleep(200)
+        keyField().performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SHOW_ON_SCREEN.id)
+        var previousBounds: Rect? = null
+        driver.await("complete synthetic key field settled inside host") {
+            val current = Rect().also(keyField()::getBoundsInScreen)
+            val contained = driver.onMain {
+                val view = requireNotNull(decor)
+                val origin = IntArray(2).also(view::getLocationOnScreen)
+                current.width() > 0 && current.height() > 0 &&
+                    Rect(origin[0], origin[1], origin[0] + view.width, origin[1] + view.height).contains(current)
+            }
+            val stable = current == previousBounds
+            previousBounds = current
+            contained && stable
+        }
         val screenBounds = Rect().also(keyField()::getBoundsInScreen)
         val geometry = driver.onMain {
             val view = requireNotNull(decor)

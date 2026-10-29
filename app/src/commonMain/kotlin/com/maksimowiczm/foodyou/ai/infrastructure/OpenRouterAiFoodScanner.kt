@@ -6,6 +6,7 @@ import com.maksimowiczm.foodyou.ai.domain.AiFoodScanRequest
 import com.maksimowiczm.foodyou.ai.domain.AiRuntimeConfig
 import com.maksimowiczm.foodyou.ai.domain.AiScanPrompt
 import com.maksimowiczm.foodyou.ai.domain.AiScanResult
+import com.maksimowiczm.foodyou.ai.domain.ScanSubmissionConfig
 import com.maksimowiczm.foodyou.ai.domain.AiSettings
 import com.maksimowiczm.foodyou.ai.infrastructure.model.ChatCompletionRequest
 import com.maksimowiczm.foodyou.ai.infrastructure.model.ChatCompletionResponse
@@ -51,19 +52,24 @@ internal class OpenRouterAiFoodScanner(
         if (!request.isValid) return AiScanResult.Failure("Enter a food description or add a photo.")
         val settings = aiSettingsRepository.observe().first()
         val config = AiRuntimeConfig.resolve(settings, appConfig)
-        if (!config.isConfigured) return AiScanResult.NotConfigured
+        return scan(request, ScanSubmissionConfig(config, userSystemPrompt = settings.userSystemPrompt))
+    }
+
+    override suspend fun scan(request: AiFoodScanRequest, config: ScanSubmissionConfig): AiScanResult {
+        if (!request.isValid) return AiScanResult.Failure("Enter a food description or add a photo.")
+        if (!config.ai.isConfigured) return AiScanResult.NotConfigured
 
         return try {
             val userMessage = scanUserMessage(request)
             val completionRequest =
                 ChatCompletionRequest(
-                    model = config.model,
-                    messages = listOfNotNull(userSystemMessage(settings.userSystemPrompt), userMessage),
+                    model = config.ai.model,
+                    messages = listOfNotNull(userSystemMessage(config.userSystemPrompt), userMessage),
                 )
 
             val response =
-                client.post(config.endpoint) {
-                    bearerAuth(config.apiKey)
+                client.post(config.ai.endpoint) {
+                    bearerAuth(config.ai.apiKey)
                     contentType(ContentType.Application.Json)
                     setBody(completionRequest)
                 }

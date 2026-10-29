@@ -413,7 +413,7 @@ Kotlin targets: `androidTarget` (JVM 21), `iosArm64`, `iosSimulatorArm64`.
   (2026-07-26 addendum; supersedes the original baked-into-private-builds key design), for
   photo-based food identification and search-query generation. See "Security and Privacy" for
   the boundary this creates.
-- OCR provider (Milestone 2, candidate adapter implemented; activation/live acceptance pending) — a separate optional nutrition-label
+- OCR provider (Milestone 2, candidate adapter implemented; opt-in runtime accepted, live acceptance pending) — a separate optional nutrition-label
   extraction capability, initially OCR.space, with its own on-device endpoint/key settings.
   It receives label images only after the configured vision model routes them to OCR.
   The same existing AI endpoint/model subsequently parses recognised text; no classifier-model
@@ -474,7 +474,7 @@ attachment remains exact intake evidence. Story 30 shared contracts passed accep
 2026-10-29. Story32 settings, default-off configuration and explicit synthetic testing are
 also accepted. Story33 standalone single-call route/transport component is accepted against
 fixtures; Story34 strict source-grounded label parsing is also accepted against controlled
-fixtures. Production OCR activation and live routing/label quality acceptance remain outstanding.
+fixtures. Story 35 opt-in production integration, explicit quantity review and data-preserving ingestion are also accepted against unit and physical-phone checks, including minified runtime in an isolated test package. Live routing/label quality and provider acceptance remain outstanding under Stories 31, 36 and 37.
 
 | Configuration / image | External work for one successful submission | Result |
 | --- | --- | --- |

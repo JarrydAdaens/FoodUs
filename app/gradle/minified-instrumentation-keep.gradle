@@ -1,0 +1,310 @@
+import groovy.json.JsonOutput
+import java.security.MessageDigest
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+import javax.inject.Inject
+import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
+import org.gradle.api.attributes.Attribute
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.tasks.Classpath
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.process.ExecOperations
+
+// Applied only by -Pfoodus.testBuildType=miniDevRelease. No production dependency or R8 version
+// is added: the command uses the compiler already loaded by this project's Android Gradle Plugin.
+abstract class InferMinifiedInstrumentationKeep extends DefaultTask {
+    @Classpath abstract ConfigurableFileCollection getTargetApp()
+    @Classpath abstract ConfigurableFileCollection getTargetRuntime()
+    @Classpath abstract ConfigurableFileCollection getTargetCompile()
+    @Classpath abstract ConfigurableFileCollection getTestClasses()
+    @Classpath abstract ConfigurableFileCollection getTestRuntime()
+    @Classpath abstract ConfigurableFileCollection getTestCompile()
+    @Classpath abstract ConfigurableFileCollection getAndroidBootClasspath()
+    @InputFile @PathSensitive(PathSensitivity.NONE) abstract RegularFileProperty getCompilerJar()
+    @OutputFile abstract RegularFileProperty getKeepRules()
+    @OutputFile abstract RegularFileProperty getProvenance()
+    @OutputFile abstract RegularFileProperty getDiagnostics()
+    @Inject abstract ExecOperations getExecOperations()
+
+    static String sha(byte[] bytes) {
+        MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString()
+    }
+
+    static boolean isClass(String name) {
+        name.endsWith('.class') && !name.startsWith('META-INF/') && name != 'module-info.class'
+    }
+
+    // Inventory by class name, never by equality of compile/runtime transform paths. Only class
+    // entries are read; manifest, Kotlin metadata, resources and user configuration are not copied.
+    static Map<String, byte[]> classes(File file) {
+        if (!file.exists()) throw new GradleException('Missing classpath input: ' + file.name)
+        def result = new TreeMap<String, byte[]>()
+        if (file.isDirectory()) {
+            file.eachFileRecurse { entry ->
+                if (entry.isFile()) {
+                    def name = file.toPath().relativize(entry.toPath()).toString().replace('\\', '/')
+                    if (isClass(name)) result.put(name, entry.bytes)
+                }
+            }
+        } else if (file.name.endsWith('.jar') || file.name.endsWith('.zip')) {
+            new ZipFile(file).withCloseable { archive ->
+                archive.entries().each { entry ->
+                    if (!entry.directory && isClass(entry.name)) {
+                        if (result.containsKey(entry.name)) {
+                            throw new GradleException('Duplicate class entry inside archive: ' + file.name)
+                        }
+                        result.put(entry.name, archive.getInputStream(entry).withCloseable { it.bytes })
+                    }
+                }
+            }
+        } else {
+            throw new GradleException('Expected transformed class JAR/directory, got: ' + file.name)
+        }
+        result
+    }
+
+    static String inventorySha(Map<String, byte[]> inventory) {
+        def digest = MessageDigest.getInstance('SHA-256')
+        inventory.each { name, bytes ->
+            digest.update(name.getBytes('UTF-8'))
+            digest.update((byte) 0)
+            digest.update(MessageDigest.getInstance('SHA-256').digest(bytes))
+        }
+        digest.digest().encodeHex().toString()
+    }
+
+    static void jar(File file, Map<String, byte[]> inventory) {
+        file.parentFile.mkdirs()
+        new ZipOutputStream(new FileOutputStream(file)).withCloseable { archive ->
+            inventory.each { name, bytes ->
+                def entry = new ZipEntry(name)
+                entry.time = 0L
+                archive.putNextEntry(entry)
+                archive.write(bytes)
+                archive.closeEntry()
+            }
+        }
+    }
+
+    static void addInputs(String role, Collection<File> files, Map<String, byte[]> into,
+                                  Set<String> excluded, List<Map> report, boolean compileFallback) {
+        // Sorting by metadata makes the result independent of filesystem traversal and cache root.
+        def present = files.findAll { input ->
+            // JavaCompile may expose an absent NO-SOURCE output directory on its classpath.
+            // Runtime inputs and archive inputs must still exist; they cannot be skipped.
+            if (compileFallback && !input.exists() &&
+                !input.name.endsWith('.jar') && !input.name.endsWith('.zip')) {
+                report.add([role: role, artifact: input.name, absentCompileDirectory: true])
+                return false
+            }
+            true
+        }
+        def inputs = present.collect { input ->
+            def inventory = classes(input)
+            [file: input, inventory: inventory, digest: inventorySha(inventory)]
+        }.sort { a, b ->
+            (a.file.name <=> b.file.name) ?: (a.digest <=> b.digest)
+        }
+        inputs.eachWithIndex { input, index ->
+            int overlap = 0
+            int identical = 0
+            int shadowed = 0
+            int added = 0
+            input.inventory.each { name, bytes ->
+                if (excluded.contains(name)) {
+                    overlap++
+                } else if (into.containsKey(name)) {
+                    if (Arrays.equals(into.get(name), bytes)) identical++
+                    else if (compileFallback) shadowed++
+                    else throw new GradleException('Conflicting class definitions in ' + role +
+                        ' input ' + index + '; class contents and machine paths omitted')
+                } else {
+                    into.put(name, bytes)
+                    added++
+                }
+            }
+            report.add([role: role, index: index, artifact: input.file.name,
+                classInventorySha256: input.digest, classes: input.inventory.size(),
+                added: added, targetOverlapExcluded: overlap, identicalDuplicates: identical,
+                runtimeDefinitionsPreferred: shadowed])
+        }
+    }
+
+    // Exact non-target definitions absent from public android.jar: AndroidX Test's hidden/JUnit3
+    // platform bridges, compile-only annotations, and the pre-desugaring JVM concat bootstrap.
+    // Mapping this diagnostic to a warning is safe only while every reported symbol is listed.
+    static Set<String> expectedNonTargetDefinitions() {
+        def known = [
+            'Missing class android.test.AndroidTestCase',
+            'Missing class android.test.InstrumentationTestCase',
+            'Missing class com.google.errorprone.annotations.CanIgnoreReturnValue',
+            'Missing class com.google.errorprone.annotations.InlineMe',
+            'Missing class com.google.errorprone.annotations.MustBeClosed',
+            'Missing class java.lang.invoke.StringConcatFactory',
+            'Missing method void android.test.AndroidTestCase.setContext(android.content.Context)',
+            'Missing method void android.test.InstrumentationTestCase.injectInstrumentation(android.app.Instrumentation)',
+            'Missing method java.lang.invoke.CallSite java.lang.invoke.StringConcatFactory.makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup, java.lang.String, java.lang.invoke.MethodType, java.lang.String, java.lang.Object[])'
+        ] as Set
+        def prefix = 'Missing method android.app.Instrumentation$ActivityResult androidx.test.internal.runner.hidden.ExposedInstrumentationApi.execStartActivity'
+        [
+            '(android.content.Context, android.os.IBinder, android.os.IBinder, android.app.Activity, android.content.Intent, int)',
+            '(android.content.Context, android.os.IBinder, android.os.IBinder, android.app.Activity, android.content.Intent, int, android.os.Bundle)',
+            '(android.content.Context, android.os.IBinder, android.os.IBinder, android.app.Activity, android.content.Intent, int, android.os.Bundle, android.os.UserHandle)',
+            '(android.content.Context, android.os.IBinder, android.os.IBinder, android.app.Fragment, android.content.Intent, int, android.os.Bundle)',
+            '(android.content.Context, android.os.IBinder, android.os.IBinder, java.lang.String, android.content.Intent, int, android.os.Bundle)'
+        ].each { known.add(prefix + it) }
+        known
+    }
+
+    @TaskAction void infer() {
+        def target = new TreeMap<String, byte[]>()
+        def source = new TreeMap<String, byte[]>()
+        def report = []
+        def boot = androidBootClasspath.files.sort { it.name }
+        if (boot.isEmpty()) throw new GradleException('Android boot classpath must be nonempty')
+        def libraryClasses = new TreeSet<String>()
+        boot.each { libraryClasses.addAll(classes(it).keySet()) }
+        // The app's own unshrunk compile JAR is authoritative. Runtime dependency definitions take
+        // precedence over compile stubs; compile-only classes fill the remaining target inventory.
+        if (targetApp.files.size() != 1) throw new GradleException('Expected one unshrunk app compile JAR')
+        addInputs('target-app', targetApp.files, target, libraryClasses, report, false)
+        if (target.isEmpty()) throw new GradleException('Unshrunk app compile JAR must contain classes')
+        addInputs('target-runtime', targetRuntime.files, target, libraryClasses, report, false)
+        addInputs('target-compile-fallback', targetCompile.files, target, libraryClasses, report, true)
+        def notSource = new TreeSet<String>(target.keySet())
+        notSource.addAll(libraryClasses)
+        // Java compilation may legitimately be NO-SOURCE. The combined compiled-test inventory
+        // must still be nonempty, and the dependencies below always execute both compilers first.
+        addInputs('test-compiled', testClasses.files.findAll { it.exists() }, source, notSource, report, false)
+        if (target.isEmpty() || source.isEmpty()) {
+            throw new GradleException('Target and compiled instrumentation inventories must be nonempty')
+        }
+        int compiledTestClassCount = source.size()
+        // Include test-unique dependencies such as AndroidJUnitRunner. Their direct calls into
+        // target-owned Kotlin/AndroidX dependencies are invisible if only test source is traced.
+        addInputs('test-runtime', testRuntime.files, source, notSource, report, false)
+        addInputs('test-compile-fallback', testCompile.files, source, notSource, report, true)
+        def targetJar = new File(temporaryDir, 'target-classes.jar')
+        def sourceJar = new File(temporaryDir, 'test-classes.jar')
+        def rawRules = new File(temporaryDir, 'traced-rules.pro')
+        if (rawRules.exists() && !rawRules.delete()) throw new GradleException('Cannot replace staged rules')
+        jar(targetJar, target)
+        jar(sourceJar, source)
+        def args = ['--map-diagnostics:MissingDefinitionsDiagnostic', 'error', 'warning',
+                    '--keep-rules', '--source', sourceJar.absolutePath,
+                    '--target', targetJar.absolutePath, '--output', rawRules.absolutePath]
+        boot.each { args.addAll(['--lib', it.absolutePath]) }
+        def stdout = new ByteArrayOutputStream()
+        def stderr = new ByteArrayOutputStream()
+        def execution = execOperations.javaexec { spec ->
+            spec.classpath(compilerJar.get().asFile)
+            spec.mainClass.set('com.android.tools.r8.tracereferences.TraceReferences')
+            spec.maxHeapSize = '2g'
+            spec.args(args)
+            spec.standardOutput = stdout
+            spec.errorOutput = stderr
+            spec.ignoreExitValue = true
+        }
+        def metadata = [format: 1, purpose: 'miniDevRelease instrumentation target API inference',
+            compilerSha256: sha(compilerJar.get().asFile.bytes),
+            targetClasses: target.size(), androidLibraryClasses: libraryClasses.size(), compiledTestClasses: compiledTestClassCount,
+            sourceClasses: source.size(), sourceInventorySha256: inventorySha(source),
+            targetInventorySha256: inventorySha(target), inputs: report,
+            bootClasspath: boot.collect { [artifact: it.name, sha256: sha(it.bytes)] },
+            traceExitCode: execution.exitValue,
+            diagnosticStdoutSha256: sha(stdout.toByteArray()),
+            diagnosticStderrSha256: sha(stderr.toByteArray())]
+        def observedMissing = new TreeSet<String>()
+        stderr.toString('UTF-8').readLines().findAll { it.contains('Missing ') }.each { line ->
+            def match = line =~ /Missing (class|method|field) .*/
+            if (!match.find()) throw new GradleException('Unrecognized missing-definition diagnostic format')
+            observedMissing.add(match.group().split(' \\(referenced from:', 2)[0].trim())
+        }
+        metadata.expectedNonTargetMissingDefinitions = observedMissing.toList()
+        metadata.unrecognizedMissingDefinitions = observedMissing.findAll { !expectedNonTargetDefinitions().contains(it) }
+        provenance.get().asFile.parentFile.mkdirs()
+        // Compiler class/method diagnostics are local build evidence, separate from provenance.
+        // These inputs contain compiled project/test APIs, never runtime or provider data.
+        def diagnosticText = 'stdout:\n' + stdout.toString('UTF-8') + '\nstderr:\n' + stderr.toString('UTF-8')
+        diagnostics.get().asFile.setText(diagnosticText.take(1048576), 'UTF-8')
+        provenance.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(metadata)) + '\n'
+        if (execution.exitValue != 0 || !rawRules.isFile() || !metadata.unrecognizedMissingDefinitions.isEmpty()) {
+            throw new GradleException('TraceReferences failed; see metadata-only provenance (exit ' +
+                execution.exitValue + '); local trace-diagnostics.log retains compiler diagnostics.')
+        }
+        def rules = rawRules.getText('UTF-8').replace('\r\n', '\n')
+        if (!rules.contains('-keep') || rules.contains('**') ||
+            (rules =~ /(?m)^\s*-(dontoptimize|dontshrink|dontobfuscate)\b/).find()) {
+            throw new GradleException('Expected exact-symbol TraceReferences keep rules')
+        }
+        keepRules.get().asFile.parentFile.mkdirs()
+        keepRules.get().asFile.setText(
+            '# Generated only for opt-in miniDevRelease instrumentation; do not edit.\n' + rules, 'UTF-8')
+        metadata.keepRulesSha256 = sha(keepRules.get().asFile.bytes)
+        provenance.get().asFile.setText(JsonOutput.prettyPrint(JsonOutput.toJson(metadata)) + '\n', 'UTF-8')
+        logger.lifecycle('Inferred instrumentation target APIs: {} source classes, {} target classes',
+            source.size(), target.size())
+    }
+}
+
+if (providers.gradleProperty('foodus.testBuildType').orNull != 'miniDevRelease') {
+    throw new GradleException('Minified instrumentation keep inference must be explicitly opted in')
+}
+def androidExtension = extensions.getByName('android')
+def compiler = Class.forName('com.android.tools.r8.tracereferences.TraceReferences', false,
+    androidExtension.class.classLoader).protectionDomain.codeSource.location.toURI()
+def rulesOutput = layout.buildDirectory.file('generated/minified-instrumentation/miniDevRelease/target-keep.pro')
+def inference = tasks.register('inferMiniDevReleaseInstrumentationKeep', InferMinifiedInstrumentationKeep) {
+    group = 'verification'
+    description = 'Infer target APIs called by the unshrunk instrumentation APK and its dependencies'
+    compilerJar.set(file(compiler))
+    keepRules.set(rulesOutput)
+    provenance.set(layout.buildDirectory.file('reports/minified-instrumentation/miniDevRelease/provenance.json'))
+    diagnostics.set(layout.buildDirectory.file('reports/minified-instrumentation/miniDevRelease/trace-diagnostics.log'))
+    androidBootClasspath.from(androidExtension.bootClasspath)
+    // This opt-in helper deliberately uses AGP JavaCompile classpaths, not a serializable variant
+    // model. Keep normal builds' configuration-cache behavior; the gate also passes --no-configuration-cache.
+    notCompatibleWithConfigurationCache('Opt-in instrumentation inference reads AGP compile/runtime classpaths')
+}
+androidExtension.buildTypes.getByName('miniDevRelease').proguardFile(rulesOutput.get().asFile)
+
+afterEvaluate {
+    def mainJava = tasks.named('compileMiniDevReleaseJavaWithJavac', JavaCompile)
+    def testJava = tasks.named('compileMiniDevReleaseAndroidTestJavaWithJavac', JavaCompile)
+    def testKotlin = tasks.named('compileMiniDevReleaseAndroidTestKotlinAndroid')
+    def appCompileJar = tasks.named('bundleMiniDevReleaseClassesToCompileJar')
+    def classArtifact = Attribute.of('artifactType', String)
+    def runtimeClasses = { String configurationName ->
+        configurations.getByName(configurationName).incoming.artifactView {
+            attributes.attribute(classArtifact, 'android-classes-jar')
+        }.files
+    }
+    inference.configure {
+        targetApp.from(layout.buildDirectory.file(
+            'intermediates/compile_app_classes_jar/miniDevRelease/bundleMiniDevReleaseClassesToCompileJar/classes.jar'))
+        targetRuntime.from(runtimeClasses('miniDevReleaseRuntimeClasspath'))
+        targetCompile.from(mainJava.map { it.classpath })
+        testClasses.from(testJava.flatMap { it.destinationDirectory },
+            testKotlin.flatMap { it.destinationDirectory })
+        testRuntime.from(runtimeClasses('miniDevReleaseAndroidTestRuntimeClasspath'))
+        testCompile.from(testJava.map { it.classpath })
+        // Never depend on test assembly, test dexing or test minification: they consume the target
+        // mapping. Both compilation tasks operate on the original app compile JAR and avoid a cycle.
+        dependsOn(appCompileJar, mainJava, testJava, testKotlin)
+    }
+    tasks.named('minifyMiniDevReleaseWithR8').configure { dependsOn(inference) }
+    // AGP's legacy proguardFile DSL stores a raw File. Both lint models and independent
+    // analysis/report consumers read it, so order every lint task of this variant explicitly.
+    tasks.matching { it.name.contains('MiniDevRelease') &&
+        it.name.toLowerCase(Locale.ROOT).contains('lint') }.configureEach {
+        dependsOn(inference)
+    }
+}

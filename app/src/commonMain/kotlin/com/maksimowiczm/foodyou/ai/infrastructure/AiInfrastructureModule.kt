@@ -1,5 +1,6 @@
 package com.maksimowiczm.foodyou.ai.infrastructure
 
+import com.maksimowiczm.foodyou.ai.domain.*
 import com.maksimowiczm.foodyou.ai.domain.AiConnectionValidator
 import com.maksimowiczm.foodyou.ai.domain.AiFoodScanner
 import com.maksimowiczm.foodyou.ai.domain.AiSearchQueryGenerator
@@ -51,6 +52,13 @@ fun Module.aiInfrastructureModule() {
     factory<OcrConfigurationValidator> { DefaultOcrConfigurationValidator() }
     factory<OcrConfigurationTester> { DefaultOcrConfigurationTester(validator = get(), extractor = get()) }
     factory { ObserveOcrConfigured(repository = userPreferencesRepository(), validator = get()) }
+
+    single { NutritionAiTransport() }.onClose { it?.close() }
+    factory<AiImageRouteScanner> { OpenRouterAiImageRouteScanner(get()) }
+    factory<LabelNutritionParser> { OpenRouterLabelNutritionParser(get()) }
+    factory<NutritionCaptureConfigSource> { DefaultNutritionCaptureConfigSource(
+        ai = userPreferencesRepository(), ocr = userPreferencesRepository(), appConfig = get(), validator = get()) }
+    factory<NutritionCapture> { DefaultNutritionCapture(get(), get(), get(), get(), get()) }
 
     // Reactive "is the AI configured?" signal for UI gates (Story 21), reusing the runtime-config
     // precedence so a user-entered key enables affordances even with a blank BuildConfig fallback.

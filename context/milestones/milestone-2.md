@@ -73,7 +73,7 @@ and offline comparisons must make accuracy, cost and latency measurable without 
 
 In Progress — reopened 2026-07-26 by the
 [owner's addendum](../dictations-tier-0/2026-07-26_addendum_ai-settings-branding-foodus.md) after
-daily use. **35 of 40 Stories Complete, 1 Blocked, 1 In Progress, and 3 Not Started.** All addendum
+daily use. **36 of 40 Stories Complete, 1 Blocked, 1 In Progress, and 2 Not Started.** All addendum
 Stories 21–23 landed 2026-07-27. Story 16 (FoodSwitch) remains blocked on an external
 data licence. Stories 25 (domain separation), 26 (Product terminology/portions), and 27 (Recipe
 composition/portions) passed acceptance under the [serial run](../_boss-runs/milestone-2-domain-meals-sequential/briefing.md). Story 24 (Meals library/editor) also passed acceptance.
@@ -157,7 +157,7 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 32 | Complete | [OCR settings and safe configuration testing](#story-32) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-32-ocr-settings/plan.md) |
 | 33 | Complete | [Single-call vision classification and food estimation](#story-33) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-33-vision-routing/plan.md) |
 | 34 | Complete | [Strict OCR-text nutrition parser](#story-34) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-34-label-parser/plan.md) |
-| 35 | Not Started | [OCR-assisted capture, review and recovery](#story-35) | Feature | — | — | — | — |
+| 35 | Complete | [OCR-assisted capture, review and recovery](#story-35) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-35-ocr-capture-review/plan.md) |
 | 36 | Not Started | [Controlled AI/OCR corpus and evaluation runner](#story-36) | Tooling | — | — | — | — |
 | 37 | Not Started | [Nutrition grading, stability and offline comparisons](#story-37) | Tooling | — | — | — | — |
 | 38 | Complete | [Recipes, Meals & Products library in Settings](#story-38) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-38-recipes-meals-products-library/plan.md) |
@@ -1451,7 +1451,11 @@ Can be implemented with recognised-text fixtures independently of the OCR adapte
 
 **Type:** Feature
 
-**Status:** Not Started
+**Status:** Complete (2026-10-29; provisional until completion receipt reconciles). Opt-in capture/review/recovery is accepted against 330 unit tests, 25 distinct phone checks and 6 minified phone checks in an isolated test package. Live provider/model validation remains open under Stories 31, 36 and 37.
+
+**Acceptance evidence:** [Completion receipt](../_boss-runs/milestone-2-ocr-sequential/story-35-receipt.json); naming gate (0 missing names and 0 duplicates), debug/minified synthetic visual parity and private source-export checks passed. Saved unknowns/zero/basis, cancellation, retake, multi-food/history and secure-window regressions passed; owner app data/settings were preserved. Metadata-selected debug APK was installed/launched and both local copies hash-verified.
+
+**Plan:** [Capture/review/recovery implementation and evidence](../implementation-plans/milestone-2/story-35-ocr-capture-review/plan.md).
 
 **Outcome:** Wire both image paths into existing capture/gallery, multi-food review, editing
 and diary ingestion without changing historical nutrition semantics.
