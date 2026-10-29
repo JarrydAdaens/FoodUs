@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "mode": "offline",
+  "lane": "A",
+  "cases": [],
+  "repeats": 1,
+  "ai": {
+    "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+    "model": "openai/gpt-4o-mini",
+    "keyEnvironment": "FOODUS_EVAL_AI_KEY"
+  },
+  "ocr": {
+    "provider": "ocr-space",
+    "endpoint": "https://api.ocr.space/parse/image",
+    "keyEnvironment": "FOODUS_EVAL_OCR_KEY"
+  },
+  "costs": {
+    "ai": null,
+    "ocr": null
+  },
+  "passThreshold": 80
+}

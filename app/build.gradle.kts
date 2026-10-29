@@ -265,3 +265,20 @@ compose.resources {
 if (providers.gradleProperty("foodus.testBuildType").orNull == "miniDevRelease") {
     apply(from = "gradle/minified-instrumentation-keep.gradle")
 }
+
+// Explicit nutrition evaluation CLI only. No test annotation and no live task in check/build.
+kotlin.sourceSets.named("androidUnitTest") {
+    kotlin.srcDir(rootProject.file("harness/nutrition-eval/src"))
+}
+tasks.register<JavaExec>("nutritionEval") {
+    group = "verification"
+    description = "Runs the explicit controlled nutrition evaluation CLI (offline by default)."
+    dependsOn("compileDebugUnitTestKotlinAndroid")
+    val unitTest = tasks.named<Test>("testDebugUnitTest")
+    classpath = files(unitTest.map { it.classpath }, unitTest.map { it.testClassesDirs })
+    mainClass.set("com.maksimowiczm.foodyou.nutritioneval.NutritionEvalMainKt")
+    workingDir = rootProject.projectDir
+    args = listOf(rootProject.projectDir.absolutePath,
+        providers.gradleProperty("nutritionEval.config").orElse("harness/nutrition-eval/config.json").get(),
+        providers.gradleProperty("nutritionEval.selfTest").orElse("false").get())
+}

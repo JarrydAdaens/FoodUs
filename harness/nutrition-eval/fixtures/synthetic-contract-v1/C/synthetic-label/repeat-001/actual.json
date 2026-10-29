@@ -1,0 +1,38 @@
+{
+  "artifactVersion": 1,
+  "caseId": "synthetic-label",
+  "lane": "C",
+  "mode": "offline",
+  "status": "SUCCESS",
+  "grounding": "production-ocr-source-validated",
+  "result": {
+    "route": "nutrition_label",
+    "label": {
+      "schema": "nutrition-capture-1",
+      "name": null,
+      "basis": {
+        "kind": "metric",
+        "amount": 100,
+        "unit": "g",
+        "source": "Per 100 g",
+        "column": 0,
+        "servingMetric": null
+      },
+      "facts": [
+        {
+          "field": "Proteins",
+          "value": 0,
+          "unit": "g",
+          "source": "Protein 0 g"
+        },
+        {
+          "field": "Energy",
+          "value": 100,
+          "unit": "kcal",
+          "source": "Energy 100 kcal"
+        }
+      ]
+    }
+  },
+  "failure": null
+}

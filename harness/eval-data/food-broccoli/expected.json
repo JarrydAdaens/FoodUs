@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "fixtureVersion": "public-corpus-1",
+  "caseId": "food-broccoli",
+  "imageSha256": "5202cb503f5e22754d8528dc30be31448e0011b1fb2ad518950758b2732fe805",
+  "manualReview": true,
+  "reviewedOn": "2026-10-29",
+  "reviewMethod": "Direct visual inspection of the delivered metadata-stripped JPEG; visible fields transcribed without provider OCR or model calls.",
+  "route": "food_estimate",
+  "nameRequired": false,
+  "food": {
+    "anyNameTerms": [
+      "broccoli"
+    ],
+    "notes": "Broccoli head growing among leaves. Produce image, no nutrition panel. No edible portion weight known.",
+    "minimumFoods": 1,
+    "maximumFoods": 20,
+    "requireFiniteNonNegativeNutrition": true,
+    "exactNutrition": false,
+    "weightTruth": null,
+    "nutrientTolerances": null
+  }
+}

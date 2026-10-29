@@ -1,0 +1,31 @@
+{
+  "artifactVersion": 1,
+  "runnerVersion": "nutrition-eval-1",
+  "schemaVersion": "nutrition-capture-1",
+  "visionPromptVersion": "nutrition-route-1",
+  "labelPromptVersion": "nutrition-label-1",
+  "baselinePromptVersion": "evaluation-vision-label-1",
+  "lane": "C",
+  "mode": "offline",
+  "synthetic": true,
+  "fixtureConstruction": "Hand-authored contract example; not executed evidence.",
+  "productionSources": {},
+  "configSha256": null,
+  "startedAtEpochMilliseconds": 1000,
+  "durationMilliseconds": 20,
+  "maximumCallCount": 2,
+  "classifierIncluded": false,
+  "gradingPerformed": false,
+  "timingBoundary": "Synthetic illustrative values only",
+  "cases": [
+    {
+      "caseId": "synthetic-label",
+      "repeat": 1,
+      "path": "synthetic-label/repeat-001",
+      "imageSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expectedSha256": "faddc06243fda8c375335deeb66dde5786bcedd4800934315c40801ccc626fdb",
+      "status": "SUCCESS"
+    }
+  ],
+  "status": "SUCCESS"
+}

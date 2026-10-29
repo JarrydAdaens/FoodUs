@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "fixtureVersion": "public-corpus-1",
+  "caseId": "label-littlehug",
+  "imageSha256": "355b76296af609b24a823346537b457666c9dd1aeeb2f80938ee24433739b2be",
+  "manualReview": true,
+  "reviewedOn": "2026-10-29",
+  "reviewMethod": "Direct visual inspection of the delivered metadata-stripped JPEG; visible fields transcribed without provider OCR or model calls.",
+  "route": "nutrition_label",
+  "nameRequired": false,
+  "label": {
+    "notes": "Per serving (one bottle, 8 fl oz), 40 servings/container. No printed metric serving volume; do not infer mL or multiply by 40. Not-a-significant-source statement and percent daily values are not numeric nutrient quantities.",
+    "alternatives": [
+      {
+        "basis": {
+          "kind": "serving",
+          "amount": 1,
+          "unit": "serving",
+          "servingMetric": null
+        },
+        "facts": [
+          {
+            "field": "Energy",
+            "value": 10,
+            "unit": "kcal",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Fats",
+            "value": 0,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Sodium",
+            "value": 80,
+            "unit": "mg",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Carbohydrates",
+            "value": 2,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Sugars",
+            "value": 2,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Proteins",
+            "value": 0,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          }
+        ]
+      },
+      {
+        "basis": {
+          "kind": "whole_item",
+          "amount": 1,
+          "unit": "item",
+          "servingMetric": null
+        },
+        "facts": [
+          {
+            "field": "Energy",
+            "value": 10,
+            "unit": "kcal",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Fats",
+            "value": 0,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Sodium",
+            "value": 80,
+            "unit": "mg",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Carbohydrates",
+            "value": 2,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Sugars",
+            "value": 2,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Proteins",
+            "value": 0,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          }
+        ]
+      }
+    ],
+    "unknownFields": [
+      "VitaminE",
+      "VitaminB3",
+      "VitaminB6",
+      "VitaminB12",
+      "VitaminB7",
+      "VitaminB5"
+    ],
+    "basisEquivalence": "One serving is explicitly one bottle; whole bottle is a valid alternative to serving. 40-bottle package totals are invalid."
+  }
+}

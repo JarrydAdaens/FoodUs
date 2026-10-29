@@ -1,0 +1,12 @@
+{
+  "artifactVersion": 1,
+  "caseId": "synthetic-label",
+  "lane": "A",
+  "mode": "offline",
+  "status": "SUCCESS",
+  "grounding": null,
+  "result": {
+    "route": "nutrition_label"
+  },
+  "failure": null
+}

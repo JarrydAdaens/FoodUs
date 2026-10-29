@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "fixtureVersion": "public-corpus-1",
+  "caseId": "food-apple",
+  "imageSha256": "d1dcd600be6194412a751a704e35ec41f7914728991e7e1ce072959271131c09",
+  "manualReview": true,
+  "reviewedOn": "2026-10-29",
+  "reviewMethod": "Direct visual inspection of the delivered metadata-stripped JPEG; visible fields transcribed without provider OCR or model calls.",
+  "route": "food_estimate",
+  "nameRequired": false,
+  "food": {
+    "anyNameTerms": [
+      "apple"
+    ],
+    "notes": "Multiple apples in a produce display. Stickers and background are incidental text; no nutrition panel. No exact serving quantity or weight supplied.",
+    "minimumFoods": 1,
+    "maximumFoods": 20,
+    "requireFiniteNonNegativeNutrition": true,
+    "exactNutrition": false,
+    "weightTruth": null,
+    "nutrientTolerances": null
+  }
+}

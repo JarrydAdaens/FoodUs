@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "fixtureVersion": "public-corpus-1",
+  "caseId": "food-banana",
+  "imageSha256": "58126c4053a78e2433005545a57bab282ec858d7d12a96aed119ee1d8c7eb123",
+  "manualReview": true,
+  "reviewedOn": "2026-10-29",
+  "reviewMethod": "Direct visual inspection of the delivered metadata-stripped JPEG; visible fields transcribed without provider OCR or model calls.",
+  "route": "food_estimate",
+  "nameRequired": false,
+  "food": {
+    "anyNameTerms": [
+      "banana",
+      "plantain"
+    ],
+    "notes": "An overripe elongated banana/plantain held in a hand; mathematical background is incidental non-nutrition text. Exact cultivar, size and edible weight unknown.",
+    "minimumFoods": 1,
+    "maximumFoods": 20,
+    "requireFiniteNonNegativeNutrition": true,
+    "exactNutrition": false,
+    "weightTruth": null,
+    "nutrientTolerances": null
+  }
+}

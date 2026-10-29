@@ -1,0 +1,1006 @@
+{
+  "checked": {
+    "artifact_identity": "7bcafce67063030e6048d26e00c73f0c253dcd97f9bdf6704b52492a51389f15",
+    "base": "3d2d27cfeac8fe787ec2911a156ae80c53663308",
+    "diff_identity": "b7f859e875b4bf4bb3e230fc70820693e5c95801143fc3ce71d99598b3b05c10",
+    "files": {
+      "app/build.gradle.kts": {
+        "kind": "file",
+        "sha256": "2e4b77fbf57d10783b7bb38281c32ddc3fccd56fb249d2df525be8bc7a725b77"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "11e2c2456a2133bf43b40291bd1d5ad082b0988d8175074655c33f7185fc10b1"
+      },
+      "harness/README-HARNESS.md": {
+        "kind": "file",
+        "sha256": "f7036d1c2cdc18c6311026ce1a3b89eb807f7d8ed70a3664f1414ca15b0591fc"
+      },
+      "harness/eval-data/README.md": {
+        "kind": "file",
+        "sha256": "61413c51c9788d46c0eb899bf7dae5814fe92f92f1b8fb692da59406e3e23934"
+      },
+      "harness/eval-data/food-apple/expected.json": {
+        "kind": "file",
+        "sha256": "64aac6a7ebfafb26cf4ea3fcface1e30ce35e10f8435c1541a7561d3aba6e0cf"
+      },
+      "harness/eval-data/food-apple/image.jpg": {
+        "kind": "file",
+        "sha256": "d1dcd600be6194412a751a704e35ec41f7914728991e7e1ce072959271131c09"
+      },
+      "harness/eval-data/food-apple/provenance.json": {
+        "kind": "file",
+        "sha256": "c5863ee45ddd036fbd9e439abcaec4e3f67aa4be1424b254f0b4e6b990222e97"
+      },
+      "harness/eval-data/food-banana/expected.json": {
+        "kind": "file",
+        "sha256": "560827607f52f1099786a2e8c832456ec715dc0e47acc0d3b26b5a38ef2f8461"
+      },
+      "harness/eval-data/food-banana/image.jpg": {
+        "kind": "file",
+        "sha256": "58126c4053a78e2433005545a57bab282ec858d7d12a96aed119ee1d8c7eb123"
+      },
+      "harness/eval-data/food-banana/provenance.json": {
+        "kind": "file",
+        "sha256": "7274515d62752b5de7da556873dae442cb9cff14125729575025f96d0650bca2"
+      },
+      "harness/eval-data/food-broccoli/expected.json": {
+        "kind": "file",
+        "sha256": "315f2e0a71017c04716ae1ed3b1d7619879147ad823a699098a55a93a4018aef"
+      },
+      "harness/eval-data/food-broccoli/image.jpg": {
+        "kind": "file",
+        "sha256": "5202cb503f5e22754d8528dc30be31448e0011b1fb2ad518950758b2732fe805"
+      },
+      "harness/eval-data/food-broccoli/provenance.json": {
+        "kind": "file",
+        "sha256": "ffc9f2d2cc05f896efcee0b967aa589c0f9d61ee374fbf0a6c93faf06c3dce77"
+      },
+      "harness/eval-data/food-carrots/expected.json": {
+        "kind": "file",
+        "sha256": "1babb46ddaaab51f0d82d39c8c562e7788b0be175de10029ca496211d3847d92"
+      },
+      "harness/eval-data/food-carrots/image.jpg": {
+        "kind": "file",
+        "sha256": "1e971e688dbe6d76e47e6cebe825b4cabcdf6bcef060856f9a879f4dcfba04fd"
+      },
+      "harness/eval-data/food-carrots/provenance.json": {
+        "kind": "file",
+        "sha256": "c0c6b671f0285d8e1be277666adfb2a318efc4ed44f7b316214578471dfeed44"
+      },
+      "harness/eval-data/food-rice/expected.json": {
+        "kind": "file",
+        "sha256": "252adb2ba52a910246b60d5271bb52090dae6387ff4742290e52c6a61c73b914"
+      },
+      "harness/eval-data/food-rice/image.jpg": {
+        "kind": "file",
+        "sha256": "86d0f3d5ad80611dea34f2d5e6782b14bd23b03ed90fe85ab696025b5e743a01"
+      },
+      "harness/eval-data/food-rice/provenance.json": {
+        "kind": "file",
+        "sha256": "923863b26f735944780043e04e26a2656ad4f4993ca9d208d6c067f969398e8c"
+      },
+      "harness/eval-data/label-british/expected.json": {
+        "kind": "file",
+        "sha256": "91ff9445075e63ff66cb633842c3a829dddaf66d92b948ba4a4eb7290f072d83"
+      },
+      "harness/eval-data/label-british/image.jpg": {
+        "kind": "file",
+        "sha256": "6cd087c6349405958f4884f802889b28704b9dbae51a82a66a714b6a4df46b94"
+      },
+      "harness/eval-data/label-british/provenance.json": {
+        "kind": "file",
+        "sha256": "6ed0fbc1417b90d6ea296bad83853e420e0c23f603c97edbacca213700e22e19"
+      },
+      "harness/eval-data/label-canadian/expected.json": {
+        "kind": "file",
+        "sha256": "3736b5f2bfab95bfecf34726c3b2f7840b667adddf15a878b57d4456fca3b0fb"
+      },
+      "harness/eval-data/label-canadian/image.jpg": {
+        "kind": "file",
+        "sha256": "ee1f558bbf999f0c46ab09a32a8a0f6d682b622442cf364b2ec3fe1b625bfcbe"
+      },
+      "harness/eval-data/label-canadian/provenance.json": {
+        "kind": "file",
+        "sha256": "fbe4cecc168849c583dc4b84e723d5e0e75b02537e61fdb971f7d97243c52918"
+      },
+      "harness/eval-data/label-candy/expected.json": {
+        "kind": "file",
+        "sha256": "abce3550a81298830a40383f7ec5ef71569ae2940c563f67a6ecbf50bf2eb1c8"
+      },
+      "harness/eval-data/label-candy/image.jpg": {
+        "kind": "file",
+        "sha256": "d41bd94046be2a4cacdd5ed9c705ae8e508a3a719db89db15a9dc8d60637d54f"
+      },
+      "harness/eval-data/label-candy/provenance.json": {
+        "kind": "file",
+        "sha256": "e5e8396d5ff7fe1bd083f2e51af3adf599cadf390a717f527674049f9ad10364"
+      },
+      "harness/eval-data/label-littlehug/expected.json": {
+        "kind": "file",
+        "sha256": "008bc23e5ccd271ce2057b7955c2fb78d107f6cb68cbbf849e98c1499ba7a01b"
+      },
+      "harness/eval-data/label-littlehug/image.jpg": {
+        "kind": "file",
+        "sha256": "355b76296af609b24a823346537b457666c9dd1aeeb2f80938ee24433739b2be"
+      },
+      "harness/eval-data/label-littlehug/provenance.json": {
+        "kind": "file",
+        "sha256": "14cfbaf4ca9e8fe70337d9cbee83af50769e5f697a01c78fb0e9bc59355b1a4d"
+      },
+      "harness/eval-data/label-rice/expected.json": {
+        "kind": "file",
+        "sha256": "6b11158a881ce256df04989c7482b35a3d4b5cc4020edf03b061758d110f952a"
+      },
+      "harness/eval-data/label-rice/image.jpg": {
+        "kind": "file",
+        "sha256": "7f937ce9a0dfe079ebcb254964ae0e8d6be4a90bd4af75877b39aa1935e96863"
+      },
+      "harness/eval-data/label-rice/provenance.json": {
+        "kind": "file",
+        "sha256": "e39374ff9ca5b79fd0594fb308ebeaa6dee6ab724e94056fd39c8d148c935773"
+      },
+      "harness/eval-data/licenses/CC-BY-SA-3.0.txt": {
+        "kind": "file",
+        "sha256": "3f941b3b89cf7b8370ceb83cc76d2120d471b58735d8ca60238a751a48d7f72f"
+      },
+      "harness/eval-data/licenses/CC-BY-SA-4.0.txt": {
+        "kind": "file",
+        "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+      },
+      "harness/eval-data/licenses/CC0-1.0.txt": {
+        "kind": "file",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+      },
+      "harness/eval-results/.gitignore": {
+        "kind": "file",
+        "sha256": "240a3e0d37d2e86b614063f5347eb02d4f99ca6c254de6b82871ff8d95532a7d"
+      },
+      "harness/nutrition-eval/.gitignore": {
+        "kind": "file",
+        "sha256": "247681cefffa8448d973f21147c92b38b63f492a98a50aca3b3c490bc97499e1"
+      },
+      "harness/nutrition-eval/ARTIFACTS.md": {
+        "kind": "file",
+        "sha256": "219369dd5b007f462bea058b3c4a0d5422376c3daca15adcfb46834146e332f2"
+      },
+      "harness/nutrition-eval/README.md": {
+        "kind": "file",
+        "sha256": "0d2eac4c9a327eadeb8f8a86355263800f9b1a2527baa30557e4a818652d4df1"
+      },
+      "harness/nutrition-eval/config.json": {
+        "kind": "file",
+        "sha256": "eba01864386f7f149343716b37f4ab5be6f203b266d632ad10c5b3b5a15f22a6"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/effective-config.json": {
+        "kind": "file",
+        "sha256": "ccacc902b4a44465c8d0dd41723a62ff5425d8a14ad7759d3f55b73e95df91a9"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/run.json": {
+        "kind": "file",
+        "sha256": "3e5e9e58dee6aac35755f113e0e5d2b93142ec73d8c7f031dc9f2bedc6a6c18d"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/synthetic-label/repeat-001/actual.json": {
+        "kind": "file",
+        "sha256": "dcd7a44ea89e21bb3b04c1717129ea90ac30fd003b3ac0901770dcc52a2b4a8f"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/synthetic-label/repeat-001/expected.snapshot.json": {
+        "kind": "file",
+        "sha256": "faddc06243fda8c375335deeb66dde5786bcedd4800934315c40801ccc626fdb"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/synthetic-label/repeat-001/trace.json": {
+        "kind": "file",
+        "sha256": "fc259168210d38c81cc3409b481a60dc5f8891c0c83ab9431c5392ba3b1114c5"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/effective-config.json": {
+        "kind": "file",
+        "sha256": "85599024c33641b56fdba8982dec28511aaa341a8053ad4c0f085e84610e8663"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/run.json": {
+        "kind": "file",
+        "sha256": "7181617d012026a0c432bc60bccdad278b267838c42bbe01c5dc4340000f37d2"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/synthetic-label/repeat-001/actual.json": {
+        "kind": "file",
+        "sha256": "66b2e76873cf6dbdf2d2cdc7083cd052fa8845f42686fe8bc5bfe3941121954e"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/synthetic-label/repeat-001/expected.snapshot.json": {
+        "kind": "file",
+        "sha256": "faddc06243fda8c375335deeb66dde5786bcedd4800934315c40801ccc626fdb"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/synthetic-label/repeat-001/ocr.txt": {
+        "kind": "file",
+        "sha256": "5d84ff73f04652fe58fc5ceaf4019c99cae5f29e28e9de2b20f6f92591fafd08"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/synthetic-label/repeat-001/trace.json": {
+        "kind": "file",
+        "sha256": "d2e02331819cb9c8477cacfd48de422ad08c665592303cbfb2cb3c16d2b320f7"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/effective-config.json": {
+        "kind": "file",
+        "sha256": "39cc0a5480dea0e8f8739e1b084b2abbc895b8b381b27cc9af545c8a6f64194a"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/run.json": {
+        "kind": "file",
+        "sha256": "da14c584dd54b87de489d6bc4b882bdfa19c9dd9c717d027c8ea6f85db64c4ea"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/synthetic-label/repeat-001/actual.json": {
+        "kind": "file",
+        "sha256": "9c36cfa8beaf50b00cbe4c66b02a5d55409e46562540c14793efecde2b0eecd2"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/synthetic-label/repeat-001/expected.snapshot.json": {
+        "kind": "file",
+        "sha256": "faddc06243fda8c375335deeb66dde5786bcedd4800934315c40801ccc626fdb"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/synthetic-label/repeat-001/ocr.txt": {
+        "kind": "file",
+        "sha256": "5d84ff73f04652fe58fc5ceaf4019c99cae5f29e28e9de2b20f6f92591fafd08"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/synthetic-label/repeat-001/trace.json": {
+        "kind": "file",
+        "sha256": "90902b80f77227445547a81475e66d1b1940f31b556b5ed2f1fc3757d4ba625e"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/effective-config.json": {
+        "kind": "file",
+        "sha256": "e403c7c5e7cec5a2831ac164a1742edd7772faf487b293fd8a700aee49eac2d5"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/run.json": {
+        "kind": "file",
+        "sha256": "8b7e052241e76b32b7074b873a23621f2356276f4fc3cd02cb774d5986758056"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/synthetic-label/repeat-001/actual.json": {
+        "kind": "file",
+        "sha256": "1e87e0c5c601f4819ae0b5523274d225440385b12a6a74a8400da4a8545b029d"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/synthetic-label/repeat-001/expected.snapshot.json": {
+        "kind": "file",
+        "sha256": "faddc06243fda8c375335deeb66dde5786bcedd4800934315c40801ccc626fdb"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/synthetic-label/repeat-001/trace.json": {
+        "kind": "file",
+        "sha256": "fc259168210d38c81cc3409b481a60dc5f8891c0c83ab9431c5392ba3b1114c5"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/README.md": {
+        "kind": "file",
+        "sha256": "4a0140ce79070568111ea3dcd434f100c67717a1502ce6a02f5a795a1a7b025e"
+      },
+      "harness/nutrition-eval/launcher.ps1": {
+        "kind": "file",
+        "sha256": "35d45b89b319d3709c9b0af1b17720670571c057169686496b8a50ef2f2b21b6"
+      },
+      "harness/nutrition-eval/prepare-fixture.mjs": {
+        "kind": "file",
+        "sha256": "67cfc829836467bf4ac8932e7bd2d48ce443675cec82f90fd732a89a3e7c6261"
+      },
+      "harness/nutrition-eval/run.ps1": {
+        "kind": "file",
+        "sha256": "782f455670b7bd032a5dd83b73b3f619f1ca91bcf5abd4ddfbb82d03bcf2c42b"
+      },
+      "harness/nutrition-eval/src/EvalConfig.kt": {
+        "kind": "file",
+        "sha256": "78a30125939a0b329b3aee118692d637858e7cb13da49e47865e15dc8be3c6a2"
+      },
+      "harness/nutrition-eval/src/EvalEngine.kt": {
+        "kind": "file",
+        "sha256": "40e084cfe17c5433d1ca0e88f151249b81dc94ab83314c088a890560f724a712"
+      },
+      "harness/nutrition-eval/src/EvalRunner.kt": {
+        "kind": "file",
+        "sha256": "16e729a6be6866f6c8db88152b84db93d706e5fc8d0ddd67564ff2dd099d7a6b"
+      },
+      "harness/nutrition-eval/src/EvalSelfTest.kt": {
+        "kind": "file",
+        "sha256": "1577eafb889d840764ad453474a750b9cdbb6b037e5eca818b79b0b0ae6af30c"
+      },
+      "harness/nutrition-eval/src/NutritionEvalMain.kt": {
+        "kind": "file",
+        "sha256": "4e3df69a32e9b5dc2b80e72a62d8eb3489b8e550e6f2479a05f30f3f34a8bfe9"
+      }
+    },
+    "head": "3d2d27cfeac8fe787ec2911a156ae80c53663308"
+  },
+  "commit_authority": "Owner requested per-Story build, running and commit-log --commit on 2026-10-29",
+  "commit_policy": "single",
+  "decisions": [
+    "Owner authorized per-Story build/runtime/commit-log --commit.",
+    "Full Story36 remains In Progress; interactive WinForms selection/Cancel not observed and live providers/keys are unavailable. No waiver or live accuracy claim.",
+    "Default offline; no live requests or provider selection."
+  ],
+  "delivery": {
+    "artifact_identity": "a4bd85e76639ad44eed0da97f90e89c5053357221455c4c0dba5ba0ff74f1e98",
+    "base": "3d2d27cfeac8fe787ec2911a156ae80c53663308",
+    "committed_files": {
+      "app/build.gradle.kts": {
+        "git_blob": "689a4f6a97b1cdb7d56b4c2bf172bcbc689e4ce2",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "git_blob": "171331206e5598a5809ba6d4aee9c60d666d2572",
+        "kind": "file"
+      },
+      "context/design.md": {
+        "git_blob": "32f80ddedd7e4b75070de41c95d5dfa48699ceb8",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-2/story-36-nutrition-evaluation-runner/plan.md": {
+        "git_blob": "a9a5ee28709a4dd2900051cc1208adee9682cbd1",
+        "kind": "file"
+      },
+      "context/milestones/milestone-2.md": {
+        "git_blob": "3675a045f8f3cf80fdbf523addf4014f869f9f59",
+        "kind": "file"
+      },
+      "gradle/libs.versions.toml": {
+        "git_blob": "30613f105eac6891f2d4e0fc80b72ededa31538e",
+        "kind": "file"
+      },
+      "harness/README-HARNESS.md": {
+        "git_blob": "216fe75e61637103d5b6ed5f34c32ddde7747179",
+        "kind": "file"
+      },
+      "harness/eval-data/README.md": {
+        "git_blob": "c2dfced3af1100cc59c01fa45ebc1d309bb61204",
+        "kind": "file"
+      },
+      "harness/eval-data/food-apple/expected.json": {
+        "git_blob": "fde226a6a2fe55be6c4a202e7d4d1dd2b327956d",
+        "kind": "file"
+      },
+      "harness/eval-data/food-apple/image.jpg": {
+        "git_blob": "d841afc72394fb5352dca914598a18bbfe2a4fe8",
+        "kind": "file"
+      },
+      "harness/eval-data/food-apple/provenance.json": {
+        "git_blob": "8474ce4354a1d22658a8d423b33ee8dae08c13cf",
+        "kind": "file"
+      },
+      "harness/eval-data/food-banana/expected.json": {
+        "git_blob": "5661f7ccb7cb4d6c449b3f1b7f870161bf6794a2",
+        "kind": "file"
+      },
+      "harness/eval-data/food-banana/image.jpg": {
+        "git_blob": "fadd704a9bcc198bea39e6afdb3ea407f5c917d4",
+        "kind": "file"
+      },
+      "harness/eval-data/food-banana/provenance.json": {
+        "git_blob": "04e11a0613703f4bd3c437ddc608b9c02d1b9761",
+        "kind": "file"
+      },
+      "harness/eval-data/food-broccoli/expected.json": {
+        "git_blob": "bb0ab3ac28084b6795b4a1be6c2cb91fef355714",
+        "kind": "file"
+      },
+      "harness/eval-data/food-broccoli/image.jpg": {
+        "git_blob": "830a74a7b0534e9efa9f32903dbbd5cad535531c",
+        "kind": "file"
+      },
+      "harness/eval-data/food-broccoli/provenance.json": {
+        "git_blob": "465e1dbf2c607a1bff990d86132be50768a166a9",
+        "kind": "file"
+      },
+      "harness/eval-data/food-carrots/expected.json": {
+        "git_blob": "6911f1087353dd743f0b8985238fe304066784a6",
+        "kind": "file"
+      },
+      "harness/eval-data/food-carrots/image.jpg": {
+        "git_blob": "6036b3fdd3b675b8568a275b88b945c61df1d5a8",
+        "kind": "file"
+      },
+      "harness/eval-data/food-carrots/provenance.json": {
+        "git_blob": "12623304d25844f66c98064893563f4dfbf1f83c",
+        "kind": "file"
+      },
+      "harness/eval-data/food-rice/expected.json": {
+        "git_blob": "9e75fa7d64414fc879c87570ba73225b7cf23a79",
+        "kind": "file"
+      },
+      "harness/eval-data/food-rice/image.jpg": {
+        "git_blob": "83f285e497d64739cf6618040e0d6cadff5a0ea6",
+        "kind": "file"
+      },
+      "harness/eval-data/food-rice/provenance.json": {
+        "git_blob": "da909bc8771e658e2c12f2e46fc3763a8df9ac6e",
+        "kind": "file"
+      },
+      "harness/eval-data/label-british/expected.json": {
+        "git_blob": "0c0416b4dda0bc0b06eee6b32f6908276ca84d45",
+        "kind": "file"
+      },
+      "harness/eval-data/label-british/image.jpg": {
+        "git_blob": "65593691939c8a4af80b6351b2691a8564e6a96b",
+        "kind": "file"
+      },
+      "harness/eval-data/label-british/provenance.json": {
+        "git_blob": "fa3c198bde84ac802b54b1d7378bf1fd2200f311",
+        "kind": "file"
+      },
+      "harness/eval-data/label-canadian/expected.json": {
+        "git_blob": "dd0da30199147e2ae8e5122541a4546f8fa9d3e4",
+        "kind": "file"
+      },
+      "harness/eval-data/label-canadian/image.jpg": {
+        "git_blob": "9d66ea6f658181622c2224e2e717b38fa64b5b49",
+        "kind": "file"
+      },
+      "harness/eval-data/label-canadian/provenance.json": {
+        "git_blob": "6c7b1d4238e516e7cb106868437043cafa6897e1",
+        "kind": "file"
+      },
+      "harness/eval-data/label-candy/expected.json": {
+        "git_blob": "7fc008a22c3a6de4ae8438490d44417ecaab0e44",
+        "kind": "file"
+      },
+      "harness/eval-data/label-candy/image.jpg": {
+        "git_blob": "8cafaa0bcfd7cde4d24b698edda71819692a73ec",
+        "kind": "file"
+      },
+      "harness/eval-data/label-candy/provenance.json": {
+        "git_blob": "6aedd3ca49edfe085f32f2011523d92b8f88cc60",
+        "kind": "file"
+      },
+      "harness/eval-data/label-littlehug/expected.json": {
+        "git_blob": "0fffd7341474e3086cde2dc9ef1c2dc7b04e9340",
+        "kind": "file"
+      },
+      "harness/eval-data/label-littlehug/image.jpg": {
+        "git_blob": "1203164e37d386abc32daa0105cfb5ad0c3b8cd7",
+        "kind": "file"
+      },
+      "harness/eval-data/label-littlehug/provenance.json": {
+        "git_blob": "e612d650f256e7a6a6a7e539c167d207f2e39294",
+        "kind": "file"
+      },
+      "harness/eval-data/label-rice/expected.json": {
+        "git_blob": "4168ee7480f6744706f1fff808f9c0ebc6475054",
+        "kind": "file"
+      },
+      "harness/eval-data/label-rice/image.jpg": {
+        "git_blob": "8bf72193852734ff871a41cb6e5360edd57e4daf",
+        "kind": "file"
+      },
+      "harness/eval-data/label-rice/provenance.json": {
+        "git_blob": "74392bc3af194e0768ef32124ed74a2264b880d6",
+        "kind": "file"
+      },
+      "harness/eval-data/licenses/CC-BY-SA-3.0.txt": {
+        "git_blob": "604209a804632b6e5274005a22293976d07c3099",
+        "kind": "file"
+      },
+      "harness/eval-data/licenses/CC-BY-SA-4.0.txt": {
+        "git_blob": "2d58298e6eda10e7204abb52722efbc840db2390",
+        "kind": "file"
+      },
+      "harness/eval-data/licenses/CC0-1.0.txt": {
+        "git_blob": "0e259d42c996742e9e3cba14c677129b2c1b6311",
+        "kind": "file"
+      },
+      "harness/eval-results/.gitignore": {
+        "git_blob": "d6b7ef32c8478a48c3994dcadc86837f4371184d",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/.gitignore": {
+        "git_blob": "a1e03960fbab48212b55ec49115fef7bdb95515d",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/ARTIFACTS.md": {
+        "git_blob": "a3553de007ae1cb33ec7dad41b44fd1fb3a3c67e",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/README.md": {
+        "git_blob": "fc50e67d88b388eeac11c8163d872df21fb07147",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/config.json": {
+        "git_blob": "8f52bbee95560654e9e5b0705b606e3467f9c9c1",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/effective-config.json": {
+        "git_blob": "dd29a1ed2f49f36917ed953479e4b1e130041a40",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/run.json": {
+        "git_blob": "a063a0a5b883c4d8fe5e233f1739e6accb78124d",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/synthetic-label/repeat-001/actual.json": {
+        "git_blob": "70c80ebc247a2a84237d4be17290f6d99a7a2b57",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/synthetic-label/repeat-001/expected.snapshot.json": {
+        "git_blob": "965c41c6fc3b83b4867642ca7a7ddeeb474d8511",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/synthetic-label/repeat-001/trace.json": {
+        "git_blob": "e6790f43ea89c28c504b204039eba31ffa49f491",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/effective-config.json": {
+        "git_blob": "6d7ba48ddc21ab24c6993db6fe30c0d626d5fef4",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/run.json": {
+        "git_blob": "b9d066e1472025d46f21ab13b7c087974ca6b62c",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/synthetic-label/repeat-001/actual.json": {
+        "git_blob": "baeaa747bb1976d956986fa0b80dfc44e0e05948",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/synthetic-label/repeat-001/expected.snapshot.json": {
+        "git_blob": "965c41c6fc3b83b4867642ca7a7ddeeb474d8511",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/synthetic-label/repeat-001/ocr.txt": {
+        "git_blob": "f3a5bdb87e7476a1813e76ddfaa2824a1c1c32db",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/synthetic-label/repeat-001/trace.json": {
+        "git_blob": "618aa03ef88403654cac5c5b77ac16562b2833f9",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/effective-config.json": {
+        "git_blob": "3db41d95d990f524cf544686d24e75d62e775878",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/run.json": {
+        "git_blob": "40f463ca91467d3545cbf1557e85ebe5876ea945",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/synthetic-label/repeat-001/actual.json": {
+        "git_blob": "cccab5f96a7a963fa7d1ef5815604693427db8a8",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/synthetic-label/repeat-001/expected.snapshot.json": {
+        "git_blob": "965c41c6fc3b83b4867642ca7a7ddeeb474d8511",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/synthetic-label/repeat-001/ocr.txt": {
+        "git_blob": "f3a5bdb87e7476a1813e76ddfaa2824a1c1c32db",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/synthetic-label/repeat-001/trace.json": {
+        "git_blob": "62a721bd755d9ff035abc3a5014ff9c3bce2c0d6",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/effective-config.json": {
+        "git_blob": "fce5f1831e0fc1c4c26b1b1f8a2fac7dfd01214a",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/run.json": {
+        "git_blob": "34d0c90d4c7e146aa91ccbd5514662af5eddabb5",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/synthetic-label/repeat-001/actual.json": {
+        "git_blob": "0a6fa29a48a459e70ea84c05d9d37fa042fc6415",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/synthetic-label/repeat-001/expected.snapshot.json": {
+        "git_blob": "965c41c6fc3b83b4867642ca7a7ddeeb474d8511",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/synthetic-label/repeat-001/trace.json": {
+        "git_blob": "e6790f43ea89c28c504b204039eba31ffa49f491",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/README.md": {
+        "git_blob": "830597ad620b3ab3a48a30159c623a2c44b73e81",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/launcher.ps1": {
+        "git_blob": "9cb52a4007cdc7514a1808f73004023df8f18368",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/prepare-fixture.mjs": {
+        "git_blob": "0b2f168986014fda940215962d7128810e03b5c1",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/run.ps1": {
+        "git_blob": "c8cd6428082725943a5ad7d329df309db3385d80",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/src/EvalConfig.kt": {
+        "git_blob": "2654fa4ffd221b9fbee47d88e9d2a6db6bcecc25",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/src/EvalEngine.kt": {
+        "git_blob": "4bd23c99ef6cf53a5ebbdd47d30976433d4e6e9d",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/src/EvalRunner.kt": {
+        "git_blob": "af6b994c056b98a47bab54be1f949b7a2acab303",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/src/EvalSelfTest.kt": {
+        "git_blob": "9858dc3282447641474146a49d4866832622c222",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/src/NutritionEvalMain.kt": {
+        "git_blob": "f1c16a33d98ae3a475c0501ff3acde68db401fb6",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "b092baee70d594adf6bcc5f296ed77266ca92ce5941ad32f27dbc7126455b1ef",
+    "files": {
+      "app/build.gradle.kts": {
+        "kind": "file",
+        "sha256": "2e4b77fbf57d10783b7bb38281c32ddc3fccd56fb249d2df525be8bc7a725b77"
+      },
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "kind": "file",
+        "sha256": "916da4d01c6fe8cd4137cf2331284c775364e151b41b4b0099a44d0d420209d5"
+      },
+      "context/design.md": {
+        "kind": "file",
+        "sha256": "916b124fab06b59c659174d5d550d25153b52862063aede49ceca99dffa90e8e"
+      },
+      "context/implementation-plans/milestone-2/story-36-nutrition-evaluation-runner/plan.md": {
+        "kind": "file",
+        "sha256": "20fcc830266889f37f02bdbed267fdfe22f7dc725af7c3f7a395e2ea9cb4bc7f"
+      },
+      "context/milestones/milestone-2.md": {
+        "kind": "file",
+        "sha256": "1c2d6d9943bea5e8d99eedcbd7d3b0b5466d2c6d87886af834ed12c4ec4dffae"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "11e2c2456a2133bf43b40291bd1d5ad082b0988d8175074655c33f7185fc10b1"
+      },
+      "harness/README-HARNESS.md": {
+        "kind": "file",
+        "sha256": "f7036d1c2cdc18c6311026ce1a3b89eb807f7d8ed70a3664f1414ca15b0591fc"
+      },
+      "harness/eval-data/README.md": {
+        "kind": "file",
+        "sha256": "61413c51c9788d46c0eb899bf7dae5814fe92f92f1b8fb692da59406e3e23934"
+      },
+      "harness/eval-data/food-apple/expected.json": {
+        "kind": "file",
+        "sha256": "64aac6a7ebfafb26cf4ea3fcface1e30ce35e10f8435c1541a7561d3aba6e0cf"
+      },
+      "harness/eval-data/food-apple/image.jpg": {
+        "kind": "file",
+        "sha256": "d1dcd600be6194412a751a704e35ec41f7914728991e7e1ce072959271131c09"
+      },
+      "harness/eval-data/food-apple/provenance.json": {
+        "kind": "file",
+        "sha256": "c5863ee45ddd036fbd9e439abcaec4e3f67aa4be1424b254f0b4e6b990222e97"
+      },
+      "harness/eval-data/food-banana/expected.json": {
+        "kind": "file",
+        "sha256": "560827607f52f1099786a2e8c832456ec715dc0e47acc0d3b26b5a38ef2f8461"
+      },
+      "harness/eval-data/food-banana/image.jpg": {
+        "kind": "file",
+        "sha256": "58126c4053a78e2433005545a57bab282ec858d7d12a96aed119ee1d8c7eb123"
+      },
+      "harness/eval-data/food-banana/provenance.json": {
+        "kind": "file",
+        "sha256": "7274515d62752b5de7da556873dae442cb9cff14125729575025f96d0650bca2"
+      },
+      "harness/eval-data/food-broccoli/expected.json": {
+        "kind": "file",
+        "sha256": "315f2e0a71017c04716ae1ed3b1d7619879147ad823a699098a55a93a4018aef"
+      },
+      "harness/eval-data/food-broccoli/image.jpg": {
+        "kind": "file",
+        "sha256": "5202cb503f5e22754d8528dc30be31448e0011b1fb2ad518950758b2732fe805"
+      },
+      "harness/eval-data/food-broccoli/provenance.json": {
+        "kind": "file",
+        "sha256": "ffc9f2d2cc05f896efcee0b967aa589c0f9d61ee374fbf0a6c93faf06c3dce77"
+      },
+      "harness/eval-data/food-carrots/expected.json": {
+        "kind": "file",
+        "sha256": "1babb46ddaaab51f0d82d39c8c562e7788b0be175de10029ca496211d3847d92"
+      },
+      "harness/eval-data/food-carrots/image.jpg": {
+        "kind": "file",
+        "sha256": "1e971e688dbe6d76e47e6cebe825b4cabcdf6bcef060856f9a879f4dcfba04fd"
+      },
+      "harness/eval-data/food-carrots/provenance.json": {
+        "kind": "file",
+        "sha256": "c0c6b671f0285d8e1be277666adfb2a318efc4ed44f7b316214578471dfeed44"
+      },
+      "harness/eval-data/food-rice/expected.json": {
+        "kind": "file",
+        "sha256": "252adb2ba52a910246b60d5271bb52090dae6387ff4742290e52c6a61c73b914"
+      },
+      "harness/eval-data/food-rice/image.jpg": {
+        "kind": "file",
+        "sha256": "86d0f3d5ad80611dea34f2d5e6782b14bd23b03ed90fe85ab696025b5e743a01"
+      },
+      "harness/eval-data/food-rice/provenance.json": {
+        "kind": "file",
+        "sha256": "923863b26f735944780043e04e26a2656ad4f4993ca9d208d6c067f969398e8c"
+      },
+      "harness/eval-data/label-british/expected.json": {
+        "kind": "file",
+        "sha256": "91ff9445075e63ff66cb633842c3a829dddaf66d92b948ba4a4eb7290f072d83"
+      },
+      "harness/eval-data/label-british/image.jpg": {
+        "kind": "file",
+        "sha256": "6cd087c6349405958f4884f802889b28704b9dbae51a82a66a714b6a4df46b94"
+      },
+      "harness/eval-data/label-british/provenance.json": {
+        "kind": "file",
+        "sha256": "6ed0fbc1417b90d6ea296bad83853e420e0c23f603c97edbacca213700e22e19"
+      },
+      "harness/eval-data/label-canadian/expected.json": {
+        "kind": "file",
+        "sha256": "3736b5f2bfab95bfecf34726c3b2f7840b667adddf15a878b57d4456fca3b0fb"
+      },
+      "harness/eval-data/label-canadian/image.jpg": {
+        "kind": "file",
+        "sha256": "ee1f558bbf999f0c46ab09a32a8a0f6d682b622442cf364b2ec3fe1b625bfcbe"
+      },
+      "harness/eval-data/label-canadian/provenance.json": {
+        "kind": "file",
+        "sha256": "fbe4cecc168849c583dc4b84e723d5e0e75b02537e61fdb971f7d97243c52918"
+      },
+      "harness/eval-data/label-candy/expected.json": {
+        "kind": "file",
+        "sha256": "abce3550a81298830a40383f7ec5ef71569ae2940c563f67a6ecbf50bf2eb1c8"
+      },
+      "harness/eval-data/label-candy/image.jpg": {
+        "kind": "file",
+        "sha256": "d41bd94046be2a4cacdd5ed9c705ae8e508a3a719db89db15a9dc8d60637d54f"
+      },
+      "harness/eval-data/label-candy/provenance.json": {
+        "kind": "file",
+        "sha256": "e5e8396d5ff7fe1bd083f2e51af3adf599cadf390a717f527674049f9ad10364"
+      },
+      "harness/eval-data/label-littlehug/expected.json": {
+        "kind": "file",
+        "sha256": "008bc23e5ccd271ce2057b7955c2fb78d107f6cb68cbbf849e98c1499ba7a01b"
+      },
+      "harness/eval-data/label-littlehug/image.jpg": {
+        "kind": "file",
+        "sha256": "355b76296af609b24a823346537b457666c9dd1aeeb2f80938ee24433739b2be"
+      },
+      "harness/eval-data/label-littlehug/provenance.json": {
+        "kind": "file",
+        "sha256": "14cfbaf4ca9e8fe70337d9cbee83af50769e5f697a01c78fb0e9bc59355b1a4d"
+      },
+      "harness/eval-data/label-rice/expected.json": {
+        "kind": "file",
+        "sha256": "6b11158a881ce256df04989c7482b35a3d4b5cc4020edf03b061758d110f952a"
+      },
+      "harness/eval-data/label-rice/image.jpg": {
+        "kind": "file",
+        "sha256": "7f937ce9a0dfe079ebcb254964ae0e8d6be4a90bd4af75877b39aa1935e96863"
+      },
+      "harness/eval-data/label-rice/provenance.json": {
+        "kind": "file",
+        "sha256": "e39374ff9ca5b79fd0594fb308ebeaa6dee6ab724e94056fd39c8d148c935773"
+      },
+      "harness/eval-data/licenses/CC-BY-SA-3.0.txt": {
+        "kind": "file",
+        "sha256": "3f941b3b89cf7b8370ceb83cc76d2120d471b58735d8ca60238a751a48d7f72f"
+      },
+      "harness/eval-data/licenses/CC-BY-SA-4.0.txt": {
+        "kind": "file",
+        "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+      },
+      "harness/eval-data/licenses/CC0-1.0.txt": {
+        "kind": "file",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+      },
+      "harness/eval-results/.gitignore": {
+        "kind": "file",
+        "sha256": "240a3e0d37d2e86b614063f5347eb02d4f99ca6c254de6b82871ff8d95532a7d"
+      },
+      "harness/nutrition-eval/.gitignore": {
+        "kind": "file",
+        "sha256": "247681cefffa8448d973f21147c92b38b63f492a98a50aca3b3c490bc97499e1"
+      },
+      "harness/nutrition-eval/ARTIFACTS.md": {
+        "kind": "file",
+        "sha256": "219369dd5b007f462bea058b3c4a0d5422376c3daca15adcfb46834146e332f2"
+      },
+      "harness/nutrition-eval/README.md": {
+        "kind": "file",
+        "sha256": "0d2eac4c9a327eadeb8f8a86355263800f9b1a2527baa30557e4a818652d4df1"
+      },
+      "harness/nutrition-eval/config.json": {
+        "kind": "file",
+        "sha256": "eba01864386f7f149343716b37f4ab5be6f203b266d632ad10c5b3b5a15f22a6"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/effective-config.json": {
+        "kind": "file",
+        "sha256": "ccacc902b4a44465c8d0dd41723a62ff5425d8a14ad7759d3f55b73e95df91a9"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/run.json": {
+        "kind": "file",
+        "sha256": "3e5e9e58dee6aac35755f113e0e5d2b93142ec73d8c7f031dc9f2bedc6a6c18d"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/synthetic-label/repeat-001/actual.json": {
+        "kind": "file",
+        "sha256": "dcd7a44ea89e21bb3b04c1717129ea90ac30fd003b3ac0901770dcc52a2b4a8f"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/synthetic-label/repeat-001/expected.snapshot.json": {
+        "kind": "file",
+        "sha256": "faddc06243fda8c375335deeb66dde5786bcedd4800934315c40801ccc626fdb"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/A/synthetic-label/repeat-001/trace.json": {
+        "kind": "file",
+        "sha256": "fc259168210d38c81cc3409b481a60dc5f8891c0c83ab9431c5392ba3b1114c5"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/effective-config.json": {
+        "kind": "file",
+        "sha256": "85599024c33641b56fdba8982dec28511aaa341a8053ad4c0f085e84610e8663"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/run.json": {
+        "kind": "file",
+        "sha256": "7181617d012026a0c432bc60bccdad278b267838c42bbe01c5dc4340000f37d2"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/synthetic-label/repeat-001/actual.json": {
+        "kind": "file",
+        "sha256": "66b2e76873cf6dbdf2d2cdc7083cd052fa8845f42686fe8bc5bfe3941121954e"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/synthetic-label/repeat-001/expected.snapshot.json": {
+        "kind": "file",
+        "sha256": "faddc06243fda8c375335deeb66dde5786bcedd4800934315c40801ccc626fdb"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/synthetic-label/repeat-001/ocr.txt": {
+        "kind": "file",
+        "sha256": "5d84ff73f04652fe58fc5ceaf4019c99cae5f29e28e9de2b20f6f92591fafd08"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/B/synthetic-label/repeat-001/trace.json": {
+        "kind": "file",
+        "sha256": "d2e02331819cb9c8477cacfd48de422ad08c665592303cbfb2cb3c16d2b320f7"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/effective-config.json": {
+        "kind": "file",
+        "sha256": "39cc0a5480dea0e8f8739e1b084b2abbc895b8b381b27cc9af545c8a6f64194a"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/run.json": {
+        "kind": "file",
+        "sha256": "da14c584dd54b87de489d6bc4b882bdfa19c9dd9c717d027c8ea6f85db64c4ea"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/synthetic-label/repeat-001/actual.json": {
+        "kind": "file",
+        "sha256": "9c36cfa8beaf50b00cbe4c66b02a5d55409e46562540c14793efecde2b0eecd2"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/synthetic-label/repeat-001/expected.snapshot.json": {
+        "kind": "file",
+        "sha256": "faddc06243fda8c375335deeb66dde5786bcedd4800934315c40801ccc626fdb"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/synthetic-label/repeat-001/ocr.txt": {
+        "kind": "file",
+        "sha256": "5d84ff73f04652fe58fc5ceaf4019c99cae5f29e28e9de2b20f6f92591fafd08"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/C/synthetic-label/repeat-001/trace.json": {
+        "kind": "file",
+        "sha256": "90902b80f77227445547a81475e66d1b1940f31b556b5ed2f1fc3757d4ba625e"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/effective-config.json": {
+        "kind": "file",
+        "sha256": "e403c7c5e7cec5a2831ac164a1742edd7772faf487b293fd8a700aee49eac2d5"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/run.json": {
+        "kind": "file",
+        "sha256": "8b7e052241e76b32b7074b873a23621f2356276f4fc3cd02cb774d5986758056"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/synthetic-label/repeat-001/actual.json": {
+        "kind": "file",
+        "sha256": "1e87e0c5c601f4819ae0b5523274d225440385b12a6a74a8400da4a8545b029d"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/synthetic-label/repeat-001/expected.snapshot.json": {
+        "kind": "file",
+        "sha256": "faddc06243fda8c375335deeb66dde5786bcedd4800934315c40801ccc626fdb"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/D/synthetic-label/repeat-001/trace.json": {
+        "kind": "file",
+        "sha256": "fc259168210d38c81cc3409b481a60dc5f8891c0c83ab9431c5392ba3b1114c5"
+      },
+      "harness/nutrition-eval/fixtures/synthetic-contract-v1/README.md": {
+        "kind": "file",
+        "sha256": "4a0140ce79070568111ea3dcd434f100c67717a1502ce6a02f5a795a1a7b025e"
+      },
+      "harness/nutrition-eval/launcher.ps1": {
+        "kind": "file",
+        "sha256": "35d45b89b319d3709c9b0af1b17720670571c057169686496b8a50ef2f2b21b6"
+      },
+      "harness/nutrition-eval/prepare-fixture.mjs": {
+        "kind": "file",
+        "sha256": "67cfc829836467bf4ac8932e7bd2d48ce443675cec82f90fd732a89a3e7c6261"
+      },
+      "harness/nutrition-eval/run.ps1": {
+        "kind": "file",
+        "sha256": "782f455670b7bd032a5dd83b73b3f619f1ca91bcf5abd4ddfbb82d03bcf2c42b"
+      },
+      "harness/nutrition-eval/src/EvalConfig.kt": {
+        "kind": "file",
+        "sha256": "78a30125939a0b329b3aee118692d637858e7cb13da49e47865e15dc8be3c6a2"
+      },
+      "harness/nutrition-eval/src/EvalEngine.kt": {
+        "kind": "file",
+        "sha256": "40e084cfe17c5433d1ca0e88f151249b81dc94ab83314c088a890560f724a712"
+      },
+      "harness/nutrition-eval/src/EvalRunner.kt": {
+        "kind": "file",
+        "sha256": "16e729a6be6866f6c8db88152b84db93d706e5fc8d0ddd67564ff2dd099d7a6b"
+      },
+      "harness/nutrition-eval/src/EvalSelfTest.kt": {
+        "kind": "file",
+        "sha256": "1577eafb889d840764ad453474a750b9cdbb6b037e5eca818b79b0b0ae6af30c"
+      },
+      "harness/nutrition-eval/src/NutritionEvalMain.kt": {
+        "kind": "file",
+        "sha256": "4e3df69a32e9b5dc2b80e72a62d8eb3489b8e550e6f2479a05f30f3f34a8bfe9"
+      }
+    },
+    "head": "3d2d27cfeac8fe787ec2911a156ae80c53663308"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "7bcafce67063030e6048d26e00c73f0c253dcd97f9bdf6704b52492a51389f15",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File harness/nutrition-eval/run.ps1 -SelfTest",
+        "details": "32 offline self-test assertions pass; all four lanes, preflight, immutable artifacts and redaction.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "7bcafce67063030e6048d26e00c73f0c253dcd97f9bdf6704b52492a51389f15",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File harness/nutrition-eval/run.ps1 -Config harness/nutrition-eval/config.json; run.ps1 -TestLauncherParity",
+        "details": "Offline A executes ten controlled cases; C/rice/repeats2 config and launcher projections have identical hashes. Interactive GUI not included.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "7bcafce67063030e6048d26e00c73f0c253dcd97f9bdf6704b52492a51389f15",
+        "command": "run.ps1 invalid-path and missing-JDK negative checks",
+        "details": "Expected compact FAIL/report and exit2/3 respectively; parent JAVA_HOME restored.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "7bcafce67063030e6048d26e00c73f0c253dcd97f9bdf6704b52492a51389f15",
+        "command": ".\\gradlew.bat --no-daemon :app:testDebugUnitTest :app:assembleDebug",
+        "details": "330 tests, zero failures/errors/skips; BUILD SUCCESSFUL16s.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "7bcafce67063030e6048d26e00c73f0c253dcd97f9bdf6704b52492a51389f15",
+        "command": "adb install -r metadata-selected APK; adb am start -W; pidof; copy and SHA256 verify both authorized destinations",
+        "details": "Code150,3.2.46.5-dev; install/launch/process PASS; SHA256 0b41164f7327b0831e51129354e537a9bfd1fedd9cd1a60a2208c779042ba304; two destination matches.",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Owner authorized per-Story build/runtime/commit-log --commit.",
+      "Full Story36 remains In Progress; interactive WinForms selection/Cancel not observed and live providers/keys are unavailable. No waiver or live accuracy claim.",
+      "Default offline; no live requests or provider selection."
+    ],
+    "review": {
+      "artifact_identity": "7bcafce67063030e6048d26e00c73f0c253dcd97f9bdf6704b52492a51389f15",
+      "details": "Independent source/corpus review and narrow actual-file review PASS WITH NOTES after boundary fixes.",
+      "outcome": "PASS",
+      "reviewer": "/root/review36"
+    },
+    "review_required": true,
+    "scope": "Story36 verified offline implementation delivery only"
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+      "kind": "file",
+      "sha256": "4f64fd87e3e23afbb7ca360bdb779f35587dc8370b8f4bd73bc89d08a720c809"
+    },
+    "context/design.md": {
+      "kind": "file",
+      "sha256": "6ebbc2cbeb2ba82685e86ddbcdbab24bf3771cfdf4510e972f1857c367c0d2f8"
+    },
+    "context/implementation-plans/milestone-2/story-36-nutrition-evaluation-runner/plan.md": {
+      "kind": "file",
+      "sha256": "eab115aaa438d5a1b2405e712a3f76b84244583474bbc801dd93b6a06a8d98de"
+    },
+    "context/milestones/milestone-2.md": {
+      "kind": "file",
+      "sha256": "967ecf1fa5c3df0e4d150f1c7b13f048918875506aa03a12fbdd97611209931c"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-2-ocr-sequential/story-36-implementation-receipt.json",
+  "repo": "D:\\forked-projects\\FoodYou",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-2.md#story-36",
+  "transaction_id": "79fd96a532a84a669a263a2f4d618937"
+}

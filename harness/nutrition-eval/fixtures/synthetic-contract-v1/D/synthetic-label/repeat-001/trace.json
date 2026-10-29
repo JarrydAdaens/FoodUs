@@ -1,0 +1,35 @@
+{
+  "artifactVersion": 1,
+  "startedAtEpochMilliseconds": 1000,
+  "durationMilliseconds": 10,
+  "calls": [
+    {
+      "step": "VISION",
+      "provider": "CONFIGURED_AI",
+      "model": "synthetic/model",
+      "startedAtEpochMilliseconds": 1000,
+      "durationMilliseconds": 10,
+      "status": "SUCCESS",
+      "imageBytes": 100,
+      "providerProcessingMilliseconds": null,
+      "schemaVersion": "nutrition-capture-1",
+      "tokens": {
+        "input": 100,
+        "output": 20,
+        "total": 120
+      },
+      "aiCost": null,
+      "ocrCost": null,
+      "pricingBasis": "unavailable",
+      "synthetic": true
+    }
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "httpStatus": 200,
+      "responseFile": null
+    }
+  ]
+}

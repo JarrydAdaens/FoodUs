@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "fixtureVersion": "public-corpus-1",
+  "caseId": "label-rice",
+  "imageSha256": "7f937ce9a0dfe079ebcb254964ae0e8d6be4a90bd4af75877b39aa1935e96863",
+  "manualReview": true,
+  "reviewedOn": "2026-10-29",
+  "reviewMethod": "Direct visual inspection of the delivered metadata-stripped JPEG; visible fields transcribed without provider OCR or model calls.",
+  "route": "nutrition_label",
+  "nameRequired": false,
+  "label": {
+    "notes": "Upper nutrition panel only. Per 100 g serving (1/10 of pack). Bottom daily-guideline table is not product nutrition. Trace sodium is unknown. No nutrient conversion or daily-guideline extraction. Name absent from visible panel.",
+    "alternatives": [
+      {
+        "basis": {
+          "kind": "metric",
+          "amount": 100,
+          "unit": "g",
+          "servingMetric": null
+        },
+        "facts": [
+          {
+            "field": "Energy",
+            "value": 350,
+            "unit": "kcal",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Proteins",
+            "value": 9,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Carbohydrates",
+            "value": 76,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Sugars",
+            "value": 0.4,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Fats",
+            "value": 1,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "SaturatedFats",
+            "value": 0.3,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "DietaryFiber",
+            "value": 1,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          }
+        ]
+      }
+    ],
+    "unknownFields": [
+      "Sodium"
+    ],
+    "energyAlternative": {
+      "value": 1480,
+      "unit": "kJ",
+      "samePrintedColumn": true
+    }
+  }
+}

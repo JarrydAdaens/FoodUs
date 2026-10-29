@@ -851,6 +851,10 @@ from FoodUs's representative corpus; OCR superiority is to be measured, not assu
 
 ---
 
+Story 36 offline tooling delivery (2026-10-29): the licensed controlled corpus and production-backed nutrition-eval runner are installed with offline defaults and immutable raw evidence. Full Story acceptance remains with Milestone 2; interactive launcher and live-provider checks remain open.
+
+---
+
 ## Performance
 
 The app is fast in daily use on real hardware (owner-validated on a Galaxy S22 Ultra); performance

@@ -1,0 +1,62 @@
+{
+  "id": "food-broccoli",
+  "sourcePage": "https://commons.wikimedia.org/wiki/File:Broccoli_close_up_(49200262862).jpg",
+  "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Broccoli_close_up_%2849200262862%29.jpg/1280px-Broccoli_close_up_%2849200262862%29.jpg",
+  "downloaded": "2026-10-29",
+  "sourceSha256": "82659114de912285ae75c4ea6b18e2835dc531b4c3162614f148e7f3a4ba9298",
+  "imageSha256": "5202cb503f5e22754d8528dc30be31448e0011b1fb2ad518950758b2732fe805",
+  "bytes": 302981,
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "artistHtml": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/184594136@N08\">Alabama Extension</a>",
+  "creditHtml": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/alabama_extension/49200262862/\">Broccoli_close up</a>",
+  "sourceMetadata": {
+    "ObjectName": {
+      "value": "Broccoli close up (49200262862)",
+      "source": "mediawiki-metadata"
+    },
+    "Credit": {
+      "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/alabama_extension/49200262862/\">Broccoli_close up</a>",
+      "source": "commons-desc-page"
+    },
+    "Artist": {
+      "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/184594136@N08\">Alabama Extension</a>",
+      "source": "commons-desc-page"
+    },
+    "LicenseShortName": {
+      "value": "CC0",
+      "source": "commons-desc-page",
+      "hidden": ""
+    },
+    "UsageTerms": {
+      "value": "Creative Commons Zero, Public Domain Dedication",
+      "source": "commons-desc-page"
+    },
+    "AttributionRequired": {
+      "value": "false",
+      "source": "commons-desc-page",
+      "hidden": ""
+    },
+    "LicenseUrl": {
+      "value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "commons-desc-page"
+    },
+    "Copyrighted": {
+      "value": "True",
+      "source": "commons-desc-page",
+      "hidden": ""
+    },
+    "Restrictions": {
+      "value": "",
+      "source": "commons-desc-page",
+      "hidden": ""
+    },
+    "License": {
+      "value": "cc0",
+      "source": "commons-templates",
+      "hidden": ""
+    }
+  },
+  "transform": "Commons JPEG thumbnail when available, no crop/recompression; remove APP1–APP15 and COM metadata; retain APP0. Attribution/share-alike notice preserved in provenance.",
+  "creatorPlain": "Bruce Dupree / Alabama Extension"
+}

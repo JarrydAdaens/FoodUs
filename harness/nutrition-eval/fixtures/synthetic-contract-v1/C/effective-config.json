@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "mode": "offline",
+  "lane": "C",
+  "cases": [
+    "synthetic-label"
+  ],
+  "repeats": 1,
+  "passThreshold": 80,
+  "costs": {
+    "ai": null,
+    "ocr": null
+  },
+  "ai": {
+    "endpoint": "https://example.test/ai",
+    "model": "synthetic/model",
+    "keyEnvironment": "SYNTHETIC_AI_KEY"
+  },
+  "ocr": {
+    "provider": "ocr-space",
+    "endpoint": "https://example.test/ocr",
+    "keyEnvironment": "SYNTHETIC_OCR_KEY"
+  }
+}

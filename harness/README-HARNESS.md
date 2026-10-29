@@ -139,14 +139,16 @@ Keep this table current; it is the harness's index.
 | --- | --- | --- | --- |
 | [ui-name-coverage](ui-name-coverage/README.md) | Verifier | Local Python / PowerShell | Source inventory and missing UI-name/surface-scope checks; runtime selection remains required |
 | [release-changelog](release-changelog/README.md) | Gate | Local Python | Requires current in-app highlights before creating or moving a release tag; also runs in tag CI |
+| [nutrition-eval](nutrition-eval/README.md) | Verifier | Kotlin production friend-classpath CLI / PowerShell / WinForms | Controlled public-fixture vision, OCR and parser execution; immutable raw evidence, explicit live opt-in |
 
-## Selected, not yet installed
+## Nutrition evaluation routing
 
-[Milestone 2 Stories 36–37](../context/milestones/milestone-2.md#story-36) select a local
-`nutrition-eval` module for AI/OCR execution, grading and comparison. Its machinery/config/
-self-test stay under `harness/nutrition-eval/`. The owner's OCR design explicitly retains
-`harness/eval-data/` for controlled case inputs and `harness/eval-results/` for timestamped
-model/OCR/pipeline output. These two roots are an intentional data/output-layout exception
-to module-local truth/runs, owned and documented by that one module. Result-root ignore rules
-must exclude runtime output; secrets come from environment variables. Register the module's
-contract and standing trigger when it is implemented, not as an installed module during planning.
+Run [nutrition-eval](nutrition-eval/README.md) offline self-test after changes to nutrition
+capture prompts/schema/adapters, evaluation configuration/machinery or controlled fixtures.
+Live quality claims require controlled explicitly credentialed runs; mocks establish machinery only.
+Existing AGENTS §0.2 routes standing module triggers through this index.
+
+The module owns machinery/config/self-test under harness/nutrition-eval. Its controlled
+inputs at harness/eval-data and ignored immutable outputs at harness/eval-results retain
+the documented layout exception. Story 37 extends this same module with offline grading
+and comparison; execution alone performs no grading or provider/model selection.

@@ -73,7 +73,7 @@ and offline comparisons must make accuracy, cost and latency measurable without 
 
 In Progress — reopened 2026-07-26 by the
 [owner's addendum](../dictations-tier-0/2026-07-26_addendum_ai-settings-branding-foodus.md) after
-daily use. **36 of 40 Stories Complete, 1 Blocked, 1 In Progress, and 2 Not Started.** All addendum
+daily use. **36 of 40 Stories Complete, 1 Blocked, 2 In Progress, and 1 Not Started.** All addendum
 Stories 21–23 landed 2026-07-27. Story 16 (FoodSwitch) remains blocked on an external
 data licence. Stories 25 (domain separation), 26 (Product terminology/portions), and 27 (Recipe
 composition/portions) passed acceptance under the [serial run](../_boss-runs/milestone-2-domain-meals-sequential/briefing.md). Story 24 (Meals library/editor) also passed acceptance.
@@ -158,7 +158,7 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 33 | Complete | [Single-call vision classification and food estimation](#story-33) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-33-vision-routing/plan.md) |
 | 34 | Complete | [Strict OCR-text nutrition parser](#story-34) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-34-label-parser/plan.md) |
 | 35 | Complete | [OCR-assisted capture, review and recovery](#story-35) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-35-ocr-capture-review/plan.md) |
-| 36 | Not Started | [Controlled AI/OCR corpus and evaluation runner](#story-36) | Tooling | — | — | — | — |
+| 36 | In Progress | [Controlled AI/OCR corpus and evaluation runner](#story-36) | Tooling | — | — | — | [plan](../implementation-plans/milestone-2/story-36-nutrition-evaluation-runner/plan.md) |
 | 37 | Not Started | [Nutrition grading, stability and offline comparisons](#story-37) | Tooling | — | — | — | — |
 | 38 | Complete | [Recipes, Meals & Products library in Settings](#story-38) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-38-recipes-meals-products-library/plan.md) |
 | 39 | Complete | [Diary-slot bulk delete, move and copy actions](#story-39) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-39-diary-slot-bulk-actions/plan.md) |
@@ -1496,7 +1496,9 @@ activation gate; component stories must not independently ship an incomplete lab
 
 **Type:** Tooling
 
-**Status:** Not Started
+**Status:** In Progress — offline implementation delivered (2026-10-29): 32 runner assertions, all-lane/config projection checks, 330 app tests and Samsung build/run pass. Interactive WinForms selection/Cancel and live provider acceptance remain open.
+
+**Plan:** [Runner implementation and evidence](../implementation-plans/milestone-2/story-36-nutrition-evaluation-runner/plan.md).
 
 **Outcome:** Run reproducible vision, OCR and combined evaluations against controlled images,
 with shared production behavior, explicit credentials and immutable raw evidence.
@@ -1532,8 +1534,9 @@ Confirm fixture hashes/expected truth unchanged and that missing credentials fai
 Controlled live runs need external credentials and images; their availability is not assumed.
 
 **Dependencies / seams:** Story 30 contracts and Stories 31, 33, 34 for complete real lanes.
-Corpus/manual truth and offline runner setup can be prepared earlier without claiming live
-acceptance. No corpus or evaluation module is installed by this planning-only change.
+Corpus/manual truth and the offline runner are installed; their implementation receipt and
+[plan](../implementation-plans/milestone-2/story-36-nutrition-evaluation-runner/plan.md) retain
+interactive/live acceptance separately. No live accuracy or provider selection is claimed.
 
 ---
 

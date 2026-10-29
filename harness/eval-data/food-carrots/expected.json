@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "fixtureVersion": "public-corpus-1",
+  "caseId": "food-carrots",
+  "imageSha256": "1e971e688dbe6d76e47e6cebe825b4cabcdf6bcef060856f9a879f4dcfba04fd",
+  "manualReview": true,
+  "reviewedOn": "2026-10-29",
+  "reviewMethod": "Direct visual inspection of the delivered metadata-stripped JPEG; visible fields transcribed without provider OCR or model calls.",
+  "route": "food_estimate",
+  "nameRequired": false,
+  "food": {
+    "anyNameTerms": [
+      "carrot"
+    ],
+    "notes": "Several fresh carrots. No exact count, weights or consumed portion can be inferred reliably.",
+    "minimumFoods": 1,
+    "maximumFoods": 20,
+    "requireFiniteNonNegativeNutrition": true,
+    "exactNutrition": false,
+    "weightTruth": null,
+    "nutrientTolerances": null
+  }
+}

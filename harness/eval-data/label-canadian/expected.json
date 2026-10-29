@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "fixtureVersion": "public-corpus-1",
+  "caseId": "label-canadian",
+  "imageSha256": "ee1f558bbf999f0c46ab09a32a8a0f6d682b622442cf364b2ec3fe1b625bfcbe",
+  "manualReview": true,
+  "reviewedOn": "2026-10-29",
+  "reviewMethod": "Direct visual inspection of the delivered metadata-stripped JPEG; visible fields transcribed without provider OCR or model calls.",
+  "route": "nutrition_label",
+  "nameRequired": false,
+  "label": {
+    "notes": "Bilingual panel: Per 1/3 cup (30 g). Treat one printed portion as a serving with explicit 30 g metric equivalent. Percent-only vitamins/minerals stay unknown, even 0% is not a zero mass. Do not reinterpret as per 100 g.",
+    "alternatives": [
+      {
+        "basis": {
+          "kind": "serving",
+          "amount": 1,
+          "unit": "serving",
+          "servingMetric": {
+            "value": 30,
+            "unit": "g"
+          }
+        },
+        "facts": [
+          {
+            "field": "Energy",
+            "value": 110,
+            "unit": "kcal",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Fats",
+            "value": 0,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "SaturatedFats",
+            "value": 0,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "TransFats",
+            "value": 0,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Cholesterol",
+            "value": 0,
+            "unit": "mg",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Sodium",
+            "value": 0,
+            "unit": "mg",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Carbohydrates",
+            "value": 25,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "DietaryFiber",
+            "value": 0,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Sugars",
+            "value": 0,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Proteins",
+            "value": 2,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          }
+        ]
+      }
+    ],
+    "unknownFields": [
+      "VitaminA",
+      "VitaminC",
+      "Calcium",
+      "Iron"
+    ]
+  }
+}

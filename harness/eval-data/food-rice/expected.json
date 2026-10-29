@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "fixtureVersion": "public-corpus-1",
+  "caseId": "food-rice",
+  "imageSha256": "86d0f3d5ad80611dea34f2d5e6782b14bd23b03ed90fe85ab696025b5e743a01",
+  "manualReview": true,
+  "reviewedOn": "2026-10-29",
+  "reviewMethod": "Direct visual inspection of the delivered metadata-stripped JPEG; visible fields transcribed without provider OCR or model calls.",
+  "route": "food_estimate",
+  "nameRequired": false,
+  "food": {
+    "anyNameTerms": [
+      "rice"
+    ],
+    "notes": "A bowl of cooked white rice; bowl is context. No scale/weight/recipe is known.",
+    "minimumFoods": 1,
+    "maximumFoods": 20,
+    "requireFiniteNonNegativeNutrition": true,
+    "exactNutrition": false,
+    "weightTruth": null,
+    "nutrientTolerances": null
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "label-rice",
+  "sourcePage": "https://commons.wikimedia.org/wiki/File:Nutrition-label.jpg",
+  "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Nutrition-label.jpg",
+  "downloaded": "2026-10-29",
+  "sourceSha256": "0bf8b429a73fccd633e247a53e9ca3a49fccaac4f9f0d8f70ed5251aee29f9ca",
+  "imageSha256": "7f937ce9a0dfe079ebcb254964ae0e8d6be4a90bd4af75877b39aa1935e96863",
+  "bytes": 139628,
+  "license": "Public domain",
+  "sourceMetadata": {
+    "ObjectName": {
+      "value": "Nutrition-label",
+      "source": "mediawiki-metadata"
+    },
+    "LicenseShortName": {
+      "value": "Public domain",
+      "source": "commons-desc-page",
+      "hidden": ""
+    },
+    "UsageTerms": {
+      "value": "Public domain",
+      "source": "commons-desc-page"
+    },
+    "AttributionRequired": {
+      "value": "false",
+      "source": "commons-desc-page",
+      "hidden": ""
+    },
+    "Copyrighted": {
+      "value": "False",
+      "source": "commons-desc-page",
+      "hidden": ""
+    },
+    "Restrictions": {
+      "value": "",
+      "source": "commons-desc-page",
+      "hidden": ""
+    },
+    "License": {
+      "value": "pd",
+      "source": "commons-templates",
+      "hidden": ""
+    }
+  },
+  "transform": "Commons JPEG thumbnail when available, no crop/recompression; remove APP1–APP15 and COM metadata. Retain APP0 image header. Original attribution and share-alike license retained in provenance.",
+  "creatorPlain": "Markus Kuhn"
+}

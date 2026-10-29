@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "fixtureVersion": "public-corpus-1",
+  "caseId": "label-candy",
+  "imageSha256": "d41bd94046be2a4cacdd5ed9c705ae8e508a3a719db89db15a9dc8d60637d54f",
+  "manualReview": true,
+  "reviewedOn": "2026-10-29",
+  "reviewMethod": "Direct visual inspection of the delivered metadata-stripped JPEG; visible fields transcribed without provider OCR or model calls.",
+  "route": "nutrition_label",
+  "nameRequired": false,
+  "label": {
+    "notes": "Oblique/partly occluded label deliberately retained as difficult case. Amount/Serving and serving size 1 package are legible. Metric size and energy are cut off/unreadable; do not guess. Monounsaturated row is occluded. Saturated Fat 19 g and 94% DV are distinct quantities. No product name is required.",
+    "alternatives": [
+      {
+        "basis": {
+          "kind": "serving",
+          "amount": 1,
+          "unit": "serving",
+          "servingMetric": null
+        },
+        "facts": [
+          {
+            "field": "Fats",
+            "value": 28,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "SaturatedFats",
+            "value": 19,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "TransFats",
+            "value": 0,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "PolyunsaturatedFats",
+            "value": 2.5,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Sodium",
+            "value": 400,
+            "unit": "mg",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Carbohydrates",
+            "value": 47,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "DietaryFiber",
+            "value": 4,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Sugars",
+            "value": 26,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Proteins",
+            "value": 5,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          }
+        ]
+      },
+      {
+        "basis": {
+          "kind": "whole_item",
+          "amount": 1,
+          "unit": "item",
+          "servingMetric": null
+        },
+        "facts": [
+          {
+            "field": "Fats",
+            "value": 28,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "SaturatedFats",
+            "value": 19,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "TransFats",
+            "value": 0,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "PolyunsaturatedFats",
+            "value": 2.5,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Sodium",
+            "value": 400,
+            "unit": "mg",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Carbohydrates",
+            "value": 47,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "DietaryFiber",
+            "value": 4,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Sugars",
+            "value": 26,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Proteins",
+            "value": 5,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          }
+        ]
+      }
+    ],
+    "unknownFields": [
+      "Energy",
+      "MonounsaturatedFats"
+    ],
+    "basisEquivalence": "Serving size explicitly one package; either one serving or whole package preserves the printed reference."
+  }
+}

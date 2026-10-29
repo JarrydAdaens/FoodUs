@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "fixtureVersion": "synthetic-contract-1",
+  "caseId": "synthetic-label",
+  "imageSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "manualReview": true,
+  "reviewedOn": "2026-10-29",
+  "reviewMethod": "Hand-authored synthetic format example, not a real image or execution.",
+  "route": "nutrition_label",
+  "nameRequired": false,
+  "label": {
+    "notes": "Synthetic zero and reference check.",
+    "alternatives": [
+      {
+        "basis": {
+          "kind": "metric",
+          "amount": 100,
+          "unit": "g",
+          "servingMetric": null
+        },
+        "facts": [
+          {
+            "field": "Proteins",
+            "value": 0,
+            "unit": "g",
+            "toleranceAbsolute": 0
+          },
+          {
+            "field": "Energy",
+            "value": 100,
+            "unit": "kcal",
+            "toleranceAbsolute": 0
+          }
+        ]
+      }
+    ],
+    "unknownFields": [
+      "Sodium"
+    ]
+  }
+}
