@@ -1,0 +1,316 @@
+{
+  "checked": {
+    "artifact_identity": "ec122c7aa39510926882b03a9362e1b7acffaab6b7f92f0facd43acd8a577c21",
+    "base": "d9bb3aab5e5af2e2d452d003bba1c596a52e1e2f",
+    "diff_identity": "2c28b1effa8b5c3d6eaf1c2824997b15f93b42a53a962846ade6be998e5641d1",
+    "files": {
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "d382caae97a34faaf42f8bf767aebaeea0af98febbb00c1816d30245f34bb85a"
+      },
+      "harness/nutrition-eval/OFFLINE-GRADING.md": {
+        "kind": "file",
+        "sha256": "f2b0ba79d4146cde9426ec2d61afcb22957994aba8978549af0f351fae589469"
+      },
+      "harness/nutrition-eval/README.md": {
+        "kind": "file",
+        "sha256": "1c01209e86c49ffe7b4a26ea05d329dff6c05aae6c6f255bc245292cf7a5b2f9"
+      },
+      "harness/nutrition-eval/compare.ps1": {
+        "kind": "file",
+        "sha256": "28dd2d59c1c2c4e8316cf731db417bcf253b8519902703cf714fd67c555497b6"
+      },
+      "harness/nutrition-eval/compare.py": {
+        "kind": "file",
+        "sha256": "950861079f3165867e56c1d535b9cf0a984b99113da8f15a06ee333c4d8fca92"
+      },
+      "harness/nutrition-eval/fixtures/grading-v1/README.md": {
+        "kind": "file",
+        "sha256": "c99b2999bda128ad9c2052f462ff110e5369a0c05fb7f0124dfba9aeb7e9b10e"
+      },
+      "harness/nutrition-eval/fixtures/grading-v1/goldens.json": {
+        "kind": "file",
+        "sha256": "4fe09d375771eb7da1fb1236ca1b5cb726f2a85e3d7a1dbe3b6c5a74e39ffed3"
+      },
+      "harness/nutrition-eval/fixtures/grading-v1/raw-runs.json": {
+        "kind": "file",
+        "sha256": "f2731802a1c5bf315b344dcd57d9f190ac6111fbe9d47a3fa513babe108b62d5"
+      },
+      "harness/nutrition-eval/grade.ps1": {
+        "kind": "file",
+        "sha256": "09470a96ad1afd8cc5535164e1479fe904f6af2b030e07cbbafcbe5175c16afd"
+      },
+      "harness/nutrition-eval/grade.py": {
+        "kind": "file",
+        "sha256": "b5e6b85eb74df7204a1f3597a2c25eb8411747359782473bbba4764825ace224"
+      },
+      "harness/nutrition-eval/grading-config.json": {
+        "kind": "file",
+        "sha256": "f1fd8e71bc6f22b3cef065f3be79384468b74e550c90a444689cb228f9e84398"
+      },
+      "harness/nutrition-eval/offline/artifacts.py": {
+        "kind": "file",
+        "sha256": "29105222c5d816dbb4b40497a4abe2236b58446ef046057334904426e0e72254"
+      },
+      "harness/nutrition-eval/offline/cli.py": {
+        "kind": "file",
+        "sha256": "4854364dc7d79151fb3e7f49011b665b30d895e9843ab34b842a5b489f19a86d"
+      },
+      "harness/nutrition-eval/offline/reports.py": {
+        "kind": "file",
+        "sha256": "1194957edb01b5cc83919bff5f89d617197437d63beff0d1bed8ab3eb7639b2d"
+      },
+      "harness/nutrition-eval/offline/scoring.py": {
+        "kind": "file",
+        "sha256": "0d3b906d35c1ce22514e4c0bd59ecd72eded2189eef433332c79e5aa8406fb79"
+      },
+      "harness/nutrition-eval/offline/selftest.py": {
+        "kind": "file",
+        "sha256": "c86247283acca2d2ba838c45237b2a093856e5f1b29139042ef788faee93bd57"
+      }
+    },
+    "head": "d9bb3aab5e5af2e2d452d003bba1c596a52e1e2f"
+  },
+  "commit_authority": "Owner requested per-Story build, running and commit-log --commit on 2026-10-29",
+  "commit_policy": "single",
+  "decisions": [
+    "Owner authorized per-Story build/runtime/commit-log --commit.",
+    "Offline implementation only; full Story37 stays In Progress for representative live comparison, measured selection rationale and regression baseline.",
+    "Synthetic archive and mock runner outputs do not establish observed quality, latency, cost or provider superiority. No live calls."
+  ],
+  "delivery": {
+    "artifact_identity": "15d566eb8f805c8801ba30bbcebc1c0f333ce11fbeda4c4d6c0160dfaa8d5d4d",
+    "base": "d9bb3aab5e5af2e2d452d003bba1c596a52e1e2f",
+    "committed_files": {
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "git_blob": "319c17100eaf0a32be5da6358a06f0a8d366f3d9",
+        "kind": "file"
+      },
+      "context/design.md": {
+        "git_blob": "2f07355e30434cd3996efadd4026d4dcba2ad07b",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-2/story-37-nutrition-grading-comparison/plan.md": {
+        "git_blob": "662eafc7b2f7ed985e0ab582734ab17870dfabf1",
+        "kind": "file"
+      },
+      "context/milestones/milestone-2.md": {
+        "git_blob": "d16cb09e93309c21ff95101ead1cc801a60c263a",
+        "kind": "file"
+      },
+      "gradle/libs.versions.toml": {
+        "git_blob": "79bea26c435163a41cd973e8abde878542a59aff",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/OFFLINE-GRADING.md": {
+        "git_blob": "102ad7f3e79c826c4b862bf99b6ba2b0d465c7c7",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/README.md": {
+        "git_blob": "e19c3c438aa2af27ae03c21d6283a03e8852cea0",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/compare.ps1": {
+        "git_blob": "a2c2c6759274eb554173d0595a98a26e215f20ea",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/compare.py": {
+        "git_blob": "500b5d04201ec20ca3a206c1c5c20c3f54835481",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/grading-v1/README.md": {
+        "git_blob": "cc857b2bc955fe9bca88fd7b162213adb6a49466",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/grading-v1/goldens.json": {
+        "git_blob": "67d7a30e1dc2d827852c33d8e186d8c22a476e75",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/fixtures/grading-v1/raw-runs.json": {
+        "git_blob": "3fa1ad83b7cb5e3d8d0fa1724acc94215dee5812",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/grade.ps1": {
+        "git_blob": "96f116b9b6158110199b9cd567d5a205364d189f",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/grade.py": {
+        "git_blob": "a29beb2b9db1ede2b8518bde18e192f9bf934974",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/grading-config.json": {
+        "git_blob": "bc7e53b333e20b198b5438b6a0dc8ad4be591b84",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/offline/artifacts.py": {
+        "git_blob": "dc7f13b6aa18601dd5754a2338dbb2275981b8a3",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/offline/cli.py": {
+        "git_blob": "d060da53252123b4dc381becd4e1e880e5ded358",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/offline/reports.py": {
+        "git_blob": "0fb7a255cb257faab36b7433853e73e878a61538",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/offline/scoring.py": {
+        "git_blob": "63bb39ed076d189b6a3e12a2f82398eefc90fe2c",
+        "kind": "file"
+      },
+      "harness/nutrition-eval/offline/selftest.py": {
+        "git_blob": "9897f16d684cbefa84daf60dd6c03cb957a0c03a",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "41262244528e7d07573bef03a3191573b99bc6b4673f8f32d24d59c5a72ddce7",
+    "files": {
+      "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+        "kind": "file",
+        "sha256": "2de491babbc9549f85c111ef1de025de838e2807cd5fc6dba99f6ab6b757e50d"
+      },
+      "context/design.md": {
+        "kind": "file",
+        "sha256": "ee6f2e842ababd77ddfdf09d7d3bb1a86d7745587f7fedc9b65ef583e9b4de7c"
+      },
+      "context/implementation-plans/milestone-2/story-37-nutrition-grading-comparison/plan.md": {
+        "kind": "file",
+        "sha256": "5712330b0af3956623690ea677664946b1bd1556926b2b5481db7688c65c2f6a"
+      },
+      "context/milestones/milestone-2.md": {
+        "kind": "file",
+        "sha256": "d5218422f692153de72c1e79953d905d05b4df4b67656fca114cfb53c60e8910"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "d382caae97a34faaf42f8bf767aebaeea0af98febbb00c1816d30245f34bb85a"
+      },
+      "harness/nutrition-eval/OFFLINE-GRADING.md": {
+        "kind": "file",
+        "sha256": "f2b0ba79d4146cde9426ec2d61afcb22957994aba8978549af0f351fae589469"
+      },
+      "harness/nutrition-eval/README.md": {
+        "kind": "file",
+        "sha256": "1c01209e86c49ffe7b4a26ea05d329dff6c05aae6c6f255bc245292cf7a5b2f9"
+      },
+      "harness/nutrition-eval/compare.ps1": {
+        "kind": "file",
+        "sha256": "28dd2d59c1c2c4e8316cf731db417bcf253b8519902703cf714fd67c555497b6"
+      },
+      "harness/nutrition-eval/compare.py": {
+        "kind": "file",
+        "sha256": "950861079f3165867e56c1d535b9cf0a984b99113da8f15a06ee333c4d8fca92"
+      },
+      "harness/nutrition-eval/fixtures/grading-v1/README.md": {
+        "kind": "file",
+        "sha256": "c99b2999bda128ad9c2052f462ff110e5369a0c05fb7f0124dfba9aeb7e9b10e"
+      },
+      "harness/nutrition-eval/fixtures/grading-v1/goldens.json": {
+        "kind": "file",
+        "sha256": "4fe09d375771eb7da1fb1236ca1b5cb726f2a85e3d7a1dbe3b6c5a74e39ffed3"
+      },
+      "harness/nutrition-eval/fixtures/grading-v1/raw-runs.json": {
+        "kind": "file",
+        "sha256": "f2731802a1c5bf315b344dcd57d9f190ac6111fbe9d47a3fa513babe108b62d5"
+      },
+      "harness/nutrition-eval/grade.ps1": {
+        "kind": "file",
+        "sha256": "09470a96ad1afd8cc5535164e1479fe904f6af2b030e07cbbafcbe5175c16afd"
+      },
+      "harness/nutrition-eval/grade.py": {
+        "kind": "file",
+        "sha256": "b5e6b85eb74df7204a1f3597a2c25eb8411747359782473bbba4764825ace224"
+      },
+      "harness/nutrition-eval/grading-config.json": {
+        "kind": "file",
+        "sha256": "f1fd8e71bc6f22b3cef065f3be79384468b74e550c90a444689cb228f9e84398"
+      },
+      "harness/nutrition-eval/offline/artifacts.py": {
+        "kind": "file",
+        "sha256": "29105222c5d816dbb4b40497a4abe2236b58446ef046057334904426e0e72254"
+      },
+      "harness/nutrition-eval/offline/cli.py": {
+        "kind": "file",
+        "sha256": "4854364dc7d79151fb3e7f49011b665b30d895e9843ab34b842a5b489f19a86d"
+      },
+      "harness/nutrition-eval/offline/reports.py": {
+        "kind": "file",
+        "sha256": "1194957edb01b5cc83919bff5f89d617197437d63beff0d1bed8ab3eb7639b2d"
+      },
+      "harness/nutrition-eval/offline/scoring.py": {
+        "kind": "file",
+        "sha256": "0d3b906d35c1ce22514e4c0bd59ecd72eded2189eef433332c79e5aa8406fb79"
+      },
+      "harness/nutrition-eval/offline/selftest.py": {
+        "kind": "file",
+        "sha256": "c86247283acca2d2ba838c45237b2a093856e5f1b29139042ef788faee93bd57"
+      }
+    },
+    "head": "d9bb3aab5e5af2e2d452d003bba1c596a52e1e2f"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "ec122c7aa39510926882b03a9362e1b7acffaab6b7f92f0facd43acd8a577c21",
+        "command": "powershell -File harness/nutrition-eval/grade.ps1 --self-test; python -B harness/nutrition-eval/grade.py --self-test",
+        "details": "Both actual entry points pass 14 groups; networkAttempts0, real symlink evidence, raw/truth/fixture SHA256 unchanged.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "ec122c7aa39510926882b03a9362e1b7acffaab6b7f92f0facd43acd8a577c21",
+        "command": "grade.ps1 saved-A and saved-C --truth-root harness/eval-data; compare.ps1 C C; compare.ps1 C A",
+        "details": "Actual runner artifacts validate; synthetic response accuracy failure exit1 expected. Same-source comparison0; incompatible cross-lane comparison1. Inputs unchanged.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "ec122c7aa39510926882b03a9362e1b7acffaab6b7f92f0facd43acd8a577c21",
+        "command": ".\\gradlew.bat --no-daemon :app:testDebugUnitTest :app:assembleDebug",
+        "details": "BUILD SUCCESSFUL29s; unchanged 330-test suite up-to-date, zero failures/errors/skips.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "ec122c7aa39510926882b03a9362e1b7acffaab6b7f92f0facd43acd8a577c21",
+        "command": "adb install -r metadata-selected app APK; am start -W; pidof; copy and hash verify both authorized destinations",
+        "details": "{\"version\": \"3.2.46.5-dev\", \"apk\": \"foodus-dev-3_2_46_5.apk\", \"processAlive\": \"PASS\", \"phoneLaunch\": \"PASS\", \"versionCode\": 151, \"phoneInstall\": \"PASS\", \"verifiedDestinations\": 2, \"sha256\": \"e1017c609821b9e6ff8b95c115d6c2c597ca5f4eccfbb8fe068268bb63ad79d1\"}",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Owner authorized per-Story build/runtime/commit-log --commit.",
+      "Offline implementation only; full Story37 stays In Progress for representative live comparison, measured selection rationale and regression baseline.",
+      "Synthetic archive and mock runner outputs do not establish observed quality, latency, cost or provider superiority. No live calls."
+    ],
+    "review": {
+      "artifact_identity": "ec122c7aa39510926882b03a9362e1b7acffaab6b7f92f0facd43acd8a577c21",
+      "details": "Independent PASS WITH NOTES for applied manifest1de94b71d8cf3e3711f79cdadfc45f5c657abbdadb7bfdaa04a4eed39a5a555a after six boundary fixes.",
+      "outcome": "PASS",
+      "reviewer": "/root/review37"
+    },
+    "review_required": true,
+    "scope": "Story37 verified offline implementation delivery only"
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-2-ocr-sequential/briefing.md": {
+      "kind": "file",
+      "sha256": "916da4d01c6fe8cd4137cf2331284c775364e151b41b4b0099a44d0d420209d5"
+    },
+    "context/design.md": {
+      "kind": "file",
+      "sha256": "916b124fab06b59c659174d5d550d25153b52862063aede49ceca99dffa90e8e"
+    },
+    "context/implementation-plans/milestone-2/story-37-nutrition-grading-comparison/plan.md": {
+      "kind": "file",
+      "sha256": "f8e712bd58ffaea181c0d3aab6b840b31d5791d62aaf84d73b2144cd35ff2d5f"
+    },
+    "context/milestones/milestone-2.md": {
+      "kind": "file",
+      "sha256": "1be3b63faee771890b6e3a43a34d606d4c898414148808c6b22d6706482bc044"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-2-ocr-sequential/story-37-implementation-receipt.json",
+  "repo": "D:\\forked-projects\\FoodYou",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-2.md#story-37",
+  "transaction_id": "034ce4e318f4428aa581d45e9d145ef3"
+}

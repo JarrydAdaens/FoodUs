@@ -173,3 +173,11 @@ Story 35 receipt reconciled COMPLETED_COMMITTED at 3d2d27cfeac8fe787ec2911a156ae
 ## Story 36 offline delivery boundary
 
 Verified code150 build/run/copies, 330 app tests and 32 runner assertions; config and launcher projection parity pass. Independent review passes. Sealed implementation-only receipt retains Story 36 In Progress for unobserved interactive WinForms selection/Cancel and missing live-provider prerequisites. No live calls or quality claim. Story 37 may now apply reviewed offline scorer manifest 1de94b71d8cf3e3711f79cdadfc45f5c657abbdadb7bfdaa04a4eed39a5a555a after this commit reconciles. Stage only explicit Story36 paths; the prewritten Story37 plan is excluded.
+
+## Authoritative continuation after Story 37 offline acceptance
+
+Story36 implementation receipt reconciled COMPLETED_COMMITTED/current_matches=true at d9bb3aab5e5af2e2d452d003bba1c596a52e1e2f. Story37 checked identity ec122c7aa39510926882b03a9362e1b7acffaab6b7f92f0facd43acd8a577c21 passes both 14-group self-test entry points, actual raw grade/compare exits, app build and code151 phone delivery. Its sealed implementation-only receipt is the completion transaction; reconcile after commit rather than repeat implementation.
+
+Batch implementation delivered: Story30 86abc6f;31 a5246ca (offline only);32 1777054;33 49875ca;34 50b06f0;35 3d2d27c;36 d9bb3aa (offline only);37 receipt in this change. Story30/32/33/34/35 Complete;31/36/37 In Progress. Milestone2 remains current delivery milestone:36 Complete,1Blocked,3InProgress,0NotStarted; B10 adds canonical3.2.46.5, releaseCount5, installation code151.
+
+Latest APK foodus-dev-3_2_46_5.apk SHA256 e1017c609821b9e6ff8b95c115d6c2c597ca5f4eccfbb8fe068268bb63ad79d1 verified in both authorized local destinations, installed and cold-launched on connected Samsung; process alive. No pull/push/publication or owner data clearing. Remaining discussion: OCR candidate/provider selection and credentials, AI endpoint/model/pricing metadata, representative controlled live evaluation, Story36 interactive Windows selection/Cancel (unobserved native form), then Story37 measured rationale/baseline. The emulator system ANR is unrelated; use the connected physical phone. Never convert synthetic results into live accuracy or close these Stories without their outstanding acceptance.

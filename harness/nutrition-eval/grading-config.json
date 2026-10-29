@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "graderVersion": "nutrition-grade-1",
+  "passThreshold": null,
+  "penalties": {
+    "wrong_route": 100,
+    "execution_failure": 100,
+    "wrong_basis": 60,
+    "missing_basis": 25,
+    "missing_required": 8,
+    "missing_optional": 1,
+    "wrong_value": 12,
+    "wrong_unit": 12,
+    "fabricated_unknown": 20,
+    "schema": 30,
+    "semantic": 30
+  },
+  "limits": {
+    "fileBytes": 2097152,
+    "totalBytes": 134217728,
+    "files": 6000,
+    "cases": 400
+  }
+}

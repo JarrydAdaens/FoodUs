@@ -1,0 +1,144 @@
+{
+  "artifactVersion": 1,
+  "origin": "SYNTHETIC HAND-AUTHORED RAW CONTRACT INPUTS. Not executed calls, measured latency/cost, real image truth or observed provider evidence.",
+  "rawArchiveSha256": "f2731802a1c5bf315b344dcd57d9f190ac6111fbe9d47a3fa513babe108b62d5",
+  "cases": {
+    "labels": {
+      "correct": [
+        100,
+        true,
+        0
+      ],
+      "wrong-basis": [
+        40,
+        false,
+        1
+      ],
+      "optional-missing": [
+        99,
+        true,
+        0
+      ],
+      "conversions": [
+        100,
+        true,
+        0
+      ],
+      "wrong-unit": [
+        88,
+        true,
+        0
+      ],
+      "wrong-value": [
+        88,
+        true,
+        0
+      ],
+      "basis-missing": [
+        75,
+        false,
+        0
+      ],
+      "unknown-zero": [
+        80,
+        false,
+        0
+      ],
+      "mixed-columns": [
+        40,
+        false,
+        1
+      ],
+      "parser-failure": [
+        0,
+        false,
+        0
+      ],
+      "unknown-null": [
+        100,
+        true,
+        0
+      ],
+      "printed-kj": [
+        100,
+        true,
+        0
+      ],
+      "coherent-alternative": [
+        100,
+        true,
+        0
+      ]
+    },
+    "foods": {
+      "food-good": [
+        100,
+        true,
+        0
+      ],
+      "food-outside-tolerance": [
+        88,
+        false,
+        0
+      ],
+      "food-schema": [
+        58,
+        false,
+        0
+      ],
+      "food-semantic": [
+        70,
+        false,
+        0
+      ],
+      "food-wrong-route": [
+        0,
+        false,
+        0
+      ],
+      "classify-label": [
+        100,
+        true,
+        0
+      ]
+    }
+  },
+  "summaries": {
+    "labels": {
+      "caseCount": 13,
+      "passCount": 8,
+      "criticalErrors": 2,
+      "executionFailures": 1
+    },
+    "foods": {
+      "caseCount": 6,
+      "passCount": 2,
+      "criticalErrors": 0,
+      "executionFailures": 0
+    },
+    "noisy-ocr": {
+      "caseCount": 3,
+      "passCount": 3,
+      "criticalErrors": 0,
+      "executionFailures": 0
+    },
+    "failed-ocr-repeat": {
+      "caseCount": 3,
+      "passCount": 2,
+      "criticalErrors": 0,
+      "executionFailures": 1
+    },
+    "correct": {
+      "caseCount": 1,
+      "passCount": 1,
+      "criticalErrors": 0,
+      "executionFailures": 0
+    },
+    "vision-label": {
+      "caseCount": 1,
+      "passCount": 1,
+      "criticalErrors": 0,
+      "executionFailures": 0
+    }
+  }
+}

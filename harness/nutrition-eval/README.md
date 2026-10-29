@@ -8,7 +8,7 @@ metadata:
 ---
 # Nutrition evaluation
 
-Local execution verifier for Milestone 2 Story 36. Machinery, configuration, launcher, self-test and synthetic contract fixtures live here. Controlled public inputs live in ../eval-data and ignored immutable results in ../eval-results, the explicit project layout exception. This module runs providers only when mode is explicitly live. It does not grade or select a provider/model.
+Local execution verifier for Milestone 2 Story 36. Machinery, configuration, launcher, self-test and synthetic contract fixtures live here. Controlled public inputs live in ../eval-data and ignored immutable results in ../eval-results, the explicit project layout exception. This module runs providers only when mode is explicitly live. Story 37 extends it with offline immutable grading and saved-run comparison; provider/model selection remains an external acceptance gate.
 
 ## Trigger
 
@@ -76,4 +76,8 @@ After self-test and parity PASS, run no-config WinForms: verify A default/offlin
 
 ## Artifact contract and Story 37 seam
 
-ARTIFACTS.md defines raw format v1 and the synthetic contract fixtures. Story 37 owns grade/compare commands and may read these immutable inputs without constructing clients. No grading code or model-selection rationale is implemented in Story 36. Provider/model credentials and representative live comparisons remain external acceptance gates.
+ARTIFACTS.md defines raw format v1 and the synthetic contract fixtures. Story 37 owns grade/compare commands and may read these immutable inputs without constructing clients. Story 37 adds the offline grade/compare entry points documented in [OFFLINE-GRADING.md](OFFLINE-GRADING.md). Provider/model credentials, representative live comparisons and final selection rationale remain external acceptance gates.
+
+## Offline grading and comparison
+
+Run the grading self-test after changing scorer/threshold/cost/comparison or artifact/truth contracts. The full command/exit/output/limits/scoring contract is in [OFFLINE-GRADING.md](OFFLINE-GRADING.md). Grade and compare never call providers or mutate raw evidence. Use `grade.ps1 --self-test`, `grade.ps1 <raw-run>`, and `compare.ps1 <left-raw-run> <right-raw-run>`. They create separate new ignored grade directories; execution PASS remains distinct from accuracy. All representative live acceptance and candidate selection stay outstanding.

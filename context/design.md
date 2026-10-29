@@ -853,6 +853,8 @@ from FoodUs's representative corpus; OCR superiority is to be measured, not assu
 
 Story 36 offline tooling delivery (2026-10-29): the licensed controlled corpus and production-backed nutrition-eval runner are installed with offline defaults and immutable raw evidence. Full Story acceptance remains with Milestone 2; interactive launcher and live-provider checks remain open.
 
+Story 37 offline grading delivery is installed in the same module. Saved runs can be regraded and compared without provider calls; raw/truth integrity, critical basis errors, unavailable costs and incompatible experiments remain explicit. Synthetic fixtures establish tooling behavior only. Representative live comparison and candidate selection remain open in Milestone 2.
+
 ---
 
 ## Performance

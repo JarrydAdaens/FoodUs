@@ -73,7 +73,7 @@ and offline comparisons must make accuracy, cost and latency measurable without 
 
 In Progress — reopened 2026-07-26 by the
 [owner's addendum](../dictations-tier-0/2026-07-26_addendum_ai-settings-branding-foodus.md) after
-daily use. **36 of 40 Stories Complete, 1 Blocked, 2 In Progress, and 1 Not Started.** All addendum
+daily use. **36 of 40 Stories Complete, 1 Blocked, 3 In Progress, and 0 Not Started.** All addendum
 Stories 21–23 landed 2026-07-27. Story 16 (FoodSwitch) remains blocked on an external
 data licence. Stories 25 (domain separation), 26 (Product terminology/portions), and 27 (Recipe
 composition/portions) passed acceptance under the [serial run](../_boss-runs/milestone-2-domain-meals-sequential/briefing.md). Story 24 (Meals library/editor) also passed acceptance.
@@ -159,7 +159,7 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 34 | Complete | [Strict OCR-text nutrition parser](#story-34) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-34-label-parser/plan.md) |
 | 35 | Complete | [OCR-assisted capture, review and recovery](#story-35) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-35-ocr-capture-review/plan.md) |
 | 36 | In Progress | [Controlled AI/OCR corpus and evaluation runner](#story-36) | Tooling | — | — | — | [plan](../implementation-plans/milestone-2/story-36-nutrition-evaluation-runner/plan.md) |
-| 37 | Not Started | [Nutrition grading, stability and offline comparisons](#story-37) | Tooling | — | — | — | — |
+| 37 | In Progress | [Nutrition grading, stability and offline comparisons](#story-37) | Tooling | — | — | — | [plan](../implementation-plans/milestone-2/story-37-nutrition-grading-comparison/plan.md) |
 | 38 | Complete | [Recipes, Meals & Products library in Settings](#story-38) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-38-recipes-meals-products-library/plan.md) |
 | 39 | Complete | [Diary-slot bulk delete, move and copy actions](#story-39) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-39-diary-slot-bulk-actions/plan.md) |
 | 40 | Complete | [Phone review refinements for food entry and Log](#story-40) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-40-phone-review-refinements/plan.md) |
@@ -1546,7 +1546,9 @@ interactive/live acceptance separately. No live accuracy or provider selection i
 
 **Type:** Tooling
 
-**Status:** Not Started
+**Status:** In Progress — offline implementation delivered (2026-10-29): 14 regression groups through both entry points, actual saved-artifact grade/compare checks, app build and Samsung runtime pass. Representative live comparisons, measured selection rationale and final regression baseline remain open.
+
+**Plan:** [Grading implementation and evidence](../implementation-plans/milestone-2/story-37-nutrition-grading-comparison/plan.md).
 
 **Outcome:** Compare raw model/OCR/pipeline results by accuracy, critical basis mistakes,
 latency and cost without paying to rerun APIs when grading changes.
