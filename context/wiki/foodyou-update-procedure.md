@@ -87,7 +87,8 @@ present values; the policy's first-publication migration checks still apply.
 release workflow must be `v<fork-version-name>` so Obtainium's installed-vs-latest comparison
 has matching identifiers. Before the first four-part release, preflight Obtainium selection
 using an isolated test source with representative old/new releases (separate publication
-authorization required), and prove a signed-candidate update on a test device or emulator.
+authorization required), and prove a signed-candidate update on the dedicated physical test
+phone specified in [AGENTS.md](../../AGENTS.md#commands-and-constraints).
 The adopted generation sorts above the published legacy tags, but installed development
 versions and Obtainium's four-part comparison and selection settings still need checking.
 Android install ordering comes from versionCode.

@@ -744,7 +744,7 @@ Activity/entry points, permissions, camera/barcode integration, platform SQLite 
 ## Observability
 
 No analytics or crash reporting by design. Debugging is standard Android tooling: logcat, Compose
-UI tooling in debug builds, and adb against a device/emulator. The only FoodUs-owned server-side component is
+UI tooling in debug builds, and adb against the dedicated physical test phone. The only FoodUs-owned server-side component is
 the planned Milestone 3 relay; its operational needs (health checks, sweep verification,
 monitoring) are owned by the foodus-relay repository.
 
@@ -780,8 +780,13 @@ Follows the repository's unit-testing limits rule: tests serve the change, not c
   (nutrition math, parsing, mapping, use cases).
 - `androidInstrumentedTest` — AndroidX test runner/JUnit for behavior needing a real Android
   runtime.
-- Bug fixes should carry a reproducing test when practical; UI/visual behavior is validated
-  manually on emulator or device.
+- Bug fixes should carry a reproducing test when practical. Validate UI and visual behavior
+  manually on the dedicated physical test phone.
+
+As of 2026-12-15, local Android runtime testing and deployment use the dedicated physical
+Samsung Galaxy A05s (SM-A057F, last verified on Android 15/API 35) exclusively. See the
+[device rule](../AGENTS.md#commands-and-constraints) for targeting and blocked checks.
+Prior use of this phone is recorded in the [Milestone B acceptance evidence](implementation-plans/milestone-b/foodus-001/plan.md#final-acceptance-and-delivery).
 
 ### AI/OCR evaluation harness
 
