@@ -11,6 +11,15 @@ import kotlinx.coroutines.flow.first
 
 @Dao
 abstract class MeasurementDao {
+    @Query(
+        """
+        SELECT epochDay FROM Measurement WHERE epochDay BETWEEN :first AND :last
+        UNION
+        SELECT dateEpochDay FROM ManualDiaryEntry WHERE dateEpochDay BETWEEN :first AND :last
+        """
+    )
+    abstract fun observeLoggedDays(first: Long, last: Long): Flow<List<Long>>
+
     @Query("SELECT * FROM Measurement WHERE mealId = :slot AND epochDay = :day")
     abstract suspend fun entries(slot: Long, day: Long): List<MeasurementEntity>
     @Query("SELECT * FROM DiaryProduct WHERE id = :id")

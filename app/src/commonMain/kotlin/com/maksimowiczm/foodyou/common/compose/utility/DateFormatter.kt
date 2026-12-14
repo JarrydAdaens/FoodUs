@@ -15,6 +15,10 @@ interface DateFormatter {
      */
     val weekDayNamesShort: List<String>
 
+    /** Localized narrow weekday labels in Monday-first order for month grids. */
+    val weekDayNamesNarrow: List<String>
+        get() = listOf("M", "T", "W", "T", "F", "S", "S")
+
     /**
      * Formats the specified [date] as a string in the "LLLL yyyy" format.
      *

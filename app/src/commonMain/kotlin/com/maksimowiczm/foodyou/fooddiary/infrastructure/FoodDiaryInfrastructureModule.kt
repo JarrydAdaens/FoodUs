@@ -20,6 +20,9 @@ import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.scope.Scope
 import org.koin.dsl.bind
+import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiaryCalendarRepository
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
 
 internal fun Module.foodDiaryInfrastructureModule() {
     factoryOf(::ComposeLocalizedDiarySlotsProvider).bind<LocalizedDiarySlotsProvider>()
@@ -36,6 +39,14 @@ internal fun Module.foodDiaryInfrastructureModule() {
     factory { database.diarySlotDao }
     factory { database.manualDiaryEntryDao }
     factory { database.measurementDao }
+    factory {
+        val dao = database.measurementDao
+        DiaryCalendarRepository { first, last ->
+            dao.observeLoggedDays(first.toEpochDays(), last.toEpochDays()).map { days ->
+                days.mapTo(mutableSetOf()) { LocalDate.fromEpochDays(it) }
+            }
+        }
+    }
     factory { database.mealDao }
 }
 

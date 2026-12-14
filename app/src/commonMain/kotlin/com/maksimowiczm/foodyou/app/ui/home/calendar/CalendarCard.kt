@@ -27,7 +27,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
@@ -170,8 +169,9 @@ private fun CalendarCardDatePickerDialog(
             }
         }, modifier = Modifier.uiName("app.ui.home.calendar.CalendarCardDatePickerDialog.DatePickerDialog.1.root", "androidx.compose.material3.DatePickerDialog", uiInspectionSource, "CalendarCardDatePickerDialog")
     ) {
-        DatePicker(
+        DiaryDatePicker(
             state = state,
+            today = calendarState.referenceDate,
             title = {
                 Row(
                     modifier =
@@ -196,7 +196,7 @@ private fun CalendarCardDatePickerDialog(
                 }
             },
             // It won't fit on small screens, so we need to scroll
-            modifier = (Modifier.verticalScroll(rememberScrollState())).uiName("app.ui.home.calendar.CalendarCardDatePickerDialog.DatePicker.1", "androidx.compose.material3.DatePicker", uiInspectionSource, "CalendarCardDatePickerDialog"),
+            modifier = Modifier.verticalScroll(rememberScrollState()).uiName("CalendarCardDatePickerDialog.DiaryDatePicker.1", "com.maksimowiczm.foodyou.app.ui.home.calendar.DiaryDatePicker", uiInspectionSource, "CalendarCardDatePickerDialog"),
         )
     } }
 }
