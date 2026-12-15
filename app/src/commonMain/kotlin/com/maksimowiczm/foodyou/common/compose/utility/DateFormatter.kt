@@ -40,6 +40,9 @@ interface DateFormatter {
      */
     fun formatDate(date: LocalDate): String
 
+    /** Abbreviated weekday and month, for example "Wed 16 Dec 2026". */
+    fun formatCompactDate(date: LocalDate): String = formatDateShort(date)
+
     /**
      * Formats the specified [date] as a string in the "d MMMM yyyy" format.
      *

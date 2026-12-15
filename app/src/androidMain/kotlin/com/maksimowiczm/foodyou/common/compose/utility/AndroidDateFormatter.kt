@@ -38,6 +38,8 @@ class AndroidDateFormatter(private val context: Context, private val localProvid
         return date.toJavaLocalDate().format(formatter)
     }
 
+    override fun formatCompactDate(date: LocalDate): String = date.compactDateLabel(defaultLocale)
+
     override fun formatDateShort(date: LocalDate): String {
         val formatter = DateTimeFormatter.ofPattern("d MMMM yyyy", defaultLocale)
         return date.toJavaLocalDate().format(formatter)
@@ -67,3 +69,6 @@ class AndroidDateFormatter(private val context: Context, private val localProvid
             .format(dateTime.toJavaLocalDateTime())
     }
 }
+
+internal fun LocalDate.compactDateLabel(locale: Locale): String =
+    toJavaLocalDate().format(DateTimeFormatter.ofPattern("EEE d MMM yyyy", locale))

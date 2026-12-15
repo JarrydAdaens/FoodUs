@@ -8,12 +8,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationEventHandler
@@ -109,33 +112,43 @@ fun DiaryFoodSearchScreen(
     NavigationEventHandler(state = rememberNavigationEventState(NavigationEventInfo.None), isBackEnabled = menuExpanded,
         onBackCompleted = { menuExpanded = false })
     Scaffold(snackbarHost = { SnackbarHost(snackbars, modifier = Modifier.uiName("DiaryFoodSearchScreen.SnackbarHost.phoneNew1", "androidx.compose.material3.SnackbarHost", uiInspectionSource, "DiaryFoodSearchScreen")) }, modifier = (modifier.testTag("food-entry")).uiName("DiaryFoodSearchScreen.Scaffold.phone1", "androidx.compose.material3.Scaffold", uiInspectionSource, "DiaryFoodSearchScreen"), topBar = {
-        Column(modifier = Modifier.uiName("DiaryFoodSearchScreen.Column.header", "androidx.compose.foundation.layout.Column", uiInspectionSource, "DiaryFoodSearchScreen")) {
         TopAppBar(title = {
-            Box (modifier = Modifier.uiName("DiaryFoodSearchScreen.Box.phone1", "androidx.compose.foundation.layout.Box", uiInspectionSource, "DiaryFoodSearchScreen")) {
-                TextButton(onClick = { slotsExpanded = true }, modifier = (Modifier.testTag("food-entry-slot")).uiName("DiaryFoodSearchScreen.TextButton.phone1", "androidx.compose.material3.TextButton", uiInspectionSource, "DiaryFoodSearchScreen")) {
-                    Text(selectedSlot?.name ?: stringResource(Res.string.food_entry_choose_slot), modifier = Modifier.uiName("DiaryFoodSearchScreen.Text.phone1", "androidx.compose.material3.Text", uiInspectionSource, "DiaryFoodSearchScreen"))
-                    Icon(Icons.Outlined.ArrowDropDown, null, modifier = Modifier.uiName("DiaryFoodSearchScreen.Icon.phone1", "androidx.compose.material3.Icon", uiInspectionSource, "DiaryFoodSearchScreen"))
-                }
-                UiSourceScope(uiInspectionSource.element("DiaryFoodSearchScreen.SlotMenu", "androidx.compose.material3.DropdownMenu", "DiaryFoodSearchScreen")) {
-                    DropdownMenu(expanded = slotsExpanded, onDismissRequest = { slotsExpanded = false }, modifier = Modifier.uiName("DiaryFoodSearchScreen.DropdownMenu.phone1", "androidx.compose.material3.DropdownMenu", uiInspectionSource, "DiaryFoodSearchScreen")) {
-                        slots.orEmpty().forEach { slot ->
-                            DropdownMenuItem(text = { Text(slot.name, modifier = Modifier.uiName("DiaryFoodSearchScreen.Text.phone2", "androidx.compose.material3.Text", uiInspectionSource, "DiaryFoodSearchScreen")) }, onClick = { selectedSlotId = slot.id; slotsExpanded = false }, modifier = Modifier.uiName("DiaryFoodSearchScreen.DropdownMenuItem.phone1", "androidx.compose.material3.DropdownMenuItem", uiInspectionSource, "DiaryFoodSearchScreen"))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().uiName("DiaryFoodSearchScreen.Row.header", "androidx.compose.foundation.layout.Row", uiInspectionSource, "DiaryFoodSearchScreen"),
+            ) {
+                Box(modifier = Modifier.weight(0.44f).uiName("DiaryFoodSearchScreen.Box.phone1", "androidx.compose.foundation.layout.Box", uiInspectionSource, "DiaryFoodSearchScreen")) {
+                    TextButton(onClick = { slotsExpanded = true }, contentPadding = PaddingValues(horizontal = 4.dp), modifier = (Modifier.testTag("food-entry-slot")).uiName("DiaryFoodSearchScreen.TextButton.phone1", "androidx.compose.material3.TextButton", uiInspectionSource, "DiaryFoodSearchScreen")) {
+                        Text(selectedSlot?.name ?: stringResource(Res.string.food_entry_choose_slot),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false).uiName("DiaryFoodSearchScreen.Text.phone1", "androidx.compose.material3.Text", uiInspectionSource, "DiaryFoodSearchScreen"))
+                        Icon(Icons.Outlined.ArrowDropDown, null, modifier = Modifier.size(18.dp).uiName("DiaryFoodSearchScreen.Icon.phone1", "androidx.compose.material3.Icon", uiInspectionSource, "DiaryFoodSearchScreen"))
+                    }
+                    UiSourceScope(uiInspectionSource.element("DiaryFoodSearchScreen.SlotMenu", "androidx.compose.material3.DropdownMenu", "DiaryFoodSearchScreen")) {
+                        DropdownMenu(expanded = slotsExpanded, onDismissRequest = { slotsExpanded = false }, modifier = Modifier.uiName("DiaryFoodSearchScreen.DropdownMenu.phone1", "androidx.compose.material3.DropdownMenu", uiInspectionSource, "DiaryFoodSearchScreen")) {
+                            slots.orEmpty().forEach { slot ->
+                                DropdownMenuItem(text = { Text(slot.name, modifier = Modifier.uiName("DiaryFoodSearchScreen.Text.phone2", "androidx.compose.material3.Text", uiInspectionSource, "DiaryFoodSearchScreen")) }, onClick = { selectedSlotId = slot.id; slotsExpanded = false }, modifier = Modifier.uiName("DiaryFoodSearchScreen.DropdownMenuItem.phone1", "androidx.compose.material3.DropdownMenuItem", uiInspectionSource, "DiaryFoodSearchScreen"))
+                            }
                         }
                     }
                 }
+                TextButton(onClick = { dateTimePicker = true },
+                    contentPadding = PaddingValues(horizontal = 4.dp),
+                    modifier = Modifier.weight(0.56f)
+                        .semantics { contentDescription = dateTimeLabel }.testTag("food-entry-date-time").uiName("DiaryFoodSearchScreen.TextButton.dateTime", "androidx.compose.material3.TextButton", uiInspectionSource, "DiaryFoodSearchScreen")) {
+                    Text(LocalDateFormatter.current.formatCompactDate(date),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 11.sp,
+                            maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
+                        ),
+                        modifier = Modifier.weight(1f, fill = false).uiName("DiaryFoodSearchScreen.Text.dateTime", "androidx.compose.material3.Text", uiInspectionSource, "DiaryFoodSearchScreen"))
+                    Icon(Icons.Outlined.ArrowDropDown, null,
+                        modifier = Modifier.size(18.dp).uiName("DiaryFoodSearchScreen.Icon.dateTime", "androidx.compose.material3.Icon", uiInspectionSource, "DiaryFoodSearchScreen"))
+                }
             }
-        }, subtitle = {}, titleHorizontalAlignment = Alignment.CenterHorizontally,
+        },
             navigationIcon = { ArrowBackIconButton(onBack, modifier = Modifier.uiName("DiaryFoodSearchScreen.ArrowBackIconButton.phone1", "com.maksimowiczm.foodyou.app.ui.common.component.ArrowBackIconButton", uiInspectionSource, "DiaryFoodSearchScreen")) }, modifier = Modifier.uiName("DiaryFoodSearchScreen.TopAppBar.phone1", "androidx.compose.material3.TopAppBar", uiInspectionSource, "DiaryFoodSearchScreen"))
-
-        TextButton(onClick = { dateTimePicker = true },
-            modifier = Modifier.align(Alignment.CenterHorizontally).fillMaxWidth().padding(horizontal = 16.dp)
-                .semantics { contentDescription = dateTimeLabel }.testTag("food-entry-date-time").uiName("DiaryFoodSearchScreen.TextButton.dateTime", "androidx.compose.material3.TextButton", uiInspectionSource, "DiaryFoodSearchScreen")) {
-            Text("${LocalDateFormatter.current.formatDate(date)} · $selectedTimeText",
-                modifier = Modifier.weight(1f, fill = false).uiName("DiaryFoodSearchScreen.Text.dateTime", "androidx.compose.material3.Text", uiInspectionSource, "DiaryFoodSearchScreen"))
-            Icon(Icons.Outlined.ArrowDropDown, null,
-                modifier = Modifier.uiName("DiaryFoodSearchScreen.Icon.dateTime", "androidx.compose.material3.Icon", uiInspectionSource, "DiaryFoodSearchScreen"))
-        }
-        }
     }, floatingActionButton = {
         if (!aiTab && selectedSlot != null) FoodDiarySearchFloatingActionButton(
             fabExpanded = menuExpanded, onFabExpandedChange = { menuExpanded = it },
