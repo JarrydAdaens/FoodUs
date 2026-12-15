@@ -11,9 +11,12 @@ import com.maksimowiczm.foodyou.app.ui.developer.inspection.*
 import com.maksimowiczm.foodyou.app.ui.food.diary.component.ChipsDatePicker
 import com.maksimowiczm.foodyou.app.ui.food.diary.component.rememberChipsDatePickerState
 import com.maksimowiczm.foodyou.common.compose.utility.LocalDateFormatter
+import com.maksimowiczm.foodyou.common.extension.minus
 import com.maksimowiczm.foodyou.common.extension.now
+import com.maksimowiczm.foodyou.common.extension.plus
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.*
 import foodyou.app.generated.resources.*
+import kotlin.time.Duration.Companion.days
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -24,6 +27,17 @@ internal fun DiaryBulkIntent.labelResource(): StringResource = when (this) {
     DiaryBulkIntent.CopyTo -> Res.string.diary_bulk_copy_to
     DiaryBulkIntent.CopyFrom -> Res.string.diary_bulk_copy_from
 }
+
+internal fun DiaryBulkSession.dateOptions(today: LocalDate): List<LocalDate> =
+    buildSet {
+        add(current.date)
+        add(other.date)
+        add(today)
+        if (intent == DiaryBulkIntent.MoveTo) {
+            add(today - 1.days)
+            add(today + 1.days)
+        }
+    }.toList()
 
 @Composable
 internal fun DiaryBulkDialog(
@@ -37,7 +51,7 @@ internal fun DiaryBulkDialog(
 ) {
     val formatter = LocalDateFormatter.current
     val today = LocalDate.now()
-    val dateState = rememberChipsDatePickerState(today, listOf(session.current.date, session.other.date, today).distinct(), session.other.date)
+    val dateState = rememberChipsDatePickerState(today, session.dateOptions(today), session.other.date)
     LaunchedEffect(dateState.selectedDate) {
         if (!session.busy && dateState.selectedDate != session.other.date)
             onSelect(session.other.copy(date = dateState.selectedDate))
