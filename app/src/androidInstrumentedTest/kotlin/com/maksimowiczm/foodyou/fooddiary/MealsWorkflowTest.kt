@@ -372,7 +372,7 @@ class MealsWorkflowTest {
         val recipes = RoomRecipeRepository(db.recipeDao, products)
         val observe = ObserveNutritionalItemUseCase(products, recipes)
         val suggestions = ObserveMeasurementSuggestionsUseCase(observe, RoomNutritionalItemMeasurementSuggestionRepository(db.measurementSuggestionDao))
-        val prefs = Prefs(FoodSearchPreferences(FoodSearchPreferences.OpenFoodFacts(false), FoodSearchPreferences.Usda(false, null), FoodSearchPreferences.AustralianFoodCompositionDatabase(false)))
+        val prefs = Prefs(FoodSearchPreferences(FoodSearchPreferences.OpenFoodFacts(false), FoodSearchPreferences.Usda(false, null), FoodSearchPreferences.AustralianFoodCompositionDatabase(false), setOf(FoodSearchSource.YourFood)))
         val events = object : EventBus {
             override val events: Flow<IntegrationEvent> = emptyFlow()
             override fun publish(integrationEvent: IntegrationEvent) = Unit
@@ -437,8 +437,7 @@ class MealsWorkflowTest {
             viewModel { MealsViewModel(meals, UpdateMealUseCase(saving), apply, slots, observe) }
             viewModel { (id: ManualDiaryEntryId) -> UpdateQuickAddViewModel(id, manual, ProductTestClock) }
             viewModel { (id: NutritionalItemId) -> MeasureIngredientViewModel(id, observe, suggestions) }
-            viewModel { FoodSearchViewModel(null, prefs, RoomNutritionalItemSearchHistoryRepository(db.foodSearchDao), search, searchUseCase, ProductTestClock)
-                .apply { changeSource(FoodFilter.Source.YourFood) } }
+            viewModel { FoodSearchViewModel(null, prefs, RoomNutritionalItemSearchHistoryRepository(db.foodSearchDao), search, searchUseCase, ProductTestClock) }
         }) }
         val automation = instrumentation.uiAutomation
         val originalInfo = automation.serviceInfo

@@ -7,22 +7,19 @@ import com.maksimowiczm.foodyou.app.ui.developer.inspection.uiName
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBar
@@ -31,16 +28,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
-import androidx.paging.compose.itemKey
+import androidx.paging.compose.collectAsLazyPagingItems
+import com.maksimowiczm.foodyou.food.search.domain.FoodSearchSource
 import com.maksimowiczm.foodyou.app.ui.common.component.FoodListItemSkeleton
 import com.maksimowiczm.foodyou.app.ui.common.component.FullScreenCameraBarcodeScanner
-import com.maksimowiczm.foodyou.common.compose.extension.add
 import com.maksimowiczm.foodyou.common.domain.measurement.Measurement
 import com.maksimowiczm.foodyou.common.extension.error
 import com.maksimowiczm.foodyou.food.domain.entity.NutritionalItemId
@@ -83,7 +77,7 @@ fun FoodSearchApp(
 private fun FoodSearchApp(
     uiState: FoodSearchUiState,
     onSearch: (String?) -> Unit,
-    onSourceChange: (FoodFilter.Source) -> Unit,
+    onSourceChange: (FoodSearchSource) -> Unit,
     onFoodClick: (NutritionalItemSearch, Measurement) -> Unit,
     onUpdateUsdaApiKey: () -> Unit,
     onUpdateOpenFoodFactsCredentials: () -> Unit,
@@ -97,7 +91,10 @@ private fun FoodSearchApp(
             { query ->
                 appState.searchTextFieldState.setTextAndPlaceCursorAtEnd(query ?: "")
                 onSearch(query)
-                coroutineScope.launch { appState.searchBarState.animateToCollapsed() }
+                coroutineScope.launch {
+                    appState.listState.scrollToItem(0)
+                    appState.searchBarState.animateToCollapsed()
+                }
             }
         }
 
@@ -111,7 +108,17 @@ private fun FoodSearchApp(
         }
     }
 
-    val pages = uiState.currentSourceState?.collectAsLazyPagingItems()
+    val pages = uiState.sources.filter { it.selected }.associate { state ->
+        state.source to key(state.source) { state.pages.collectAsLazyPagingItems() }
+    }
+    val snapshots = pages.mapValues { it.value.itemSnapshotList.items }
+    val matches = remember(snapshots) { mergeMatches(snapshots) }
+    val loading = pages.filter { (source, items) -> key(source) { items.delayedLoadingState() } }.keys
+    val errors = pages.filterValues { it.loadState.hasError }
+    val toggleSource: (FoodSearchSource) -> Unit = { source ->
+        onSourceChange(source)
+        coroutineScope.launch { appState.listState.scrollToItem(0) }
+    }
     val shimmer = rememberShimmer(ShimmerBounds.View)
 
     FullScreenCameraBarcodeScanner(
@@ -138,7 +145,7 @@ private fun FoodSearchApp(
         uiState = uiState,
         onFill = { search -> appState.searchTextFieldState.setTextAndPlaceCursorAtEnd(search) },
         onSearch = onSearch,
-        onSource = onSourceChange,
+        onSource = toggleSource,
         inputField = searchInputField,
     )
 
@@ -146,18 +153,14 @@ private fun FoodSearchApp(
         // Fix for searchbar issues on Android SDK 27 and below
         Box((Modifier.focusable().size(1.dp)).uiName("FoodSearchApp.Box.1", "androidx.compose.foundation.layout.Box", uiInspectionSource, "FoodSearchApp"))
 
-        var topContentHeight by remember { mutableIntStateOf(0) }
-
         Column(
             modifier =
                 (Modifier.fillMaxWidth()
-                    .zIndex(10f)
                     .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
                     .windowInsetsPadding(
                         WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)
                     )
                     .padding(top = paddingValues.calculateTopPadding())
-                    .onSizeChanged { topContentHeight = it.height }
                     .padding(vertical = 8.dp)).uiName("FoodSearchApp.Column.1", "androidx.compose.foundation.layout.Column", uiInspectionSource, "FoodSearchApp"),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -172,77 +175,60 @@ private fun FoodSearchApp(
                 shadowElevation = 2.dp,
             )
 
-            if (uiState.sources.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
-                FoodSearchFilters(
-                    uiState = uiState,
-                    onSource = {
-                        onSourceChange(it)
-
-                        if (it == uiState.filter.source) {
-                            val listState = appState.listStates.state(it)
-                            coroutineScope.launch { listState.animateScrollToItem(0) }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().uiName("FoodSearchApp.LazyColumn.1", "androidx.compose.foundation.lazy.LazyColumn", uiInspectionSource, "FoodSearchApp"),
+                contentPadding = PaddingValues(top = 8.dp, bottom = paddingValues.calculateBottomPadding() + 88.dp),
+                state = appState.listState,
+            ) {
+                if (uiState.sources.isNotEmpty()) {
+                    item(key = "filters") {
+                        FoodSearchFilters(
+                            uiState = uiState,
+                            onSource = toggleSource,
+                            loading = loading,
+                            errors = errors.keys,
+                            modifier = Modifier.fillMaxWidth().uiName("FoodSearchApp.FoodSearchFilters.1", "com.maksimowiczm.foodyou.app.ui.food.search.FoodSearchFilters", uiInspectionSource, "FoodSearchApp"),
+                        )
+                    }
+                }
+                errors.forEach { (source, items) ->
+                    val error = items.loadState.error as? RemoteProductException ?: return@forEach
+                    item(key = "error-${source.key}") {
+                        FoodSearchErrorCard(
+                            error = error,
+                            onRetry = items::retry,
+                            onUsdaApiKey = onUpdateUsdaApiKey,
+                            onUpdateOpenFoodFactsCredentials = onUpdateOpenFoodFactsCredentials,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).uiName("FoodSearchApp.FoodSearchErrorCard.1", "com.maksimowiczm.foodyou.app.ui.food.search.FoodSearchErrorCard", uiInspectionSource, "FoodSearchApp"),
+                        )
+                    }
+                }
+                if (matches.isEmpty() && uiState.sources.isNotEmpty() && pages.values.none { it.loadState.refresh is LoadState.Loading }) {
+                    item {
+                        Box(Modifier.fillParentMaxSize().uiName("FoodSearchApp.Box.2", "androidx.compose.foundation.layout.Box", uiInspectionSource, "FoodSearchApp")) {
+                            Text(
+                                text = stringResource(if (pages.isEmpty()) Res.string.search_select_source else Res.string.neutral_no_food_found),
+                                modifier = Modifier.align(Alignment.Center).uiName("FoodSearchApp.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "FoodSearchApp"),
+                            )
                         }
-                    },
-                    modifier = (Modifier.height(32.dp + 8.dp + 32.dp).fillMaxWidth()).uiName("FoodSearchApp.FoodSearchFilters.1", "com.maksimowiczm.foodyou.app.ui.food.search.FoodSearchFilters", uiInspectionSource, "FoodSearchApp"),
-                )
-            }
-
-            val error = pages?.loadState?.error as? RemoteProductException
-
-            when (val ex = error) {
-                null -> Unit
-                else ->
-                    FoodSearchErrorCard(
-                        error = ex,
-                        onRetry = pages::retry,
-                        onUsdaApiKey = onUpdateUsdaApiKey,
-                        onUpdateOpenFoodFactsCredentials = onUpdateOpenFoodFactsCredentials,
-                        modifier =
-                            (Modifier.fillMaxWidth().padding(top = 8.dp).padding(horizontal = 16.dp)).uiName("FoodSearchApp.FoodSearchErrorCard.1", "com.maksimowiczm.foodyou.app.ui.food.search.FoodSearchErrorCard", uiInspectionSource, "FoodSearchApp"),
-                    )
-            }
-        }
-
-        val paddingValues =
-            paddingValues.add(
-                top = LocalDensity.current.run { topContentHeight.toDp() },
-                bottom = 56.dp + 32.dp,
-            )
-
-        if (pages?.itemCount == 0 && pages.loadState.append !is LoadState.Loading) {
-            Box((Modifier.fillMaxSize()).uiName("FoodSearchApp.Box.2", "androidx.compose.foundation.layout.Box", uiInspectionSource, "FoodSearchApp")) {
-                Text(
-                    text = stringResource(Res.string.neutral_no_food_found),
-                    modifier = (Modifier.safeContentPadding().align(Alignment.Center)).uiName("FoodSearchApp.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "FoodSearchApp"),
-                )
-            }
-        }
-
-        if (pages?.delayedLoadingState() == true) {
-            Box((Modifier.fillMaxSize().zIndex(20f)).uiName("FoodSearchApp.Box.3", "androidx.compose.foundation.layout.Box", uiInspectionSource, "FoodSearchApp")) {
-                ContainedLoadingIndicator(
-                    modifier =
-                        (Modifier.align(Alignment.TopCenter)
-                            .padding(top = paddingValues.calculateTopPadding())).uiName("FoodSearchApp.ContainedLoadingIndicator.1", "androidx.compose.material3.ContainedLoadingIndicator", uiInspectionSource, "FoodSearchApp")
-                )
-            }
-        }
-
-        LazyColumn(
-            modifier = (Modifier.fillMaxSize()).uiName("FoodSearchApp.LazyColumn.1", "androidx.compose.foundation.lazy.LazyColumn", uiInspectionSource, "FoodSearchApp"),
-            contentPadding = paddingValues,
-            state = appState.listStates.state(uiState.filter.source),
-        ) {
-            if (pages != null) {
+                    }
+                }
                 items(
-                    count = pages.itemCount,
-                    key = pages.itemKey { (it.id to uiState.filter.source).toString() },
-                ) { i ->
-                    val food = pages[i]
-
+                    count = matches.size,
+                    key = { index ->
+                        val first = matches[index].first()
+                        snapshots.getValue(first.source)[first.index].id.toString()
+                    },
+                ) { index ->
+                    // Signal each provider when a shared result enters the viewport so paging continues.
+                    val positions = matches[index]
+                    positions.forEach { position ->
+                        val page = pages.getValue(position.source)
+                        if (position.index < page.itemCount) page[position.index]
+                    }
+                    val first = positions.first()
+                    val food = snapshots.getValue(first.source)[first.index]
                     when (food) {
-                        null -> FoodListItemSkeleton(shimmer, modifier = Modifier.uiName("FoodSearchApp.FoodListItemSkeleton.1", "com.maksimowiczm.foodyou.app.ui.common.component.FoodListItemSkeleton", uiInspectionSource, "FoodSearchApp"))
                         is NutritionalItemSearch.Product -> {
                             val measurement = food.suggestedMeasurement
                             FoodSearchListItem(
@@ -263,29 +249,13 @@ private fun FoodSearchApp(
                         }
                     }
                 }
-
-                if (pages.loadState.append is LoadState.Loading) {
-                    items(10) { FoodListItemSkeleton(shimmer, modifier = Modifier.uiName("FoodSearchApp.FoodListItemSkeleton.2", "com.maksimowiczm.foodyou.app.ui.common.component.FoodListItemSkeleton", uiInspectionSource, "FoodSearchApp")) }
+                if (uiState.sources.isEmpty() || loading.isNotEmpty()) {
+                    items(3) { FoodListItemSkeleton(shimmer, modifier = Modifier.uiName("FoodSearchApp.FoodListItemSkeleton.2", "com.maksimowiczm.foodyou.app.ui.common.component.FoodListItemSkeleton", uiInspectionSource, "FoodSearchApp")) }
                 }
-            }
-
-            if (pages == null) {
-                items(10) { FoodListItemSkeleton(shimmer, modifier = Modifier.uiName("FoodSearchApp.FoodListItemSkeleton.3", "com.maksimowiczm.foodyou.app.ui.common.component.FoodListItemSkeleton", uiInspectionSource, "FoodSearchApp")) }
             }
         }
     }
 }
-
-private fun ListStates.state(source: FoodFilter.Source) =
-    when (source) {
-        FoodFilter.Source.Recent -> recent
-        FoodFilter.Source.YourFood -> yourFood
-        FoodFilter.Source.OpenFoodFacts -> openFoodFacts
-        FoodFilter.Source.USDA -> usda
-        FoodFilter.Source.SwissFoodCompositionDatabase -> swiss
-        FoodFilter.Source.AustralianFoodCompositionDatabase -> australian
-    }
-
 
 private val uiInspectionSource = UiSourceFile(
     "com.maksimowiczm.foodyou.app.ui.food.search",

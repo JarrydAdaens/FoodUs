@@ -12,6 +12,7 @@ import com.maksimowiczm.foodyou.common.domain.search.searchQuery
 import com.maksimowiczm.foodyou.common.domain.userpreferences.UserPreferencesRepository
 import com.maksimowiczm.foodyou.food.domain.entity.NutritionalItemId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.runBlocking
 
@@ -22,41 +23,46 @@ class NutritionalItemSearchUseCase(
     private val eventBus: EventBus,
     private val dateProvider: DateProvider,
 ) {
+    /** Record a submitted query once, even when several providers supply results. */
+    internal fun submit(text: String?): SearchQuery {
+        val query = searchQuery(text)
+        if (query is SearchQuery.Text) {
+            eventBus.publish(NutritionalItemSearchEvent(query, dateProvider.nowInstant()))
+        }
+        return query
+    }
+
     fun search(
         query: String?,
         source: ProductSource.Type,
         excludedRecipeId: NutritionalItemId.Recipe?,
-    ): Flow<PagingData<NutritionalItemSearch>> {
-        val query = searchQuery(query)
+    ): Flow<PagingData<NutritionalItemSearch>> = search(submit(query), source, excludedRecipeId)
 
-        if (query is SearchQuery.Text) {
-            eventBus.publish(NutritionalItemSearchEvent(query, dateProvider.nowInstant()))
-        }
-
-        return foodSearchPreferencesRepository.observe().flatMapLatest { prefs ->
-            foodSearchRepository.search(
-                query = query,
-                source = source,
-                config = PagingConfig(pageSize = PAGE_SIZE),
-                remoteMediatorFactory = prefs.remoteMediatorFactory(source)?.wrap(query),
-                excludedRecipeId = excludedRecipeId,
-            )
-        }
-    }
-
-    fun searchRecent(
-        query: String?,
+    internal fun search(
+        query: SearchQuery,
+        source: ProductSource.Type,
         excludedRecipeId: NutritionalItemId.Recipe?,
     ): Flow<PagingData<NutritionalItemSearch>> {
-        val query = searchQuery(query)
+        return foodSearchPreferencesRepository.observe()
+            .distinctUntilChangedBy { it.openFoodFacts to it.usda }
+            .flatMapLatest { prefs ->
+                foodSearchRepository.search(
+                    query = query,
+                    source = source,
+                    config = PagingConfig(pageSize = PAGE_SIZE, enablePlaceholders = false),
+                    remoteMediatorFactory = prefs.remoteMediatorFactory(source)?.wrap(query),
+                    excludedRecipeId = excludedRecipeId,
+                )
+            }
+    }
 
-        if (query is SearchQuery.Text) {
-            eventBus.publish(NutritionalItemSearchEvent(query, dateProvider.nowInstant()))
-        }
-
+    internal fun searchRecent(
+        query: SearchQuery,
+        excludedRecipeId: NutritionalItemId.Recipe?,
+    ): Flow<PagingData<NutritionalItemSearch>> {
         return foodSearchRepository.searchRecent(
             query = query,
-            config = PagingConfig(pageSize = PAGE_SIZE),
+            config = PagingConfig(pageSize = PAGE_SIZE, enablePlaceholders = false),
             now = dateProvider.now(),
             excludedRecipeId = excludedRecipeId,
         )

@@ -327,7 +327,7 @@ class RecipeWorkflowTest {
         val unpack = UnpackNutritionalItemDiaryEntryUseCase(diary,slots,db,ProductTestClock,ProductTestLogger)
         val search = RoomNutritionalItemSearchRepository(db.foodSearchDao)
         val prefs = object : UserPreferencesRepository<FoodSearchPreferences> {
-            private val value = MutableStateFlow(FoodSearchPreferences(FoodSearchPreferences.OpenFoodFacts(false),FoodSearchPreferences.Usda(false,null),FoodSearchPreferences.AustralianFoodCompositionDatabase(false)))
+            private val value = MutableStateFlow(FoodSearchPreferences(FoodSearchPreferences.OpenFoodFacts(false),FoodSearchPreferences.Usda(false,null),FoodSearchPreferences.AustralianFoodCompositionDatabase(false), setOf(FoodSearchSource.YourFood)))
             override fun observe() = value
             override suspend fun update(transform: FoodSearchPreferences.() -> FoodSearchPreferences) { value.value = transform(value.value) }
         }
@@ -356,7 +356,7 @@ class RecipeWorkflowTest {
             viewModel { (id: NutritionalItemId.Recipe) -> UpdateRecipeViewModel(id,observe,update) }
             viewModel { (id: NutritionalItemId) -> MeasureIngredientViewModel(id,observe,suggestions) }
             viewModel { (id: NutritionalItemId) -> AddEntryViewModel(unpack,log,observe,history,delete,suggestions,slots,ProductTestClock,events,id) }
-            viewModel { FoodSearchViewModel(null,prefs,RoomNutritionalItemSearchHistoryRepository(db.foodSearchDao),search,searchUseCase,ProductTestClock).apply { changeSource(FoodFilter.Source.YourFood) } }
+            viewModel { FoodSearchViewModel(null,prefs,RoomNutritionalItemSearchHistoryRepository(db.foodSearchDao),search,searchUseCase,ProductTestClock) }
         }) }
         val automation = instrumentation.uiAutomation
         val originalInfo = automation.serviceInfo

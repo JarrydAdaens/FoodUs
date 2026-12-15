@@ -421,6 +421,10 @@
 
     <string name="headline_your_food">Your food</string>
 
+    <string name="search_source_mine">Mine</string>
+    <string name="search_source_swiss">Swiss</string>
+    <string name="search_select_source">Select a source to see results</string>
+    <string name="search_filter_save_failed">Could not save filters. Try again.</string>
     <string name="headline_filters">Filters</string>
 
     <string name="headline_choose_ingredient" description="Choose ingredient for the recipe">Choose ingredient</string>
