@@ -50,6 +50,7 @@ internal data class FoodDiarySlotEntryModel(
     val capturedFacts: NutritionFacts? = null,
     val referencePortion: PortionDescription? = null,
     val reportedBasis: ReportedBasis? = null,
+    val canAddServing: Boolean = false,
 ) : DiarySlotEntryModel
 
 @Immutable

@@ -14,6 +14,7 @@ import com.maksimowiczm.foodyou.common.infrastructure.room.toEntityNutrients
 import com.maksimowiczm.foodyou.common.infrastructure.room.toValidatedEntityNutrients
 import com.maksimowiczm.foodyou.common.infrastructure.room.toNutritionFacts
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.NutritionalItemSnapshot
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.withOneMoreServing
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.ProductSnapshot
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.RecipeSnapshot
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.RecipeIngredientSnapshot
@@ -27,6 +28,7 @@ import com.maksimowiczm.foodyou.fooddiary.infrastructure.room.DiaryReportedRecip
 import com.maksimowiczm.foodyou.fooddiary.infrastructure.room.MeasurementDao
 import com.maksimowiczm.foodyou.fooddiary.infrastructure.room.MeasurementEntity
 import kotlin.time.Instant
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
@@ -199,6 +201,41 @@ internal class RoomNutritionalItemDiaryEntryRepository(
 
             dao.updateMeasurement(updatedEntity)
         }
+
+    override suspend fun addServing(id: NutritionalItemDiaryEntryId): Boolean =
+        database.immediateTransaction {
+            val row = dao.observeMeasurementById(id.value).firstOrNull() ?: return@immediateTransaction false
+            val food = readSnapshot(row.productId, row.recipeId) ?: return@immediateTransaction false
+            val current = Measurement.from(row.measurement, row.quantity)
+            val next = food.withOneMoreServing(current) ?: return@immediateTransaction false
+            dao.updateMeasurement(row.copy(quantity = next.rawValue, updatedAt = Clock.System.now().epochSeconds))
+            true
+        }
+
+    // A writer must never wait for a missing snapshot to appear on an observation flow.
+    private suspend fun readSnapshot(
+        productId: Long?,
+        recipeId: Long?,
+        ancestors: Set<Long> = emptySet(),
+    ): NutritionalItemSnapshot? {
+        if (productId != null) return if (recipeId == null) dao.product(productId)?.toModel() else null
+        if (recipeId == null || recipeId in ancestors || ancestors.size >= 100) return null
+        val recipe = dao.recipe(recipeId) ?: return null
+        val ingredients = if (recipe.calculationVersion == 2) emptyList() else dao.ingredients(recipeId).map {
+            val food = readSnapshot(it.ingredientProductId, it.ingredientRecipeId, ancestors + recipeId)
+                ?: return null
+            RecipeIngredientSnapshot(food = food, measurement = Measurement.from(it.measurement, it.quantity))
+        }
+        return RecipeSnapshot(
+            name = recipe.name,
+            servings = recipe.servings,
+            ingredients = ingredients,
+            isLiquid = recipe.isLiquid,
+            note = recipe.note,
+            calculationVersion = recipe.calculationVersion,
+            reportedNutrition = recipe.reportedNutrition,
+        )
+    }
 
     override suspend fun delete(id: NutritionalItemDiaryEntryId) = dao.deleteMeasurement(id.value)
 

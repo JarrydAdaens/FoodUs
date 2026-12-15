@@ -115,6 +115,15 @@ class ProductPortionPersistenceTest {
             val restored = RoomProductRepository(db.productDao).observeProduct(id).first()!!
             assertEquals(changed, restored)
             assertEquals(captured.food, reopened.observe(entryId).first()!!.food)
+            // The saved serving is still 40 g even after the library definition changed to 50 g.
+            val before = reopened.observe(entryId).first()!!
+            assertTrue(reopened.addServing(entryId))
+            val after = reopened.observeAll(2601, date).first().single { it.id == entryId }
+            assertEquals(before.copy(measurement = Measurement.Gram(120.0), updatedAt = after.updatedAt), after)
+            assertEquals(300.0, after.nutritionFacts.energy.value)
+            assertTrue(reopened.addServing(entryId))
+            assertEquals(Measurement.Gram(160.0), reopened.observe(entryId).first()!!.measurement)
+            assertEquals(3, reopened.observeAll(2601, date).first().size)
             assertEquals(250.0, RoomManualDiaryEntryRepository(db.manualDiaryEntryDao).observe(quickId).first()!!.nutritionFacts.energy.value)
         } finally {
             db.close()

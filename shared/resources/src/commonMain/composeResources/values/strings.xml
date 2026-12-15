@@ -202,6 +202,8 @@
     <string name="action_edit">Edit</string>
     <string name="action_insert_suggested_search">Insert suggested search</string>
     <string name="action_edit_entry">Edit entry</string>
+    <string name="action_add_one_serving">1 more serving</string>
+    <string name="error_add_one_serving">Couldn’t add a serving. Try again or edit the entry.</string>
     <string name="action_delete_entry">Delete entry</string>
     <string name="action_close">Close</string>
     <string name="action_discard">Discard</string>

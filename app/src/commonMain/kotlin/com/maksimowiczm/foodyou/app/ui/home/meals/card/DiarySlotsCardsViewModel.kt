@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maksimowiczm.foodyou.common.domain.userpreferences.UserPreferencesRepository
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.DiaryEntry
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.withOneMoreServing
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.RecipeSnapshot
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.ProductSnapshot
 import com.maksimowiczm.foodyou.common.domain.food.ProductFactBasis
@@ -122,6 +123,19 @@ internal class DiarySlotsCardsViewModel(
         }
     }
 
+    fun addServing(model: FoodDiarySlotEntryModel, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val saved = try {
+                foodEntryRepository.addServing(model.id)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            }
+            onResult(saved)
+        }
+    }
+
     fun onDeleteEntry(model: DiarySlotEntryModel) {
         viewModelScope.launch {
             when (model) {
@@ -160,6 +174,7 @@ internal fun DiaryEntry.toDiarySlotEntryModel(): DiarySlotEntryModel =
                 carbohydrates = facts?.carbohydrates?.value,
                 fats = facts?.fats?.value,
                 measurement = measurement,
+                canAddServing = food.withOneMoreServing(measurement) != null,
                 weight = weight,
                 isLiquid = food.isLiquid,
                 isRecipe = food is RecipeSnapshot,

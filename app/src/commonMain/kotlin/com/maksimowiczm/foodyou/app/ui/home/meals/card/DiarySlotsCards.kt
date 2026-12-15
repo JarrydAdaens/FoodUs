@@ -70,6 +70,7 @@ internal fun DiarySlotsCards(
                     )
                 },
                 onDeleteEntry = viewModel::onDeleteEntry,
+                onAddServing = viewModel::addServing,
                 onLongClick = onLongClick,
                 onBulk = { slot, intent -> viewModel.bulk.open(intent,
                     com.maksimowiczm.foodyou.fooddiary.domain.repository.DiaryEndpoint(homeState.selectedDate, slot)) },
@@ -99,6 +100,7 @@ internal fun DiarySlotsCards(
                     )
                 },
                 onDeleteEntry = viewModel::onDeleteEntry,
+                onAddServing = viewModel::addServing,
                 onLongClick = onLongClick,
                 onBulk = { slot, intent -> viewModel.bulk.open(intent,
                     com.maksimowiczm.foodyou.fooddiary.domain.repository.DiaryEndpoint(homeState.selectedDate, slot)) },

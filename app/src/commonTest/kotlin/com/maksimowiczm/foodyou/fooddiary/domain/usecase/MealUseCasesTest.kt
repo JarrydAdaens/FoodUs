@@ -273,6 +273,8 @@ private class FakeFoodDiaryEntryRepository : NutritionalItemDiaryEntryRepository
 
     override suspend fun update(entry: NutritionalItemDiaryEntry) = Unit
 
+    override suspend fun addServing(id: NutritionalItemDiaryEntryId): Boolean = error("Unexpected serving change")
+
     override suspend fun delete(id: NutritionalItemDiaryEntryId) = Unit
 }
 
