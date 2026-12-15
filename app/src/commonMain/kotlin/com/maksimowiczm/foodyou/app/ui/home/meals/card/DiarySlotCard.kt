@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.MoveToInbox
 import androidx.compose.material.icons.outlined.FileCopy
 import androidx.compose.material.icons.Icons
@@ -31,6 +30,7 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material3.AlertDialog
@@ -211,16 +211,6 @@ internal fun DiarySlotCard(
                     )
                 }
                 FilledTonalIconButton(
-                    onClick = onQuickAdd,
-                    shapes =
-                        IconButtonDefaults.shapes(
-                            MaterialTheme.shapes.medium,
-                            MaterialTheme.shapes.extraSmall,
-                        ), modifier = Modifier.uiName("DiarySlotCard.FilledTonalIconButton.1", "androidx.compose.material3.FilledTonalIconButton", uiInspectionSource, "DiarySlotCard")
-                ) {
-                    Icon(imageVector = Icons.Outlined.Bolt, contentDescription = null, modifier = Modifier.uiName("app.ui.home.meals.card.DiarySlotCard.Icon.2", "androidx.compose.material3.Icon", uiInspectionSource, "DiarySlotCard"))
-                }
-                FilledTonalIconButton(
                     onClick = onAiScan,
                     shapes =
                         IconButtonDefaults.shapes(
@@ -246,8 +236,18 @@ internal fun DiarySlotCard(
                         contentDescription = stringResource(Res.string.headline_fast_text), modifier = Modifier.uiName("DiarySlotCard.Icon.4", "androidx.compose.material3.Icon", uiInspectionSource, "DiarySlotCard")
                     )
                 }
+                FilledTonalIconButton(
+                    onClick = onQuickAdd,
+                    shapes =
+                        IconButtonDefaults.shapes(
+                            MaterialTheme.shapes.medium,
+                            MaterialTheme.shapes.extraSmall,
+                        ), modifier = Modifier.uiName("DiarySlotCard.FilledTonalIconButton.1", "androidx.compose.material3.FilledTonalIconButton", uiInspectionSource, "DiarySlotCard")
+                ) {
+                    Icon(imageVector = Icons.Outlined.Bolt, contentDescription = null, modifier = Modifier.uiName("app.ui.home.meals.card.DiarySlotCard.Icon.2", "androidx.compose.material3.Icon", uiInspectionSource, "DiarySlotCard"))
+                }
                 FilledTonalIconButton(onClick = { showApplyMealSheet = true }, enabled = meals.isNotEmpty(), modifier = Modifier.uiName("DiarySlotCard.FilledTonalIconButton.phone4", "androidx.compose.material3.FilledTonalIconButton", uiInspectionSource, "DiarySlotCard")) {
-                    Icon(Icons.Outlined.ContentCopy, stringResource(Res.string.action_load_meal), modifier = Modifier.uiName("DiarySlotCard.Icon.phone5", "androidx.compose.material3.Icon", uiInspectionSource, "DiarySlotCard"))
+                    Icon(Icons.Outlined.Restaurant, stringResource(Res.string.action_load_meal), modifier = Modifier.uiName("DiarySlotCard.Icon.phone5", "androidx.compose.material3.Icon", uiInspectionSource, "DiarySlotCard"))
                 }
 
             }
