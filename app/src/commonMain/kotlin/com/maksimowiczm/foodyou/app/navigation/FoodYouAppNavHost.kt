@@ -555,11 +555,12 @@ fun FoodYouAppNavHost(onDatabaseBackup: () -> Unit, modifier: Modifier = Modifie
                         is NutritionalItemId.Recipe -> navController.navigateSingleTop(UpdateRecipe(id.id))
                     }
                 },
-                onEntryAdded = {
-                    while (true) {
-                        if (!navController.popBackStackInclusive<FoodDiaryCreateEntry>()) {
-                            break
-                        }
+                onEntryAdded = { closeSearch ->
+                    if (closeSearch) {
+                        navController.popBackStackInclusive<FoodDiarySearch>()
+                    } else {
+                        // A recipe may have opened one or more ingredient details.
+                        while (navController.popBackStackInclusive<FoodDiaryCreateEntry>()) Unit
                     }
                 },
                 onFoodDeleted = { navController.popBackStackInclusive<FoodDiaryCreateEntry>() },

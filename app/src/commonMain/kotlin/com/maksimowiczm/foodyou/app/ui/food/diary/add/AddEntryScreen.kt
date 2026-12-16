@@ -20,7 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CallSplit
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -67,6 +67,7 @@ import com.maksimowiczm.foodyou.food.domain.entity.NutritionalItemId
 import foodyou.app.generated.resources.*
 import kotlin.time.Duration.Companion.days
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -75,7 +76,7 @@ import org.koin.core.parameter.parametersOf
 fun AddEntryScreen(
     onBack: () -> Unit,
     onEditFood: (NutritionalItemId) -> Unit,
-    onEntryAdded: () -> Unit,
+    onEntryAdded: (closeSearch: Boolean) -> Unit,
     onFoodDeleted: () -> Unit,
     onIngredient: (NutritionalItemId, Measurement) -> Unit,
     foodId: NutritionalItemId,
@@ -92,7 +93,7 @@ fun AddEntryScreen(
     LaunchedCollectWithLifecycle(viewModel.uiEvents) {
         when (it) {
             is AddEntryEvent.FoodDeleted -> onFoodDeleted()
-            is AddEntryEvent.EntryAdded -> onEntryAdded()
+            is AddEntryEvent.EntryAdded -> onEntryAdded(it.closeSearch)
             AddEntryEvent.SaveFailed -> saveFailed = true
         }
     }
@@ -143,7 +144,7 @@ fun AddEntryScreen(
 
         UiSourceScope(uiInspectionSource.element("AddEntryScreen.AddEntryScreen.1", "com.maksimowiczm.foodyou.app.ui.food.diary.add.AddEntryScreen", "AddEntryScreen")) { AddEntryScreen(
             onBack = onBack,
-            onAdd = {
+            onAdd = { closeSearch ->
                 val selectedDiarySlotId =
                     state.diarySlotsState.selectedDiarySlot?.let { diarySlotName ->
                         diarySlots.firstOrNull { it.name == diarySlotName }?.id
@@ -154,6 +155,7 @@ fun AddEntryScreen(
                         measurement = state.measurementState.measurement,
                         diarySlotId = selectedDiarySlotId,
                         date = state.dateState.selectedDate,
+                        closeSearch = closeSearch,
                     )
                 }
             },
@@ -186,7 +188,7 @@ fun AddEntryScreen(
 @Composable
 private fun AddEntryScreen(
     onBack: () -> Unit,
-    onAdd: () -> Unit,
+    onAdd: (closeSearch: Boolean) -> Unit,
     onUnpack: () -> Unit,
     onEditFood: (NutritionalItemId) -> Unit,
     onDelete: () -> Unit,
@@ -243,15 +245,28 @@ private fun AddEntryScreen(
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.uiName("AddEntryScreen.ExtendedFloatingActionButton.1", "androidx.compose.material3.ExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen")
                     )
                 }
-                LargeExtendedFloatingActionButton(
-                    onClick = {
-                        if (state.isValid) {
-                            onAdd()
-                        }
-                    },
+                ExtendedFloatingActionButton(
+                    onClick = { if (state.isValid) onAdd(true) },
                     icon = {
                         Icon(
-                            imageVector = Icons.Filled.Edit,
+                            painter = painterResource(Res.drawable.ic_save_checked),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp).uiName("AddEntryScreen.Icon.saveAndClose", "androidx.compose.material3.Icon", uiInspectionSource, "AddEntryScreen"),
+                        )
+                    },
+                    text = {
+                        Text(
+                            stringResource(Res.string.action_save_and_close),
+                            modifier = Modifier.uiName("AddEntryScreen.Text.saveAndClose", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"),
+                        )
+                    },
+                    modifier = Modifier.height(48.dp).uiName("AddEntryScreen.ExtendedFloatingActionButton.saveAndClose", "androidx.compose.material3.ExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen"),
+                )
+                LargeExtendedFloatingActionButton(
+                    onClick = { if (state.isValid) onAdd(false) },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Save,
                             contentDescription = stringResource(Res.string.action_save),
                             modifier = (Modifier.size(FloatingActionButtonDefaults.LargeIconSize)).uiName("AddEntryScreen.Icon.2", "androidx.compose.material3.Icon", uiInspectionSource, "AddEntryScreen"),
                         )
@@ -268,13 +283,9 @@ private fun AddEntryScreen(
                     .imePadding()
                     .nestedScroll(scrollBehavior.nestedScrollConnection)).uiName("AddEntryScreen.LazyColumn.1", "androidx.compose.foundation.lazy.LazyColumn", uiInspectionSource, "AddEntryScreen"),
             contentPadding =
-                paddingValues.add(vertical = 8.dp).let {
-                    if (food.canUnpack) {
-                        it.add(bottom = 8.dp + 56.dp + 8.dp + 80.dp + 24.dp) // Double FAB
-                    } else {
-                        it.add(bottom = 80.dp + 24.dp) // FAB
-                    }
-                },
+                paddingValues.add(vertical = 8.dp).add(
+                    bottom = 96.dp + 8.dp + 48.dp + 24.dp + (if (food.canUnpack) 56.dp + 8.dp else 0.dp)
+                ),
         ) {
             item { HorizontalDivider((Modifier.padding(horizontal = 8.dp)).uiName("AddEntryScreen.HorizontalDivider.1", "androidx.compose.material3.HorizontalDivider", uiInspectionSource, "AddEntryScreen")) }
 

@@ -62,6 +62,7 @@ class ProductWorkflowTest {
     private lateinit var diary: RoomNutritionalItemDiaryEntryRepository
     private val date = LocalDate(2026, 10, 25)
     private var productId by mutableStateOf<NutritionalItemId.Product?>(null)
+    private var closedSearch: Boolean? = null
     private var selected: NutritionalItemId? = null
     private var selectedMeasurement: Measurement? = null
     private var liquid = false
@@ -133,6 +134,7 @@ class ProductWorkflowTest {
         assertEquals(productId, selected)
         click(Res.string.action_save)
         driver.findText("Synthetic Product hub")
+        assertEquals(false, closedSearch)
         val captured = entries().single()
         assertEquals(80.0, captured.weight!!, 0.000001)
         assertEquals(200.0, captured.nutritionFacts.energy.value)
@@ -164,6 +166,17 @@ class ProductWorkflowTest {
         driver.findText("Synthetic Product hub")
         assertEquals(20.0, entries().single().weight!!, 0.000001)
         assertEquals(50.0, entries().single().nutritionFacts.energy.value)
+    }
+
+    @Test fun saveAndCloseLogsOnceAndRequestsSearchExit() = withFlow {
+        saveCreated()
+        driver.clickText("Search food")
+        driver.clickText(product().headline)
+        setAmount("2")
+        click(Res.string.action_save_and_close)
+        driver.findText("Synthetic Product hub")
+        assertEquals(true, closedSearch)
+        assertEquals(Measurement.Serving(2.0), entries().single().measurement)
     }
 
     @Test fun liquidFractionLogsMillilitersAndUnknownServingFailsWithoutGramFallback() {
@@ -344,7 +357,7 @@ class ProductWorkflowTest {
             }
             composable("portion") {
                 AddEntryScreen(onBack = { nav.popBackStack("hub", false) }, onEditFood = { nav.navigate("edit") },
-                    onEntryAdded = { nav.popBackStack("hub", false) }, onFoodDeleted = { error("No delete") },
+                    onEntryAdded = { closedSearch = it; nav.popBackStack("hub", false) }, onFoodDeleted = { error("No delete") },
                     onIngredient = { _, _ -> error("Product has no ingredients") }, foodId = requireNotNull(selected),
                     diarySlotId = 2601, date = date, measurement = selectedMeasurement, animatedVisibilityScope = this)
             }
