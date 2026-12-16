@@ -75,6 +75,7 @@ internal class PlaceholderMetaViewModel(
                         diarySlotId = entry.diarySlotId,
                         name = entry.name,
                         description = entry.description,
+                        servingCount = entry.servingCount,
                         diarySlotName = diarySlotName,
                         aiConfigured = aiConfigured,
                         generatingQuery = generating,

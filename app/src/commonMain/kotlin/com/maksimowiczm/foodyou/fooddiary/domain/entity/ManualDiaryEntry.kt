@@ -1,6 +1,7 @@
 package com.maksimowiczm.foodyou.fooddiary.domain.entity
 
 import com.maksimowiczm.foodyou.common.domain.food.NutritionFacts
+import com.maksimowiczm.foodyou.common.domain.measurement.Measurement
 import kotlin.jvm.JvmInline
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -39,9 +40,29 @@ data class ManualDiaryEntry(
     val isPlaceholder: Boolean = false,
     val servingCount: Double? = null,
     val weightGrams: Double? = null,
-    /** Exact captured amount from a loaded Meal; never a normalization basis. */
-    val capturedPortion: com.maksimowiczm.foodyou.common.domain.measurement.Measurement? = null,
+    /** Captured amount from a loaded Meal, in its original unit. */
+    val capturedPortion: Measurement? = null,
     val portionDescription: com.maksimowiczm.foodyou.common.domain.food.PortionDescription? = null,
     val nutritionMetadata: com.maksimowiczm.foodyou.common.domain.food.NutritionMetadata? = null,
     override val sortOrder: Long? = null,
 ) : DiaryEntry
+
+/** Explicitly add a portion. Editing the descriptive count alone still leaves totals untouched. */
+internal fun ManualDiaryEntry.withOneMoreServing(): ManualDiaryEntry? {
+    val count = servingCount ?: (capturedPortion as? Measurement.Serving)?.quantity ?: 1.0
+    val next = count + 1.0
+    if (!count.isFinite() || count <= 0.0 || next <= count) return null
+    val portion = MealItem(
+        name = name,
+        nutritionFacts = nutritionFacts,
+        capturedPortion = capturedPortion,
+        weightGrams = weightGrams,
+    ).scaleCapturedPortion(next / count) ?: return null
+    return copy(
+        nutritionFacts = portion.nutritionFacts,
+        servingCount = next,
+        weightGrams = portion.weightGrams,
+        capturedPortion = if (capturedPortion is Measurement.Serving) Measurement.Serving(next)
+            else portion.capturedPortion,
+    )
+}

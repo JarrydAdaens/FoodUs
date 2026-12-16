@@ -252,6 +252,7 @@ private class FakeManualDiaryEntryRepository : ManualDiaryEntryRepository {
 
     override suspend fun update(entry: ManualDiaryEntry) = Unit
 
+    override suspend fun addServing(id: ManualDiaryEntryId): Boolean = error("Unexpected serving change")
     override suspend fun delete(id: ManualDiaryEntryId) {
         entries.removeAll { it.id == id }
     }

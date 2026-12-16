@@ -2,6 +2,9 @@ package com.maksimowiczm.foodyou.fooddiary.domain.entity
 
 import com.maksimowiczm.foodyou.common.domain.food.*
 import com.maksimowiczm.foodyou.common.domain.measurement.Measurement
+import kotlinx.datetime.LocalDateTime
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -62,5 +65,57 @@ class AddServingTest {
         for (value in listOf(0.0, -0.5, Double.NaN, Double.POSITIVE_INFINITY, Double.MAX_VALUE)) {
             assertNull(food.withOneMoreServing(Measurement.Serving(value)))
         }
+    }
+
+    private val time = LocalDateTime(2026, 12, 16, 12, 0)
+    private val manual = ManualDiaryEntry(
+        ManualDiaryEntryId(5), 3, time.date, "Lunch", facts, time, time,
+    )
+
+    @Test
+    fun manualTotalsIncreaseByOneOriginalPortionEachTime() {
+        val original = manual.copy(weightGrams = 50.0, capturedPortion = Measurement.Gram(50.0))
+        val twice = requireNotNull(original.withOneMoreServing())
+        val three = requireNotNull(twice.withOneMoreServing())
+        assertEquals(3.0, three.servingCount)
+        assertEquals(600.0, three.nutritionFacts.energy.value)
+        assertNull(three.nutritionFacts.proteins.value)
+        assertEquals(150.0, three.weightGrams)
+        assertEquals<Measurement?>(Measurement.Gram(150.0), three.capturedPortion)
+        assertEquals(original.id, three.id)
+    }
+
+    @Test
+    fun fractionalAndCapturedCountsScaleOnce() {
+        val original = manual.copy(capturedPortion = Measurement.Serving(0.5))
+        for (entry in listOf(original, original.copy(servingCount = 0.5))) {
+            val next = requireNotNull(entry.withOneMoreServing())
+            assertEquals(1.5, next.servingCount)
+            assertEquals<Measurement?>(Measurement.Serving(1.5), next.capturedPortion)
+            assertEquals(600.0, next.nutritionFacts.energy.value)
+        }
+        val counted = manual.copy(servingCount = 2.0)
+        assertEquals(300.0, counted.withOneMoreServing()?.nutritionFacts?.energy?.value)
+    }
+
+    @Test
+    fun placeholderKeepsZeroNutritionAndInvalidTotalsAreRejected() {
+        val marker = manual.copy(isPlaceholder = true, nutritionFacts = facts * 0.0)
+        assertEquals(marker.copy(servingCount = 2.0), marker.withOneMoreServing())
+        assertNull(manual.copy(servingCount = 0.0).withOneMoreServing())
+        assertNull(manual.copy(weightGrams = Double.MAX_VALUE).withOneMoreServing())
+        assertNull(manual.copy(nutritionFacts = NutritionFacts(energy = NutrientValue.Complete(Double.MAX_VALUE))).withOneMoreServing())
+    }
+
+    @Test
+    fun repeatOnlyValidPortionsWithoutServingDefinitions() {
+        val unmeasured = food.copy(servingWeight = null)
+        assertTrue(unmeasured.canRepeatPortion(Measurement.Gram(25.0)))
+        assertFalse(food.canRepeatPortion(Measurement.Gram(25.0)))
+        assertFalse(unmeasured.canRepeatPortion(Measurement.Milliliter(25.0)))
+        assertFalse(unmeasured.canRepeatPortion(Measurement.Gram(Double.NaN)))
+        val recipe = RecipeSnapshot("Recipe", null, emptyList(), false, null,
+            calculationVersion = 2, reportedNutrition = ReportedNutrition(facts, ReportedBasis.WHOLE_ITEM))
+        assertTrue(recipe.canRepeatPortion(Measurement.Package(0.5)))
     }
 }

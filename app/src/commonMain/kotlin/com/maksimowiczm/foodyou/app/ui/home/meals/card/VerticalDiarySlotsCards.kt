@@ -22,7 +22,7 @@ internal fun VerticalDiarySlotsCards(
     onFastText: (diarySlotId: Long) -> Unit,
     onEditEntry: (DiarySlotEntryModel) -> Unit,
     onDeleteEntry: (DiarySlotEntryModel) -> Unit,
-    onAddServing: (FoodDiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
+    onAddServing: (DiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
     onLongClick: (diarySlotId: Long) -> Unit,
     meals: List<MealModel>,
     onSaveMeal: (diarySlotId: Long, name: String, onResult: (Boolean) -> Unit) -> Unit,

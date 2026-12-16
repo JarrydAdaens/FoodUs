@@ -3,6 +3,7 @@ package com.maksimowiczm.foodyou.fooddiary.infrastructure.repository
 import com.maksimowiczm.foodyou.common.domain.food.NutritionFacts
 import com.maksimowiczm.foodyou.common.infrastructure.room.toEntityNutrients
 import com.maksimowiczm.foodyou.common.infrastructure.room.toNutritionFacts
+import com.maksimowiczm.foodyou.common.infrastructure.room.toValidatedEntityNutrients
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.ManualDiaryEntry
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.ManualDiaryEntryId
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.ManualDiaryEntryRepository
@@ -11,6 +12,8 @@ import com.maksimowiczm.foodyou.fooddiary.infrastructure.room.ManualDiaryEntryEn
 import com.maksimowiczm.foodyou.common.domain.measurement.rawValue
 import com.maksimowiczm.foodyou.common.domain.measurement.type
 import com.maksimowiczm.foodyou.fooddiary.infrastructure.room.capturedPortion
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.withOneMoreServing
+import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -65,6 +68,21 @@ internal class RoomManualDiaryEntryRepository(private val dao: ManualDiaryEntryD
 
     override suspend fun insert(entry: ManualDiaryEntry): ManualDiaryEntryId =
         ManualDiaryEntryId(dao.insert(entry.toEntity().copy(id = 0, sortOrder = null)))
+
+    override suspend fun addServing(id: ManualDiaryEntryId): Boolean =
+        dao.updatePortion(id.value) { row ->
+            val next = row.toModel().withOneMoreServing() ?: return@updatePortion null
+            val (nutrients, vitamins, minerals) = toValidatedEntityNutrients(next.nutritionFacts)
+            row.copy(
+                nutrients = nutrients,
+                vitamins = vitamins,
+                minerals = minerals,
+                servingCount = next.servingCount,
+                weightGrams = next.weightGrams,
+                capturedPortionValue = next.capturedPortion?.rawValue,
+                updatedEpochSeconds = Clock.System.now().epochSeconds,
+            )
+        }
 
     override suspend fun delete(id: ManualDiaryEntryId) = dao.delete(id.value)
 }

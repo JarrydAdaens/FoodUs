@@ -123,9 +123,49 @@ class MealsWorkflowTest {
             assertEquals(original.copy(measurement = Measurement.Serving(3.0), updatedAt = row.updatedAt), row)
             assertEquals(original.nutritionFacts.energy.value!! * 1.5, row.nutritionFacts.energy.value!!, 0.001)
         }
+        val quick = entries().single { it.name == quickName }
         driver.clickText(quickName)
-        val sheet = ancestors(driver.findText(label(Res.string.action_edit_entry))).last()
-        assertFalse(nodes(sheet).any { it.text?.toString() == label(Res.string.action_add_one_serving) })
+        click(Res.string.action_add_one_serving)
+        driver.await("quick add scales saved totals in place") {
+            entries().single { it.id == quick.id }.servingCount == quick.servingCount!! + 1.0
+        }
+        val updated = entries().single { it.id == quick.id }
+        val factor = updated.servingCount!! / quick.servingCount!!
+        assertEquals(780.0 * factor, updated.nutritionFacts.energy.value!!, 0.001)
+        assertEquals(quick.weightGrams!! * factor, updated.weightGrams!!, 0.001)
+    }
+
+    @Test fun oneMoreServingKeepsFastTextUnresolved() = withFixture(populated = false) {
+        val name = "Synthetic placeholder"
+        val zero = NutrientValue.Complete(0.0)
+        val facts = NutritionFacts(energy = zero, proteins = zero, fats = zero, carbohydrates = zero)
+        val id = runBlocking {
+            manual.insert(name, 2401, date, facts, ProductTestClock.now(), isPlaceholder = true)
+        }
+        driver.clickText(name)
+        click(Res.string.action_add_one_serving)
+        driver.await("placeholder quantity increases without adding calories") {
+            val entry = entries().single { it.id == id }
+            entry.isPlaceholder && entry.servingCount == 2.0 && entry.nutritionFacts.energy.value == 0.0
+        }
+    }
+
+    @Test fun oneMoreServingRepeatsTheSameAmountWhenServingSizeIsUnknown() = withFixture(populated = false) {
+        val name = "Synthetic loose food"
+        val food = ProductSnapshot(name, NutritionFacts(energy = NutrientValue.Complete(200.0)),
+            null, null, false, ProductSource(ProductSource.Type.User), null)
+        val original = runBlocking { foods.insert(Measurement.Gram(30.0), 2401, date, food, ProductTestClock.now()) }
+        fun rows() = runBlocking { foods.observeAll(2401, date).first() }
+        driver.clickText(name)
+        click(Res.string.action_add_one_serving)
+        driver.await("one more logged portion") { rows().size == 2 }
+        runBlocking {
+            assertTrue(foods.addServing(original))
+            foods.delete(original)
+        }
+        val remaining = rows()
+        assertEquals(2, remaining.size)
+        assertTrue(remaining.all { it.measurement == Measurement.Gram(30.0) && it.name == name })
     }
 
     @Test fun calendarMarksSingleDaysAndReactsToCompletingWeek() =

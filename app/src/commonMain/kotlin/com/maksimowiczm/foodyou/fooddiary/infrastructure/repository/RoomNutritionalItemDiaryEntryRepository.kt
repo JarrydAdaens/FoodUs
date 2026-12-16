@@ -14,6 +14,7 @@ import com.maksimowiczm.foodyou.common.infrastructure.room.toEntityNutrients
 import com.maksimowiczm.foodyou.common.infrastructure.room.toValidatedEntityNutrients
 import com.maksimowiczm.foodyou.common.infrastructure.room.toNutritionFacts
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.NutritionalItemSnapshot
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.canRepeatPortion
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.withOneMoreServing
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.ProductSnapshot
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.RecipeSnapshot
@@ -207,8 +208,22 @@ internal class RoomNutritionalItemDiaryEntryRepository(
             val row = dao.observeMeasurementById(id.value).firstOrNull() ?: return@immediateTransaction false
             val food = readSnapshot(row.productId, row.recipeId) ?: return@immediateTransaction false
             val current = Measurement.from(row.measurement, row.quantity)
-            val next = food.withOneMoreServing(current) ?: return@immediateTransaction false
-            dao.updateMeasurement(row.copy(quantity = next.rawValue, updatedAt = Clock.System.now().epochSeconds))
+            val next = food.withOneMoreServing(current)
+            val now = Clock.System.now().epochSeconds
+            if (next != null) {
+                dao.updateMeasurement(row.copy(quantity = next.rawValue, updatedAt = now))
+            } else {
+                if (!food.canRepeatPortion(current)) return@immediateTransaction false
+                // Each row owns its snapshot. Keep the original amount stable for subsequent taps.
+                dao.insertMeasurement(row.copy(
+                    id = 0,
+                    productId = (food as? ProductSnapshot)?.let { insertProduct(it) },
+                    recipeId = (food as? RecipeSnapshot)?.let { insertRecipe(it) },
+                    createdAt = now,
+                    updatedAt = now,
+                    sortOrder = null,
+                ))
+            }
             true
         }
 
@@ -234,6 +249,8 @@ internal class RoomNutritionalItemDiaryEntryRepository(
             note = recipe.note,
             calculationVersion = recipe.calculationVersion,
             reportedNutrition = recipe.reportedNutrition,
+            reportedComponents = if (recipe.calculationVersion == 2)
+                dao.components(recipeId).map { it.component.captured() } else emptyList(),
         )
     }
 

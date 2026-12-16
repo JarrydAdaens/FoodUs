@@ -84,7 +84,7 @@ internal fun DiarySlotCard(
     onFastText: () -> Unit,
     onEditEntry: (DiarySlotEntryModel) -> Unit,
     onDeleteEntry: (DiarySlotEntryModel) -> Unit,
-    onAddServing: (FoodDiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
+    onAddServing: (DiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
     onLongClick: () -> Unit,
     meals: List<MealModel>,
     onSaveMeal: (name: String, onResult: (Boolean) -> Unit) -> Unit,
@@ -260,7 +260,7 @@ private fun FoodContainer(
     foods: List<DiarySlotEntryModel>,
     onEditEntry: (DiarySlotEntryModel) -> Unit,
     onDeleteEntry: (DiarySlotEntryModel) -> Unit,
-    onAddServing: (FoodDiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
+    onAddServing: (DiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = (modifier).uiName("FoodContainer.Column.1", "androidx.compose.foundation.layout.Column", uiInspectionSource, "FoodContainer"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -323,7 +323,7 @@ private fun FoodContainerItem(
     entry: DiarySlotEntryModel,
     onEditEntry: (DiarySlotEntryModel) -> Unit,
     onDeleteEntry: (DiarySlotEntryModel) -> Unit,
-    onAddServing: (FoodDiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
+    onAddServing: (DiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
     shape: Shape,
     modifier: Modifier = Modifier,
 ) {
@@ -399,7 +399,7 @@ private fun ValueColumn(
 @Composable
 private fun BottomSheetContent(
     entry: DiarySlotEntryModel,
-    onAddServing: (FoodDiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
+    onAddServing: (DiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
     onServingAdded: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -427,37 +427,35 @@ private fun BottomSheetContent(
             shape = RectangleShape, modifier = Modifier.uiName("BottomSheetContent.DiarySlotFoodListItem.1", "com.maksimowiczm.foodyou.app.ui.home.meals.card.DiarySlotFoodListItem", uiInspectionSource, "BottomSheetContent")
         )
         HorizontalDivider((Modifier.padding(horizontal = 16.dp)).uiName("BottomSheetContent.HorizontalDivider.1", "androidx.compose.material3.HorizontalDivider", uiInspectionSource, "BottomSheetContent"))
-        if (entry is FoodDiarySlotEntryModel && entry.canAddServing) {
-            ListItem(
-                headlineContent = {
-                    Text(stringResource(Res.string.action_add_one_serving),
-                        modifier = Modifier.uiName("BottomSheetContent.ServingLabel", "androidx.compose.material3.Text", uiInspectionSource, "BottomSheetContent"))
-                },
-                leadingContent = {
-                    Icon(Icons.Default.Add, contentDescription = null,
-                        modifier = Modifier.uiName("BottomSheetContent.ServingIcon", "androidx.compose.material3.Icon", uiInspectionSource, "BottomSheetContent"))
-                },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                modifier = Modifier.clickable(enabled = !adding) {
-                    if (adding) return@clickable
-                    adding = true
-                    failed = false
-                    onAddServing(entry) { saved ->
-                        if (saved) onServingAdded()
-                        else {
-                            adding = false
-                            failed = true
-                        }
+        ListItem(
+            headlineContent = {
+                Text(stringResource(Res.string.action_add_one_serving),
+                    modifier = Modifier.uiName("BottomSheetContent.ServingLabel", "androidx.compose.material3.Text", uiInspectionSource, "BottomSheetContent"))
+            },
+            leadingContent = {
+                Icon(Icons.Default.Add, contentDescription = null,
+                    modifier = Modifier.uiName("BottomSheetContent.ServingIcon", "androidx.compose.material3.Icon", uiInspectionSource, "BottomSheetContent"))
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            modifier = Modifier.clickable(enabled = !adding) {
+                if (adding) return@clickable
+                adding = true
+                failed = false
+                onAddServing(entry) { saved ->
+                    if (saved) onServingAdded()
+                    else {
+                        adding = false
+                        failed = true
                     }
-                }.uiName("BottomSheetContent.AddServing", "androidx.compose.material3.ListItem", uiInspectionSource, "BottomSheetContent"),
+                }
+            }.uiName("BottomSheetContent.AddServing", "androidx.compose.material3.ListItem", uiInspectionSource, "BottomSheetContent"),
+        )
+        if (failed) {
+            Text(
+                stringResource(Res.string.error_add_one_serving),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 16.dp).uiName("BottomSheetContent.ServingError", "androidx.compose.material3.Text", uiInspectionSource, "BottomSheetContent"),
             )
-            if (failed) {
-                Text(
-                    stringResource(Res.string.error_add_one_serving),
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = 16.dp).uiName("BottomSheetContent.ServingError", "androidx.compose.material3.Text", uiInspectionSource, "BottomSheetContent"),
-                )
-            }
         }
         ListItem(
             headlineContent = { Text(stringResource(Res.string.action_edit_entry), modifier = Modifier.uiName("BottomSheetContent.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "BottomSheetContent")) },

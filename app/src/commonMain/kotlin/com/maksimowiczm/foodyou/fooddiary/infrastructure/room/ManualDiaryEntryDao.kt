@@ -40,6 +40,14 @@ interface ManualDiaryEntryDao {
     suspend fun get(id: Long): ManualDiaryEntryEntity?
 
     @androidx.room.Transaction
+    suspend fun updatePortion(id: Long, transform: (ManualDiaryEntryEntity) -> ManualDiaryEntryEntity?): Boolean {
+        val current = get(id) ?: return false
+        val next = transform(current) ?: return false
+        update(next)
+        return true
+    }
+
+    @androidx.room.Transaction
     suspend fun updatePreservingOrder(entry: ManualDiaryEntryEntity) {
         val previous = get(entry.id) ?: return
         val order = if (previous.diarySlotId == entry.diarySlotId && previous.dateEpochDay == entry.dateEpochDay)

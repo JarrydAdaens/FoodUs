@@ -61,3 +61,8 @@ internal fun NutritionalItemSnapshot.withOneMoreServing(current: Measurement): M
     }
     return next.takeIf { it.rawValue > current.rawValue && nutritionFor(it) != null }
 }
+
+/** Without a serving definition, repeat the logged portion without guessing a conversion. */
+internal fun NutritionalItemSnapshot.canRepeatPortion(current: Measurement): Boolean =
+    current.rawValue.isFinite() && current.rawValue > 0.0 &&
+        nutritionFor(current) != null && nutritionFor(Measurement.Serving(1.0)) == null

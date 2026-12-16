@@ -13,6 +13,7 @@ internal data class PlaceholderMetaUiState(
     val diarySlotId: Long = 0,
     val name: String = "",
     val description: String? = null,
+    val servingCount: Double? = null,
     /** Name of the diarySlot being logged into (e.g. "Lunch"), used only as AI context. */
     val diarySlotName: String? = null,
     val aiConfigured: Boolean = false,
