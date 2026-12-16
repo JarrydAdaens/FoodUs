@@ -236,6 +236,7 @@
     <string name="action_copy_and_open_bug_report">Copy and open bug report</string>
     <string name="action_copy_and_report" description="Copy bug report and report a bug">Copy &amp; report</string>
     <string name="action_show_details">Show details</string>
+    <string name="action_hide_details">Hide details</string>
     <string name="action_browse_usda">Browse FoodData Central (USDA)</string>
     <string name="action_set_key">Set key</string>
     <string name="action_obtain_key">Obtain key</string>
