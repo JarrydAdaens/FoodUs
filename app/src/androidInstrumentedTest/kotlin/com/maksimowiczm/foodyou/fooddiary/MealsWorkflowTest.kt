@@ -1,5 +1,6 @@
 package com.maksimowiczm.foodyou.fooddiary
 
+import com.maksimowiczm.foodyou.app.ui.common.utility.LocalWeekLayout
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.os.Bundle
 import android.view.View
@@ -166,6 +167,31 @@ class MealsWorkflowTest {
         val remaining = rows()
         assertEquals(2, remaining.size)
         assertTrue(remaining.all { it.measurement == Measurement.Gram(30.0) && it.name == name })
+    }
+
+    @Test fun homeStripMarksAndClearsTheSelectedDayInBothLayouts() {
+        for (layout in WeekLayout.entries) {
+            withFixture(populated = false, calendar = true, weekLayout = layout) {
+                fun hasDot(): Boolean {
+                    val day = driver.control(dateFormatter.formatDate(date))
+                    check(day.packageName == instrumentation.targetContext.packageName)
+                    val box = android.graphics.Rect().also { day.getBoundsInScreen(it) }
+                    val density = instrumentation.targetContext.resources.displayMetrics.density
+                    val frame = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+                    try {
+                        val y = box.bottom - (4 * density).toInt()
+                        return frame.getPixel(box.centerX(), y) != frame.getPixel(box.centerX() + (6 * density).toInt(), y)
+                    } finally { frame.recycle() }
+                }
+                driver.await("empty selected day in $layout") { !hasDot() }
+                val id = runBlocking {
+                    manual.insert("Synthetic portion", 2401, date, NutritionFacts(energy = NutrientValue.Complete(40.0)), ProductTestClock.now())
+                }
+                driver.await("logged day in $layout") { hasDot() }
+                runBlocking { manual.delete(id) }
+                driver.await("last entry removed in $layout") { !hasDot() }
+            }
+        }
     }
 
     @Test fun calendarMarksSingleDaysAndReactsToCompletingWeek() =
@@ -544,7 +570,7 @@ class MealsWorkflowTest {
     }
 
     private fun withFixture(populated: Boolean, precise: Boolean = false, includeSummary: Boolean = false,
-        calendar: Boolean = false, allSources: Boolean = false, checkFlow: () -> Unit) {
+        calendar: Boolean = false, allSources: Boolean = false, weekLayout: WeekLayout = WeekLayout.DEFAULT, checkFlow: () -> Unit) {
         date = LocalDate.now()
         failSave = false; failLoad = false; loadInserts = 0; editingManual = null; fixtureNav = null
         db = Room.inMemoryDatabaseBuilder(instrumentation.targetContext, FoodYouDatabase::class.java).build()
@@ -640,7 +666,7 @@ class MealsWorkflowTest {
                 scenario.onActivity { activity ->
                     decor = activity.window.decorView
                     activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                    activity.setContent { KoinIsolatedContext(context = isolated) { MaterialTheme { Fixture() } } }
+                    activity.setContent { KoinIsolatedContext(context = isolated) { MaterialTheme { CompositionLocalProvider(LocalWeekLayout provides weekLayout) { Fixture() } } } }
                 }
                 instrumentation.waitForIdleSync()
                 driver.findText(slotName)

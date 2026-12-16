@@ -39,7 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
@@ -53,6 +57,7 @@ import com.maksimowiczm.foodyou.app.ui.home.shared.HomeState
 import com.maksimowiczm.foodyou.common.compose.utility.LocalDateFormatter
 import com.maksimowiczm.foodyou.common.domain.date.DateProvider
 import com.maksimowiczm.foodyou.common.extension.now
+import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiaryCalendarRepository
 import com.maksimowiczm.foodyou.settings.domain.entity.WeekLayout
 import foodyou.app.generated.resources.*
 import kotlin.time.Instant
@@ -230,12 +235,24 @@ private fun CalendarCardDatePicker(
             }
     }
 
+    // Observe whole weeks around the viewport so a swipe doesn't start a query for each day.
+    val visibleWeeks by remember(calendarState) {
+        derivedStateOf {
+            val visible = calendarState.lazyListState.layoutInfo.visibleItemsInfo
+            fun monday(index: Int?) = mondayOf(
+                index?.let { calendarState.zeroDate.plus(it, DateTimeUnit.DAY) } ?: calendarState.selectedDate
+            )
+            monday(visible.firstOrNull()?.index) to monday(visible.lastOrNull()?.index)
+        }
+    }
+    val logged = loggedDays(visibleWeeks.first, visibleWeeks.second.plus(6, DateTimeUnit.DAY))
     LazyRow(modifier = (modifier).uiName("CalendarCardDatePicker.LazyRow.1", "androidx.compose.foundation.lazy.LazyRow", uiInspectionSource, "CalendarCardDatePicker"), state = calendarState.lazyListState) {
         items(calendarState.lazyListCount) {
             val date = calendarState.zeroDate.plus(it.toLong(), DateTimeUnit.DAY)
             DatePickerRowItem(
                 calendarState = calendarState,
                 date = date,
+                logged = date in logged,
                 colors = colors,
                 onClick = {
                     calendarState.onDateSelect(date = date, scroll = false)
@@ -277,12 +294,14 @@ private fun FixedWeekStrip(
 
     HorizontalPager(state = pagerState, modifier = (modifier).uiName("FixedWeekStrip.HorizontalPager.1", "androidx.compose.foundation.pager.HorizontalPager", uiInspectionSource, "FixedWeekStrip")) { page ->
         val weekMonday = anchorMonday.plus((page - WEEK_PAGER_ANCHOR).toLong(), DateTimeUnit.WEEK)
+        val logged = loggedDays(weekMonday, weekMonday.plus(6, DateTimeUnit.DAY))
         Row(modifier = (Modifier.fillMaxWidth()).uiName("FixedWeekStrip.Row.1", "androidx.compose.foundation.layout.Row", uiInspectionSource, "FixedWeekStrip")) {
             repeat(7) { dayOffset ->
                 val date = weekMonday.plus(dayOffset.toLong(), DateTimeUnit.DAY)
                 DatePickerRowItem(
                     calendarState = calendarState,
                     date = date,
+                    logged = date in logged,
                     colors = colors,
                     onClick = {
                         calendarState.onDateSelect(date = date, scroll = false)
@@ -296,9 +315,19 @@ private fun FixedWeekStrip(
 }
 
 @Composable
+internal fun loggedDays(first: LocalDate, last: LocalDate): Set<LocalDate> {
+    val repository = koinInject<DiaryCalendarRepository>()
+    val days by remember(repository, first, last) {
+        repository.observeLoggedDays(first, last)
+    }.collectAsStateWithLifecycle(emptySet())
+    return days
+}
+
+@Composable
 private fun DatePickerRowItem(
     calendarState: CalendarState,
     date: LocalDate,
+    logged: Boolean,
     colors: CalendarCardColors,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -308,6 +337,8 @@ private fun DatePickerRowItem(
     val selectedDate = calendarState.selectedDate
     val dayOfWeek = (date.dayOfWeek.isoDayNumber - 1) % 7
 
+    val label = LocalDateFormatter.current.formatDate(date)
+    val status = if (logged) stringResource(Res.string.calendar_logged) else null
     val backgroundColor by
         animateColorAsState(
             targetValue =
@@ -331,15 +362,23 @@ private fun DatePickerRowItem(
             label = "Date text color",
         )
 
+    val dot = if (date == selectedDate || date == referenceDate) color else colors.selectedDateContainerColor
     Box(
         modifier =
             (modifier
                 .height(IntrinsicSize.Min)
                 .padding(4.dp)
                 .clip(MaterialTheme.shapes.medium)
+                .semantics {
+                    contentDescription = label
+                    if (status != null) stateDescription = status
+                }
                 .clickable { onClick() }
-                .drawBehind { drawRect(backgroundColor) }
-                .padding(4.dp)).uiName("DatePickerRowItem.Box.1", "androidx.compose.foundation.layout.Box", uiInspectionSource, "DatePickerRowItem"),
+                .drawBehind {
+                    drawRect(backgroundColor)
+                    if (logged) drawCircle(dot, 2.5.dp.toPx(), Offset(center.x, size.height - 4.dp.toPx()))
+                }
+                .padding(start = 4.dp, end = 4.dp, bottom = 8.dp)).uiName("DatePickerRowItem.Box.1", "androidx.compose.foundation.layout.Box", uiInspectionSource, "DatePickerRowItem"),
         contentAlignment = Alignment.Center,
     ) {
         Column(

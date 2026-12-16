@@ -26,17 +26,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maksimowiczm.foodyou.app.ui.developer.inspection.UiSourceFile
 import com.maksimowiczm.foodyou.app.ui.developer.inspection.uiName
 import com.maksimowiczm.foodyou.common.compose.utility.LocalDateFormatter
-import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiaryCalendarRepository
 import foodyou.app.generated.resources.*
 import kotlin.time.Instant
 import kotlinx.coroutines.launch
 import kotlinx.datetime.*
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 
 private val source = UiSourceFile(
     "com.maksimowiczm.foodyou.app.ui.home.calendar",
@@ -94,7 +91,6 @@ private fun DiaryMonths(state: DatePickerState, today: LocalDate, modifier: Modi
     LaunchedEffect(month) { state.displayedMonthMillis = month.utcMillis() }
     var showYears by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val repository = koinInject<DiaryCalendarRepository>()
 
     Column(modifier = modifier.uiName("DiaryMonths.Column.1", "androidx.compose.foundation.layout.Column", source, "DiaryMonths")) {
         Row(
@@ -160,9 +156,7 @@ private fun DiaryMonths(state: DatePickerState, today: LocalDate, modifier: Modi
             }
             HorizontalPager(state = pager, modifier = Modifier.height(288.dp).uiName("DiaryMonths.HorizontalPager.1", "androidx.compose.foundation.pager.HorizontalPager", source, "DiaryMonths")) { page ->
                 val grid = remember(origin, page) { DiaryMonth(origin.plus(page, DateTimeUnit.MONTH)) }
-                val logged by remember(repository, grid) {
-                    repository.observeLoggedDays(grid.start, grid.end)
-                }.collectAsStateWithLifecycle(emptySet())
+                val logged = loggedDays(grid.start, grid.end)
                 Column(modifier = Modifier.fillMaxSize().uiName("DiaryMonths.Column.2", "androidx.compose.foundation.layout.Column", source, "DiaryMonths")) {
                     grid.weeks.forEach { week ->
                         val complete = week.fullyLogged(logged)
