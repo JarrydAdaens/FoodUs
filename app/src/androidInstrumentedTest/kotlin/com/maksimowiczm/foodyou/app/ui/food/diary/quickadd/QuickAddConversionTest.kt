@@ -124,6 +124,9 @@ class QuickAddConversionTest {
             val expected = estimate(REPORTED).toNutritionFacts().copy(carbohydrates = 0.0.toNutrientValue())
             assertFacts(expected, product.nutritionFacts)
             assertNull(product.packageWeight)
+            assertNull(product.servingWeight)
+            assertFacts(expected, requireNotNull(product.nutritionFor(Measurement.Serving(1.0))))
+            assertNull(product.metricNutrition())
             field(Res.string.nutriment_carbohydrates, "")
             field(Res.string.unit_energy, "780")
             assertTrue("Promotion alone never inserts a diary row", diaryEntries().isEmpty())
@@ -153,6 +156,44 @@ class QuickAddConversionTest {
             field(Res.string.unit_energy, "")
             assertTrue(diaryEntries().isEmpty())
         }
+    }
+
+    @Test fun productPromotionStartsPerServingAndSwitchesBasisWithoutChangingTotals() = withFlow(
+        """{"name":"Synthetic single portion","calories":594,"protein":39,"fat":17.7,"carbohydrates":68.7,"servingCount":1,"weightGrams":300}"""
+    ) {
+        click(Res.string.action_promote_to_product)
+        heading(Res.string.headline_create_product)
+        val serving = "1 x " + label(Res.string.product_serving)
+        val metric = "100 " + label(Res.string.unit_gram_short)
+        driver.findText(serving)
+        field(Res.string.product_reference_serving, "300")
+        field(Res.string.unit_energy, "594")
+        field(Res.string.nutriment_proteins, "39")
+        driver.clickText(serving)
+        driver.clickText(metric)
+        field(Res.string.unit_energy, "198")
+        driver.clickText(metric)
+        driver.clickText(serving)
+        field(Res.string.unit_energy, "594")
+        click(Res.string.action_save)
+        heading(Res.string.headline_quick_add)
+        awaitProducts(1)
+        val food = productList().single()
+        assertEquals(300.0, food.servingWeight)
+        assertEquals(198.0, food.nutritionFacts.energy.value!!, 0.000001)
+        assertTrue(diaryEntries().isEmpty())
+    }
+
+    @Test fun repeatingServingWeightPreservesMetricEnergy() = withFlow(
+        """{"name":"Synthetic three portions","calories":600,"protein":30,"fat":30,"carbohydrates":45,"servingCount":3,"weightGrams":100}"""
+    ) {
+        click(Res.string.action_promote_to_product)
+        heading(Res.string.headline_create_product)
+        field(Res.string.unit_energy, "200")
+        click(Res.string.action_save)
+        heading(Res.string.headline_quick_add)
+        awaitProducts(1)
+        assertEquals(600.0, productList().single().nutritionFacts.energy.value!!, 0.001)
     }
 
     @Test fun weightedScanRecipeCancelCleansPlaceholderAndRepeatSavePreservesTotals() = withFlow(WEIGHTED) {

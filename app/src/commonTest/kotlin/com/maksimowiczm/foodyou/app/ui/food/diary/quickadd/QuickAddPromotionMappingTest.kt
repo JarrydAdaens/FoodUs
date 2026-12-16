@@ -1,12 +1,15 @@
 package com.maksimowiczm.foodyou.app.ui.food.diary.quickadd
 
+import com.maksimowiczm.foodyou.common.domain.food.ProductFactBasis
+import com.maksimowiczm.foodyou.common.domain.measurement.Measurement
+import com.maksimowiczm.foodyou.food.domain.entity.ProductNutritionBasis
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /**
  * Covers the pure Quick Add promotion mapping (Milestone 2, Story 19, spec §6.2/§6.3): the
- * total to per-100 g conversion for a promoted product, the absent-value rule, and the placeholder
+ * per-serving product draft, the absent-value rule, and the placeholder
  * ingredient that seeds a promoted recipe without corrupting its derived nutrition.
  */
 class QuickAddPromotionMappingTest {
@@ -35,27 +38,54 @@ class QuickAddPromotionMappingTest {
         )
 
     @Test
-    fun with_weight_converts_totals_to_per_100g() {
-        // 200 g total -> per-100 g divides every value by 2.
-        val product = seed(weightGrams = 200.0).toProductPrefill()
+    fun multiple_servings_display_one_serving_and_keep_package_weight() {
+        // Two servings in a 300 g package.
+        val product = seed(weightGrams = 300.0).toProductPrefill()
 
         assertEquals(250.0, product.nutritionFacts.energy.value)
         assertEquals(10.0, product.nutritionFacts.proteins.value)
         assertEquals(20.0, product.nutritionFacts.carbohydrates.value)
         assertEquals(15.0, product.nutritionFacts.fats.value)
         assertEquals(5.0, product.nutritionFacts.dietaryFiber.value)
-        assertEquals(200.0, product.packageWeight)
+        assertEquals(300.0, product.packageWeight)
+        assertEquals(150.0, product.servingWeight)
         assertEquals("From the bakery", product.note)
     }
 
     @Test
-    fun without_weight_keeps_totals_as_per_100g_and_no_package_weight() {
-        val product = seed(weightGrams = null).toProductPrefill()
+    fun without_weight_preserves_serving_values_without_inventing_grams() {
+        val product = seed(weightGrams = null, servingCount = null).toProductPrefill()
 
-        // No usable weight -> totals are placed as-entered for the user to correct, never guessed.
+        assertEquals(ProductFactBasis.REFERENCE_SERVING, product.factBasis)
+        assertNull(product.servingWeight)
+        assertNull(product.metricNutrition())
+        assertEquals(1000.0, product.nutritionFor(Measurement.Serving(2.0))?.energy?.value)
         assertEquals(500.0, product.nutritionFacts.energy.value)
         assertEquals(20.0, product.nutritionFacts.proteins.value)
         assertNull(product.packageWeight)
+    }
+
+    @Test
+    fun single_serving_opens_on_logged_totals_and_round_trips_to_metric() {
+        val product = seed(energyKcal = 594.0, proteins = 39.0, fats = 17.7, carbohydrates = 68.7,
+            weightGrams = 300.0, servingCount = 1.0).toProductPrefill()
+        assertEquals(ProductFactBasis.REFERENCE_SERVING, product.factBasis)
+        assertEquals(300.0, product.servingWeight)
+        assertEquals(594.0, product.nutritionFacts.energy.value)
+        assertEquals(39.0, product.nutritionFacts.proteins.value)
+        assertEquals(17.7, product.nutritionFacts.fats.value)
+        assertEquals(68.7, product.nutritionFacts.carbohydrates.value)
+        val multiplier = requireNotNull(ProductNutritionBasis.multiplier(
+            Measurement.Serving(1.0), false, product.packageWeight, product.servingWeight))
+        assertEquals(198.0, (product.nutritionFacts * multiplier).energy.value)
+    }
+
+    @Test
+    fun fractional_count_is_not_rounded_to_recipe_yield() {
+        val draft = seed(weightGrams = 300.0, servingCount = 2.5).toProductPrefill()
+        assertEquals(120.0, draft.servingWeight)
+        assertEquals(200.0, draft.nutritionFacts.energy.value)
+        assertEquals(500.0, draft.nutritionFor(Measurement.Package(1.0))?.energy?.value)
     }
 
     @Test
@@ -72,7 +102,7 @@ class QuickAddPromotionMappingTest {
         // The placeholder's per-100 g nutrition times its weight must reproduce the original total,
         // so the ingredient-derived recipe model stays exact.
         fun reproducedEnergy(s: QuickAddPromotionSeed): Double {
-            val per100 = s.toProductPrefill().nutritionFacts.energy.value!!
+            val per100 = s.toRecipeIngredientPrefill().nutritionFacts.energy.value!!
             return per100 * s.recipeIngredientWeightGrams / 100.0
         }
 

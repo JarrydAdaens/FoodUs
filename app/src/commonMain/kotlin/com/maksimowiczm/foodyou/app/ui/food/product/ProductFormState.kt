@@ -1,5 +1,6 @@
 package com.maksimowiczm.foodyou.app.ui.food.product
 
+import com.maksimowiczm.foodyou.common.domain.food.ProductFactBasis
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.*
@@ -32,6 +33,10 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
+
+// Preserve the form's Float precision when a total is divided into fractional servings.
+private fun Double.productFieldText(perServing: Boolean): String =
+    if (perServing) toFloat().toString().removeSuffix(".0") else formatClipZeros()
 
 @Composable
 internal fun rememberProductFormState(
@@ -68,8 +73,11 @@ internal fun rememberProductFormState(
             textFieldState = rememberTextFieldState(product?.note ?: ""),
         )
 
-    val measurement =
-        rememberSaveable(stateSaver = Measurement.Saver) { mutableStateOf(Measurement.Gram(100.0)) }
+    val perServing = product?.factBasis == ProductFactBasis.REFERENCE_SERVING
+    val allowUnweighedServing = perServing && product?.servingWeight == null
+    val measurement = rememberSaveable(stateSaver = Measurement.Saver) {
+        mutableStateOf<Measurement>(if (perServing) Measurement.Serving(1.0) else Measurement.Gram(100.0))
+    }
 
     val packageWeight =
         rememberFormField(
@@ -97,7 +105,7 @@ internal fun rememberProductFormState(
             parser = nullableFloatParser(onNotANumber = { ProductFormFieldError.NotANumber }),
             validator =
                 when {
-                    measurement.value is Measurement.Serving ->
+                    measurement.value is Measurement.Serving && !allowUnweighedServing ->
                         positiveFloatValidator(
                             onNotPositive = { ProductFormFieldError.NotPositive },
                             onNull = { ProductFormFieldError.Required },
@@ -108,7 +116,7 @@ internal fun rememberProductFormState(
                             onNotPositive = { ProductFormFieldError.NotPositive }
                         )
                 },
-            textFieldState = rememberTextFieldState(product?.servingWeight?.formatClipZeros() ?: ""),
+            textFieldState = rememberTextFieldState(product?.servingWeight?.productFieldText(perServing) ?: ""),
         )
 
     val proteins = rememberRequiredFormField(product?.nutritionFacts?.proteins?.value)
@@ -142,7 +150,7 @@ internal fun rememberProductFormState(
             textFieldState =
                 rememberTextFieldState(
                     product?.nutritionFacts?.energy?.value?.let {
-                        energyFormatter.fromKcal(it).formatClipZeros()
+                        energyFormatter.fromKcal(it).productFieldText(perServing)
                     } ?: ""
                 ),
         )
@@ -539,6 +547,7 @@ internal fun rememberProductFormState(
             sourceUrl = sourceUrl,
             isLiquidState = isLiquid,
             measurementState = measurement,
+            allowUnweighedServing = allowUnweighedServing,
             packageWeight = packageWeight,
             servingWeight = servingWeight,
             energy = energy,
@@ -1082,6 +1091,7 @@ internal class ProductFormState(
     isLiquidState: MutableState<Boolean>,
     // Weight
     measurementState: MutableState<Measurement>,
+    val allowUnweighedServing: Boolean = false,
     val packageWeight: FormField<Float?, ProductFormFieldError>,
     val servingWeight: FormField<Float?, ProductFormFieldError>,
     // Nutrients

@@ -1,5 +1,7 @@
 package com.maksimowiczm.foodyou.food.domain.usecase
 
+import com.maksimowiczm.foodyou.common.domain.food.ProductFactBasis
+import com.maksimowiczm.foodyou.food.domain.entity.Product
 import com.maksimowiczm.foodyou.common.domain.database.TransactionProvider
 import com.maksimowiczm.foodyou.common.domain.food.ProductSource
 import com.maksimowiczm.foodyou.common.domain.food.hasValidValues
@@ -37,6 +39,7 @@ class CreateProductUseCase(
         source: ProductSource,
         nutritionFacts: NutritionFacts,
         history: NutritionalItemHistory.CreationHistory,
+        factBasis: ProductFactBasis = ProductFactBasis.METRIC_100,
     ): Result<NutritionalItemId.Product, CreateProductError> {
         if (name.isBlank()) {
             return logger.logAndReturnFailure(
@@ -49,6 +52,7 @@ class CreateProductUseCase(
 
         if ((packageWeight != null && !MeasurementResolver.isKnownBasis(packageWeight)) ||
             (servingWeight != null && !MeasurementResolver.isKnownBasis(servingWeight)) ||
+            (factBasis == ProductFactBasis.REFERENCE_SERVING && servingWeight != null) ||
             !nutritionFacts.hasValidValues()) {
             return logger.logAndReturnFailure(
                 tag = TAG,
@@ -58,7 +62,23 @@ class CreateProductUseCase(
         }
 
         return transactionProvider.withTransaction {
-            val productId =
+            val productId = if (factBasis == ProductFactBasis.REFERENCE_SERVING) {
+                productRepository.insertProduct(
+                    Product(
+                        id = NutritionalItemId.Product(0),
+                        name = name,
+                        brand = brand?.ifBlank { null },
+                        barcode = barcode?.ifBlank { null },
+                        note = note?.ifBlank { null },
+                        isLiquid = isLiquid,
+                        packageWeight = packageWeight,
+                        servingWeight = null,
+                        source = source,
+                        nutritionFacts = nutritionFacts,
+                        factBasis = factBasis,
+                    )
+                )
+            } else {
                 productRepository.insertProduct(
                     name = name,
                     brand = brand?.ifBlank { null },
@@ -70,6 +90,7 @@ class CreateProductUseCase(
                     source = source,
                     nutritionFacts = nutritionFacts,
                 )
+            }
 
             historyRepository.insert(productId, history)
 

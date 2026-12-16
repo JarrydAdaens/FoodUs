@@ -129,9 +129,9 @@ class ScanNutritionPreservationTest {
         assertEquals(nutrition, productRoute.toSeed().nutritionFacts)
         assertEquals(nutrition, recipeRoute.toSeed().nutritionFacts)
         val product = productRoute.toSeed().toProductPrefill()
-        assertEquals(312.0, product.nutritionFacts.energy.value!!, 0.000001)
-        assertEquals(4.8, product.nutritionFacts.sugars.value!!, 0.000001)
-        assertEquals(0.00048, product.nutritionFacts.sodium.value!!, 0.000000001)
+        assertEquals(780.0, product.nutritionFacts.energy.value!!, 0.000001)
+        assertEquals(12.0, product.nutritionFacts.sugars.value!!, 0.000001)
+        assertEquals(0.0012, product.nutritionFacts.sodium.value!!, 0.000000001)
         assertEquals(0.0, product.nutritionFacts.vitaminC.value)
         assertNull(product.nutritionFacts.carbohydrates.value)
     }

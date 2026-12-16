@@ -44,7 +44,7 @@ internal class PromoteToRecipePlaceholderViewModel(
 
     init {
         if (productIdState.value == null) {
-            val product = seed.toProductPrefill()
+            val product = seed.toRecipeIngredientPrefill()
             viewModelScope.launch {
                 createProductUseCase
                     .create(
