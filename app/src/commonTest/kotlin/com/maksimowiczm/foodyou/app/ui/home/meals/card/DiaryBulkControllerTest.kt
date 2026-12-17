@@ -25,7 +25,17 @@ class DiaryBulkControllerTest {
             assertEquals(date, picker.selectedDate)
         }
         assertEquals(target.date, session.destination.date)
-        assertEquals(listOf(source.date, target.date, today), session.copy(intent = DiaryBulkIntent.CopyTo).dateOptions(today))
+        assertEquals(listOf(source.date, target.date, today), session.copy(intent = DiaryBulkIntent.CopyFrom).dateOptions(today))
+    }
+
+    @Test fun copyToShortcutsStayInOrderEvenWithACustomDestination() {
+        val today = LocalDate(2026, 12, 31)
+        val session = DiaryBulkSession(1, DiaryBulkIntent.CopyTo, source, target)
+        assertEquals(
+            listOf(LocalDate(2026, 12, 30), today, LocalDate(2027, 1, 1)),
+            session.dateOptions(today),
+        )
+        assertEquals(target, session.destination)
     }
 
     @Test fun moveShortcutsDoNotRepeatSourceOrDestinationOnLeapDay() {
