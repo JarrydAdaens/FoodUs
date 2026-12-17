@@ -92,7 +92,7 @@ The backlog (`backlog/`) is not a numbered tier. It is a staging pool — inform
 | Milestone | Document | Status | Why it matters | What it unlocks |
 | --- | --- | --- | --- | --- |
 | Milestone 1: Initialization | [milestones/milestone-1.md](milestones/milestone-1.md) | Complete | Gets the fork built, deployed, populated with the owner's recovered historical data, and in daily use, with a repeatable two-device update mechanism | A live, data-complete daily driver that Milestone 2 can safely customize |
-| Milestone 2: Customisation | [milestones/milestone-2.md](milestones/milestone-2.md) | In Progress (reopened 2026-07-26) | FoodUs identity, AI-assisted logging, OCR-assisted nutrition labels and evaluation, a unified personal library in Settings, diary-slot bulk actions, phone-review refinements, ergonomics, adopted fixes, and a developer UI name bar | Faster logging with faithful label capture, reusable food management, measurable AI/OCR quality, and source-oriented UI identification |
+| Milestone 2: Customisation | [milestones/milestone-2.md](milestones/milestone-2.md) | In Progress (reopened 2026-07-26) | FoodUs identity, AI-assisted logging, OCR-assisted nutrition labels and evaluation, a unified personal library in Settings, diary-slot bulk actions, phone-review refinements, ergonomics, adopted fixes, a developer UI name bar and an embedded Android MCP server | Faster logging, faithful label capture, reusable food management, measurable AI/OCR quality, source-oriented UI identification and Windows agent access to FoodUs workflows |
 | Milestone 3: Multiplayer | [milestones/milestone-3.md](milestones/milestone-3.md) | In Progress (started 2026-07-28) | Cross-diary logging for the household pair — log a shared meal once and it lands in both diaries — via profiles, friends, two-person trusted groups, and a dumb encrypted relay | A multi-user FoodUs that stays local-first: the island broken in exactly one controlled place |
 | Milestone B: Bugs (supplementary) | [milestones/milestone-b.md](milestones/milestone-b.md) | Complete (2026-10-25) | Ten reported bugs and UX improvements covering onboarding, AI scanning, Quick Add, release history, and API-key masking | A dependable scan-to-diary workflow and clearer daily-use controls; closed B Stories add to the current numbered milestone's version count |
 
@@ -645,6 +645,23 @@ Activity/entry points, permissions, camera/barcode integration, platform SQLite 
 ---
 
 ## Security and Privacy
+
+**Planned Android MCP server ([Milestone 2 Stories 41–47](milestones/milestone-2.md#story-41)).**
+The user starts an off-by-default listener on the phone's selected LAN interface. Windows
+Claude Code and Codex connect directly over Streamable HTTP at `/mcp`. The adapter uses
+the same application services and local stores as the UI. No relay, tunnel or hosted
+agent is involved. Scope includes deletion, restore and streaming entire database copies.
+
+**Unresolved access decision.** The [owner's design](dictations-tier-0/2026-12-18_milestone-2_android-mcp-server.md)
+requests no login, pairing, tokens or OAuth. Any reachable client could then read, alter,
+delete or download diary data. Enabling the listener does not verify caller identity or
+permission as required by [Security by Construction](laws.md#2-security-by-construction).
+Keep the compatibility proof and lifecycle tests synthetic. Before connecting privileged
+tools or downloads, record an owner decision reconciling the requirement with the law,
+including transport privacy and the treatment of credentials and private configuration
+in backups. The existing law remains in force.
+
+### Existing data boundaries
 
 - All user data is stored locally in Room (SQLite) and DataStore on the device. No account, no
   cloud sync, no telemetry, no ads. (Once Milestone 3 lands, the relay additionally holds
