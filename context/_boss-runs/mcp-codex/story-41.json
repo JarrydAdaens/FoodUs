@@ -1,0 +1,193 @@
+{
+  "checked": {
+    "artifact_identity": "32652135f7fee0badc9a7c1d72f3b356f25659b95fd4435b08d435e1bdea6a27",
+    "base": "2dee10d2d671bfb6c6c8cdb7ff4c3ef7050a2d75",
+    "diff_identity": "27f736b4746c422679218982a3c339beec2624893dae3c47ab84a8af387f50b5",
+    "files": {
+      "app/build.gradle.kts": {
+        "kind": "file",
+        "sha256": "022cc214d8bc0d3f9684f3b871262170d9a4aa055752bdb284bc147813ff8df1"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpListener.kt": {
+        "kind": "file",
+        "sha256": "04975e4d163d64ec4154b78e948f30e73cb51b05d9e178af04b3db3608acd89a"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpProtocol.kt": {
+        "kind": "file",
+        "sha256": "febc30fbd99808bde4f5d9bc88a52ab71f686a679e1cf424d09421835adc312f"
+      },
+      "app/src/androidUnitTest/kotlin/com/maksimowiczm/foodyou/mcp/McpListenerTest.kt": {
+        "kind": "file",
+        "sha256": "0f9b03e6a1fbe1d811c7ce13164f5361ce90ec9114f85975db38c770f49268a8"
+      },
+      "app/src/androidUnitTest/kotlin/com/maksimowiczm/foodyou/mcp/McpProtocolTest.kt": {
+        "kind": "file",
+        "sha256": "a98f1f54f0da44eb2df6141f9f2c9c9bb8ce7d726dd1210d8c5860070885cdaf"
+      },
+      "context/design.md": {
+        "kind": "file",
+        "sha256": "a275aa1ee946a45264d99e606b8e43a455215bdc6a5d7358217206251c24ea4f"
+      },
+      "context/implementation-plans/milestone-2/story-41-mcp/inventory.md": {
+        "kind": "file",
+        "sha256": "b0303dc629c4bbd68383a1bea07070d60b76076a62eb88127a63f0723f1c1774"
+      },
+      "context/implementation-plans/milestone-2/story-41-mcp/plan.md": {
+        "kind": "file",
+        "sha256": "62268c3bb8707f6a053b3e54d7e8481a55d6551af01e65d828a8a540a6e140fc"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "85ec96b37cf5b977f8ad6849c43eaaa6ef99d527b081e992395e3a4c3d12e668"
+      }
+    },
+    "head": "2dee10d2d671bfb6c6c8cdb7ff4c3ef7050a2d75"
+  },
+  "commit_authority": "Owner requested commit-log --commit after each completed Story before starting the next.",
+  "commit_policy": "single",
+  "decisions": [
+    "Windows Codex only. No privileged access."
+  ],
+  "delivery": {
+    "artifact_identity": "bbd8977a195ec147d478c1de9ed4d9750fb0929c0538c26ec7277c2abebf756e",
+    "base": "2dee10d2d671bfb6c6c8cdb7ff4c3ef7050a2d75",
+    "committed_files": {
+      "app/build.gradle.kts": {
+        "git_blob": "bbab67718d91edba0c69ad3bdb5d09f4225f4c49",
+        "kind": "file"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpListener.kt": {
+        "git_blob": "0ae73d0588d72b78879e13e7355bf7a216388718",
+        "kind": "file"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpProtocol.kt": {
+        "git_blob": "3f01374cca79d9f21b746dc9cf720cfc714f3840",
+        "kind": "file"
+      },
+      "app/src/androidUnitTest/kotlin/com/maksimowiczm/foodyou/mcp/McpListenerTest.kt": {
+        "git_blob": "447478f0782d47b5752c72b0f31e795935d64a84",
+        "kind": "file"
+      },
+      "app/src/androidUnitTest/kotlin/com/maksimowiczm/foodyou/mcp/McpProtocolTest.kt": {
+        "git_blob": "8b0570b909fa4ea88c2536a3e4bef86405ae1d90",
+        "kind": "file"
+      },
+      "context/_boss-runs/mcp-codex/briefing.md": {
+        "git_blob": "0e8d7d337fdf809afbd2e8b9d11d7d4b17e0cbec",
+        "kind": "file"
+      },
+      "context/design.md": {
+        "git_blob": "b9ca1da2357408b264e99e96d63533c5fab7ca3d",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-2/story-41-mcp/inventory.md": {
+        "git_blob": "3961c292589ee2be219b2b179570d25639d32d9b",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-2/story-41-mcp/plan.md": {
+        "git_blob": "f84b1030e21f22bd5e0e5a9331deb98ee283c94e",
+        "kind": "file"
+      },
+      "context/milestones/milestone-2.md": {
+        "git_blob": "714379f3d97611d0ec006d763c7491ccd111498f",
+        "kind": "file"
+      },
+      "gradle/libs.versions.toml": {
+        "git_blob": "8d54db022195cb354ecf197b4a388f2c5a2ac5fd",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "3a3dc8748c5ac85ec56e10a2a45d825eb1c730567df11ed35746abfc6dd18a6b",
+    "files": {
+      "app/build.gradle.kts": {
+        "kind": "file",
+        "sha256": "022cc214d8bc0d3f9684f3b871262170d9a4aa055752bdb284bc147813ff8df1"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpListener.kt": {
+        "kind": "file",
+        "sha256": "04975e4d163d64ec4154b78e948f30e73cb51b05d9e178af04b3db3608acd89a"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpProtocol.kt": {
+        "kind": "file",
+        "sha256": "febc30fbd99808bde4f5d9bc88a52ab71f686a679e1cf424d09421835adc312f"
+      },
+      "app/src/androidUnitTest/kotlin/com/maksimowiczm/foodyou/mcp/McpListenerTest.kt": {
+        "kind": "file",
+        "sha256": "0f9b03e6a1fbe1d811c7ce13164f5361ce90ec9114f85975db38c770f49268a8"
+      },
+      "app/src/androidUnitTest/kotlin/com/maksimowiczm/foodyou/mcp/McpProtocolTest.kt": {
+        "kind": "file",
+        "sha256": "a98f1f54f0da44eb2df6141f9f2c9c9bb8ce7d726dd1210d8c5860070885cdaf"
+      },
+      "context/_boss-runs/mcp-codex/briefing.md": {
+        "kind": "file",
+        "sha256": "1034f9dedce12b15fd56ea4d34e26ee452c933b96af4ce11dbd7ffbb1bf0a689"
+      },
+      "context/design.md": {
+        "kind": "file",
+        "sha256": "a275aa1ee946a45264d99e606b8e43a455215bdc6a5d7358217206251c24ea4f"
+      },
+      "context/implementation-plans/milestone-2/story-41-mcp/inventory.md": {
+        "kind": "file",
+        "sha256": "b0303dc629c4bbd68383a1bea07070d60b76076a62eb88127a63f0723f1c1774"
+      },
+      "context/implementation-plans/milestone-2/story-41-mcp/plan.md": {
+        "kind": "file",
+        "sha256": "62268c3bb8707f6a053b3e54d7e8481a55d6551af01e65d828a8a540a6e140fc"
+      },
+      "context/milestones/milestone-2.md": {
+        "kind": "file",
+        "sha256": "2dd2f60d678c826a4c6e7e9a0778c3cdaf2a887930ca62d2b5847b7c00c5a179"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "85ec96b37cf5b977f8ad6849c43eaaa6ef99d527b081e992395e3a4c3d12e668"
+      }
+    },
+    "head": "2dee10d2d671bfb6c6c8cdb7ff4c3ef7050a2d75"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "32652135f7fee0badc9a7c1d72f3b356f25659b95fd4435b08d435e1bdea6a27",
+        "command": "gradlew.bat -Pfoodus.isolatedTest=true :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest --tests *mcp.*",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "32652135f7fee0badc9a7c1d72f3b356f25659b95fd4435b08d435e1bdea6a27",
+        "command": "codex app-server mcpServerStatus/list and mcpServer/tool/call on Samsung Wi-Fi synthetic probe repeated twice with concurrent clients and reconnect",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "32652135f7fee0badc9a7c1d72f3b356f25659b95fd4435b08d435e1bdea6a27",
+        "command": "git diff --check",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Windows Codex only. No privileged access."
+    ],
+    "review": {
+      "artifact_identity": "32652135f7fee0badc9a7c1d72f3b356f25659b95fd4435b08d435e1bdea6a27",
+      "notes": "review41 synthetic scope. Packaging and cancellation limits documented. Add token bound before larger workloads.",
+      "outcome": "PASS"
+    },
+    "review_required": true
+  },
+  "metadata_before": {
+    "context/_boss-runs/mcp-codex/briefing.md": {
+      "kind": "file",
+      "sha256": "1034f9dedce12b15fd56ea4d34e26ee452c933b96af4ce11dbd7ffbb1bf0a689"
+    },
+    "context/milestones/milestone-2.md": {
+      "kind": "file",
+      "sha256": "e50dc82471aed9e66885cf70be51bb37f96c94e76f259245ec9c60fe55c99958"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/mcp-codex/story-41.json",
+  "repo": "D:\\forked-projects\\FoodYou",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-2.md#story-41",
+  "transaction_id": "6f01a0e48d1a4512b7973885f98cf2af"
+}

@@ -648,7 +648,7 @@ Activity/entry points, permissions, camera/barcode integration, platform SQLite 
 
 **Planned Android MCP server ([Milestone 2 Stories 41–47](milestones/milestone-2.md#story-41)).**
 The user starts an off-by-default listener on the phone's selected LAN interface. Windows
-Claude Code and Codex connect directly over Streamable HTTP at `/mcp`. The adapter uses
+Codex sessions connect directly over Streamable HTTP at `/mcp`. The adapter uses
 the same application services and local stores as the UI. No relay, tunnel or hosted
 agent is involved. Scope includes deletion, restore and streaming entire database copies.
 

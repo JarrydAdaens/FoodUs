@@ -70,14 +70,14 @@ approximately ten-case corpus, config/WinForms runner, independent grading, stab
 and offline comparisons must make accuracy, cost and latency measurable without exposing keys.
 
 Stories 41–47 add an opt-in Android Model Context Protocol (MCP) server for Windows
-Claude Code and Codex. Completion requires full workflow parity, reliable Stop controls
+Codex. The owner removed Claude Code on 19 December 2026. Completion requires full workflow parity, reliable Stop controls
 and verified backup and database downloads under the [security boundary](../design.md#security-and-privacy).
 
 ## Status
 
 In Progress — reopened 2026-07-26 by the
 [owner's addendum](../dictations-tier-0/2026-07-26_addendum_ai-settings-branding-foodus.md) after
-daily use. **36 of 47 Stories Complete, 1 Blocked, 3 In Progress, and 7 Not Started.** All addendum
+daily use. **37 of 47 Stories Complete, 1 Blocked, 3 In Progress, and 6 Not Started.** All addendum
 Stories 21–23 landed 2026-07-27. Story 16 (FoodSwitch) remains blocked on an external
 data licence. Stories 25 (domain separation), 26 (Product terminology/portions), and 27 (Recipe
 composition/portions) passed acceptance under the [serial run](../_boss-runs/milestone-2-domain-meals-sequential/briefing.md). Story 24 (Meals library/editor) also passed acceptance.
@@ -167,7 +167,7 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 38 | Complete | [Recipes, Meals & Products library in Settings](#story-38) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-38-recipes-meals-products-library/plan.md) |
 | 39 | Complete | [Diary-slot bulk delete, move and copy actions](#story-39) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-39-diary-slot-bulk-actions/plan.md) |
 | 40 | Complete | [Phone review refinements for food entry and Log](#story-40) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-40-phone-review-refinements/plan.md) |
-| 41 | Not Started | [MCP workflow inventory and Windows compatibility proof](#story-41) | Spike | — | — | — | — |
+| 41 | Complete | [MCP workflow inventory and Windows compatibility proof](#story-41) | Spike | — | — | — | [plan](../implementation-plans/milestone-2/story-41-mcp/plan.md) |
 | 42 | Not Started | [MCP settings, listener and foreground service](#story-42) | Feature | — | — | — | — |
 | 43 | Not Started | [MCP tool contracts, transactions and retry safety](#story-43) | Feature | — | — | — | — |
 | 44 | Not Started | [MCP diary, library and nutrition tools](#story-44) | Feature | — | — | — | — |
@@ -1790,7 +1790,7 @@ Acceptance includes real navigation/date destination checks, queue progress and 
 ### Story 41: MCP workflow inventory and Windows compatibility proof
 
 **Type:** Spike
-**Status:** Not Started
+**Status:** Complete
 **Depends on:** None
 **Acceptance:** AC-01, AC-02, AC-18 (initial evidence)
 
@@ -1800,7 +1800,7 @@ backup contents, private fields and OS interactions. Record the security decisio
 before exposing any privileged operation under [Design](../design.md#security-and-privacy).
 
 Prove direct Streamable HTTP at `/mcp` on the dedicated Samsung using only a synthetic
-tool. Both Windows clients must discover, invoke and reconnect concurrently. Record SDK,
+tool. Two concurrent Windows Codex sessions must discover, invoke and reconnect concurrently. Record SDK,
 engine, size, streaming and cancellation findings, protocol revisions, target SDK, service
 type and applicable LAN and notification permissions. Keep the proof isolated from user data.
 
@@ -1818,7 +1818,7 @@ type and applicable LAN and notification permissions. Keep the proof isolated fr
 Add Settings → MCP Server, initially off. Persist background preference and validated
 non-privileged port (editable only while stopped). Proposed defaults are background on
 and port 8080. Show actual state, last error and bound LAN URL. Generate copy actions for
-the URL and both Windows registration commands only with a current endpoint.
+the URL and the Windows Codex registration command only with a current endpoint.
 
 Start from the visible app. An application-scoped controller coordinates the listener,
 foreground service and dedicated ongoing notification. Tap opens settings. Test both Stop
@@ -1927,7 +1927,7 @@ data remains intact.
 **Acceptance:** AC-01–18
 
 Reconcile the inventory against the current app. Require a tested equivalent for every
-workflow or a documented platform limitation with a tested alternative. Run both Windows
+workflow or a documented platform limitation with a tested alternative. Run two Windows Codex
 clients against the dedicated Samsung, including concurrent writes, retry, export and
 shutdown. Recheck the approved access boundary and review data exposure independently.
 

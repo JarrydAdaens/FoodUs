@@ -6,7 +6,7 @@ version-name = "3.4.9"
 # Local builds do not increment it; the next publication uses the next unused count.
 # This supplies Android versionName and must match its v* release tag on publication; the
 # upstream version-name above is retained as derived-from metadata only.
-fork-version-name = "3.2.46.5"
+fork-version-name = "3.2.47.5"
 android-versionCode = "151"
 android-compileSdk = "36"
 android-minSdk = "28"
@@ -76,6 +76,7 @@ kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.re
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-server-cio = { module = "io.ktor:ktor-server-cio", version.ref = "ktor" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
