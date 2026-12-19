@@ -81,7 +81,7 @@ class McpActivity : FoodYouAbstractActivity() {
                 state.error?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.uiName("mcp.error", "androidx.compose.material3.Text", source, "McpScreen"))
                 }
-                Text("Anyone on your local network can call the connectivity probe. No diary data is shared.",
+                Text("Anyone who can reach this address can read, change or delete your diary and library. Traffic is unencrypted. Use only on a trusted network.",
                     modifier = Modifier.uiName("mcp.scope", "androidx.compose.material3.Text", source, "McpScreen"))
                 OutlinedTextField(
                     value = port, enabled = editable, singleLine = true, isError = !valid,

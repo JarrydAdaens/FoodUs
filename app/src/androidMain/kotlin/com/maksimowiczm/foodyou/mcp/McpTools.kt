@@ -73,7 +73,7 @@ internal class McpTools(val koin: Koin) {
                 put("nutrition", "kcal and grams. Product facts per 100 g/ml or reference serving.")
             }
         }
-        return McpProtocol(McpProtocol().tools + context + tasks.tools())
+        return McpProtocol(McpProtocol().tools + context + tasks.tools() + libraryTools() + diaryTools() + mealTools())
     }
 }
 

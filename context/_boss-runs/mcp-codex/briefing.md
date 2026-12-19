@@ -10,3 +10,5 @@ Owner explicitly authorizes repeated isolated app and test installs and direct u
 Lifecycle installed and exercised on Samsung. Review updated Story 42 and physical evidence before separate delivery. Revisit extended matrix at Story 47.
 Story 42 reconciled at d4ad95a9. Dispatch ledger for Story 43 atomic mutation replay and Room tests. Coordinator handles schema helpers, cancellation, integration, Samsung checks and commit.
 Dispatch read-only Story 43 review after successful build, host suite and 3 Samsung Room regression cases.
+Story 43 reconciled at 7a99c926. Dispatch protocol worker for Story 44 product and recipe tools. Coordinator integrates meals, diary, nutrition, validation and Samsung checks.
+Dispatch Story 44 review after host tests, UI name coverage and physical McpFoodTest pass.
