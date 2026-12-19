@@ -1,0 +1,200 @@
+{
+  "checked": {
+    "artifact_identity": "abcb29363765352b81a14cd9e08fdce8f55db286ed747d80807102048c1fd054",
+    "base": "5b0f1237aa8905d92570ed67b33d7978fdec3739",
+    "diff_identity": "be534d3ee268ad8da5d145a2e3429ddb36ffd21a2ecbe68b0c27e316a191b486",
+    "files": {
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/mcp/McpArchiveTest.kt": {
+        "kind": "file",
+        "sha256": "6d83f6af5f0a07e0c08c7e4f70b2b32c0fdb069b36f79d820bba7309da786b94"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/mcp/McpExportTest.kt": {
+        "kind": "file",
+        "sha256": "115ddac05b1cc1cf38aa1b921c4dfaaedc56862524e8a583a0afbdd06c760e81"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpActivity.kt": {
+        "kind": "file",
+        "sha256": "cc63e660f99c12792b0c69c890bbff010a15ef328ea3524c50a365d40b2ddc01"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpArchive.kt": {
+        "kind": "file",
+        "sha256": "6dabe684bbf88ab6d1ce98efd149382cde6aa7a6545bee76a1117fd355e0750b"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpController.kt": {
+        "kind": "file",
+        "sha256": "7ec7f6aa05a83f05b37f7fdb56ee3499373b85d32d557fd50d60aff31567ccac"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpExports.kt": {
+        "kind": "file",
+        "sha256": "74d36fc9d96269cb34d2c495c17ff55b79d88b5a2ac6346988838604e9b05b8e"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpListener.kt": {
+        "kind": "file",
+        "sha256": "fd70d0b443fef7d1ccea1f684562d596f074c30e224dd53f5d18c58fb8c39e30"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpTools.kt": {
+        "kind": "file",
+        "sha256": "18fef881f99d905ed466c51ea8ed14c2b1872faaf15ef9c8c797de23b92f6bd7"
+      },
+      "context/implementation-plans/milestone-2/story-46-mcp/plan.md": {
+        "kind": "file",
+        "sha256": "bb224f45cbd2e7ccba5abe05cda9e4efcb76873be8dcc8134f276ead5cd4ac33"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "789d8092abfe9051d389a43774327aba25efd9887940491a556d01a447f70636"
+      }
+    },
+    "head": "5b0f1237aa8905d92570ed67b33d7978fdec3739"
+  },
+  "commit_authority": "Owner requested commit-log --commit after each completed Story before starting the next.",
+  "commit_policy": "single",
+  "decisions": [
+    "Codex only. Owner approved unauthenticated development LAN and isolated testing."
+  ],
+  "delivery": {
+    "artifact_identity": "4675eea7b780ba9682abfb6e9d30a1bf05d82687fec160228219a6d3cee350f6",
+    "base": "5b0f1237aa8905d92570ed67b33d7978fdec3739",
+    "committed_files": {
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/mcp/McpArchiveTest.kt": {
+        "git_blob": "355fc0bf4a7a999dcd59f96378158b3893e83f74",
+        "kind": "file"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/mcp/McpExportTest.kt": {
+        "git_blob": "e7c39ac83168652421a7bed202da844311942d93",
+        "kind": "file"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpActivity.kt": {
+        "git_blob": "2c6e889f4e87bed2ccf679f1b51b700e6e91c6f2",
+        "kind": "file"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpArchive.kt": {
+        "git_blob": "f6ec571262cbc9fcf3c7d9b56c71f4693215766b",
+        "kind": "file"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpController.kt": {
+        "git_blob": "1bb0e97be4821646a0c11b7c362dded485b2be3d",
+        "kind": "file"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpExports.kt": {
+        "git_blob": "230b9251d66babba1406f308d1d39c59c0d30bd4",
+        "kind": "file"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpListener.kt": {
+        "git_blob": "ef100963957de727cde68de288025b53b874f585",
+        "kind": "file"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpTools.kt": {
+        "git_blob": "c915e4dae3c3be0d0442e126b5dca55e48ab80c7",
+        "kind": "file"
+      },
+      "context/_boss-runs/mcp-codex/briefing.md": {
+        "git_blob": "58aa28dd95194868b77c773b42247483468629fc",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-2/story-46-mcp/plan.md": {
+        "git_blob": "350f658f5742a4972660edfa87331b901d320cfc",
+        "kind": "file"
+      },
+      "context/milestones/milestone-2.md": {
+        "git_blob": "74a659aaa3cf1ee19e5144090683ac524dd723a3",
+        "kind": "file"
+      },
+      "gradle/libs.versions.toml": {
+        "git_blob": "db31db19f1d9ab146e1b689bc35678c2e081f636",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "2930041862d2e2d0c441b77e36afc991678dc70828b08d7b1228dea822fe0fbe",
+    "files": {
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/mcp/McpArchiveTest.kt": {
+        "kind": "file",
+        "sha256": "6d83f6af5f0a07e0c08c7e4f70b2b32c0fdb069b36f79d820bba7309da786b94"
+      },
+      "app/src/androidInstrumentedTest/kotlin/com/maksimowiczm/foodyou/mcp/McpExportTest.kt": {
+        "kind": "file",
+        "sha256": "115ddac05b1cc1cf38aa1b921c4dfaaedc56862524e8a583a0afbdd06c760e81"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpActivity.kt": {
+        "kind": "file",
+        "sha256": "cc63e660f99c12792b0c69c890bbff010a15ef328ea3524c50a365d40b2ddc01"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpArchive.kt": {
+        "kind": "file",
+        "sha256": "6dabe684bbf88ab6d1ce98efd149382cde6aa7a6545bee76a1117fd355e0750b"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpController.kt": {
+        "kind": "file",
+        "sha256": "7ec7f6aa05a83f05b37f7fdb56ee3499373b85d32d557fd50d60aff31567ccac"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpExports.kt": {
+        "kind": "file",
+        "sha256": "74d36fc9d96269cb34d2c495c17ff55b79d88b5a2ac6346988838604e9b05b8e"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpListener.kt": {
+        "kind": "file",
+        "sha256": "fd70d0b443fef7d1ccea1f684562d596f074c30e224dd53f5d18c58fb8c39e30"
+      },
+      "app/src/androidMain/kotlin/com/maksimowiczm/foodyou/mcp/McpTools.kt": {
+        "kind": "file",
+        "sha256": "18fef881f99d905ed466c51ea8ed14c2b1872faaf15ef9c8c797de23b92f6bd7"
+      },
+      "context/_boss-runs/mcp-codex/briefing.md": {
+        "kind": "file",
+        "sha256": "f68ee48c8e0fb883552e15958f7f1cf9ca06171f176c6401b5dac2430352e0e2"
+      },
+      "context/implementation-plans/milestone-2/story-46-mcp/plan.md": {
+        "kind": "file",
+        "sha256": "bb224f45cbd2e7ccba5abe05cda9e4efcb76873be8dcc8134f276ead5cd4ac33"
+      },
+      "context/milestones/milestone-2.md": {
+        "kind": "file",
+        "sha256": "9438b16ceeb5a5ca148d12b4962201d21fd052749e332a1d686349e245a6d856"
+      },
+      "gradle/libs.versions.toml": {
+        "kind": "file",
+        "sha256": "789d8092abfe9051d389a43774327aba25efd9887940491a556d01a447f70636"
+      }
+    },
+    "head": "5b0f1237aa8905d92570ed67b33d7978fdec3739"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "abcb29363765352b81a14cd9e08fdce8f55db286ed747d80807102048c1fd054",
+        "command": "gradlew.bat -Pfoodus.isolatedTest=true :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "abcb29363765352b81a14cd9e08fdce8f55db286ed747d80807102048c1fd054",
+        "command": "UI name coverage, Samsung McpArchiveTest and McpExportTest, Windows streaming retry, size, SHA-256, independent SQLite and archive checks",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Codex only. Owner approved unauthenticated development LAN and isolated testing."
+    ],
+    "review": {
+      "artifact_identity": "abcb29363765352b81a14cd9e08fdce8f55db286ed747d80807102048c1fd054",
+      "notes": "Independent PASS for exports and isolated recovery. Production restore entry point to assess during parity.",
+      "outcome": "PASS"
+    },
+    "review_required": true
+  },
+  "metadata_before": {
+    "context/_boss-runs/mcp-codex/briefing.md": {
+      "kind": "file",
+      "sha256": "f68ee48c8e0fb883552e15958f7f1cf9ca06171f176c6401b5dac2430352e0e2"
+    },
+    "context/milestones/milestone-2.md": {
+      "kind": "file",
+      "sha256": "9438b16ceeb5a5ca148d12b4962201d21fd052749e332a1d686349e245a6d856"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/mcp-codex/story-46.json",
+  "repo": "D:\\forked-projects\\FoodYou",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-2.md#story-46",
+  "transaction_id": "9556a236bef54aad86187c993f6afb4c"
+}

@@ -39,6 +39,14 @@ internal class McpController(private val app: Application) : Application.Activit
     private var generation = 0L
     private var listener: McpListener? = null
     private var tools: McpTools? = null
+    private val exportDir = java.io.File(app.noBackupFilesDir, "mcp-exports")
+    private val cleanup = scope.launch(Dispatchers.IO) { exportDir.listFiles()?.forEach { it.delete() } }
+    val exports by lazy {
+        val koin = org.koin.core.context.GlobalContext.get()
+        McpExports(exportDir, koin.get(), McpArchive(koin.get()), { state.value.endpoint })
+    }
+    private var expiry: Job? = null
+    private var shutdownFailed = false
     private var service: McpService? = null
     private var visible = 0
     private var observing = false
@@ -125,9 +133,16 @@ internal class McpController(private val app: Application) : Application.Activit
                 }
                 if (ticket != generation || host == null) return@withLock
                 try {
+                    cleanup.join()
+                    if (expiry == null) expiry = scope.launch(Dispatchers.IO) {
+                        while (isActive) {
+                            delay(30_000)
+                            exports.prune()
+                        }
+                    }
                     val session = McpTools(org.koin.core.context.GlobalContext.get(), externalAllowed)
                     tools = session
-                    val next = McpListener(host, port, session.protocol(this@McpController)) { true }
+                    val next = McpListener(host, port, session.protocol(this@McpController), exports) { true }
                     listener = next
                     withContext(Dispatchers.IO) { withTimeout(10_000) { next.start() } }
                     if (ticket == generation) mutable.value = McpState("Running", url, true)
@@ -139,16 +154,20 @@ internal class McpController(private val app: Application) : Application.Activit
     }
 
     private suspend fun closeListener(): Boolean {
-        tools?.tasks?.close()
+        val tasks = tools?.tasks
+        tasks?.close()
         tools = null
-        val old = listener ?: return true
+        val old = listener
         listener = null
         return withContext(Dispatchers.IO) {
             try {
-                old.stop()
-                true
+                old?.stop()
+                !shutdownFailed
             } catch (_: Exception) {
+                shutdownFailed = true
                 false
+            } finally {
+                tasks?.join()
             }
         }
     }
@@ -170,6 +189,10 @@ internal class McpController(private val app: Application) : Application.Activit
         scope.launch {
             transition.withLock {
                 val failure = if (closeListener()) error else CLOSE_ERROR
+                expiry?.cancelAndJoin()
+                expiry = null
+                cleanup.join()
+                withContext(Dispatchers.IO) { exports.clear() }
                 service?.stopSelf()
                 service = null
                 mutable.value = when (failure) {

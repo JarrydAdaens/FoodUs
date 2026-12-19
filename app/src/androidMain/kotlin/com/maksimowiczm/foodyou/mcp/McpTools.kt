@@ -79,7 +79,7 @@ internal class McpTools(val koin: Koin, private val externalAllowed: Boolean = f
         return McpProtocol(
             McpProtocol().tools + context + tasks.tools() + libraryTools() + diaryTools() +
                 mealTools() + settingsTools() + additionalTools() + fileTools() +
-                (server?.let { serverTools(it) } ?: emptyList())
+                (server?.let { serverTools(it) + it.exports.tools(tasks) } ?: emptyList())
         )
     }
 }
@@ -133,4 +133,5 @@ internal class McpTasks {
     )
 
     fun close() = scope.cancel()
+    suspend fun join() = scope.coroutineContext.job.join()
 }

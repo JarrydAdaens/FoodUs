@@ -14,3 +14,6 @@ Story 43 reconciled at 7a99c926. Dispatch protocol worker for Story 44 product a
 Dispatch Story 44 review after host tests, UI name coverage and physical McpFoodTest pass.
 Story 44 reconciled at 2c194d55. Dispatch protocol worker for settings, targets, slots and profile. Coordinator owns file and image input, server control, remaining adapters and device checks.
 Dispatch Story 45 review after installed McpSettingsTest, McpFilesTest and McpFoodTest passed. Full backup/restore archive is the paired deliverable in Story 46.
+Story 45 reconciled at 5b0f1237. Dispatch protocol worker for native archive and preference filtering. Coordinator owns SQLite snapshot, restore, streaming routes, export lifecycle, checks and delivery.
+46 continuation • same worker owns isolated Room restore and export lifecycle tests. Coordinator owns generation and streaming.
+Dispatch 46 review after host, Samsung and Windows validation.

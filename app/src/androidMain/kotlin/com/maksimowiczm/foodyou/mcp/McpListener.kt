@@ -25,6 +25,7 @@ internal class McpListener(
     host: String,
     port: Int,
     private val protocol: McpProtocol,
+    private val exports: McpExports? = null,
     private val authorized: (String?) -> Boolean,
 ) {
     private val accepting = AtomicBoolean(true)
@@ -42,6 +43,26 @@ internal class McpListener(
                 }
                 try {
                     serve(call)
+                } finally {
+                    capacity.release()
+                }
+            }
+            get("/exports/{id}") {
+                if (!admit(call)) return@get
+                val store = exports ?: return@get call.respond(HttpStatusCode.NotFound)
+                if (!capacity.tryAcquire()) return@get call.respond(HttpStatusCode.TooManyRequests)
+                try {
+                    val id = call.parameters["id"].orEmpty()
+                    val file = store.acquire(id) ?: return@get call.respond(HttpStatusCode.Gone)
+                    try {
+                        call.response.header(HttpHeaders.CacheControl, "no-store")
+                        call.response.header(HttpHeaders.ContentDisposition, "attachment; filename=" + file.name)
+                        call.respondOutputStream(ContentType.Application.OctetStream, contentLength = file.length()) {
+                            withContext(Dispatchers.IO) { file.inputStream().use { it.copyTo(this@respondOutputStream) } }
+                        }
+                    } finally {
+                        store.release(id)
+                    }
                 } finally {
                     capacity.release()
                 }
