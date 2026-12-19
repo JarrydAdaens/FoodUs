@@ -126,6 +126,45 @@ class McpExportTest {
                         assertEquals(expected, readFresh(restoredName))
                         restore.applyPreferences(values)
                         assertEquals(1, destination.data.first()[energy])
+                        val victim = Room.databaseBuilder(context, FoodYouDatabase::class.java, restoredName).build()
+                        val receiver = McpRestore(context, restore, victim, restoredName)
+                        try {
+                            val oldSlots = RoomDiarySlotRepository(victim.diarySlotDao)
+                            oldSlots.insertDiarySlotWithLastRank("After backup", LocalTime(7, 0), LocalTime(8, 0))
+                            destination.edit { it[energy] = 0 }
+                            McpLedger(victim).execute("fixture", kotlinx.serialization.json.buildJsonObject {
+                                put("operationId", kotlinx.serialization.json.JsonPrimitive("fixture"))
+                            }) { kotlinx.serialization.json.buildJsonObject {} }
+                            val bytes = backup.readBytes()
+                            val invalid = File(dir, "incompatible.sqlite")
+                            val invalidZip = File(dir, "incompatible.zip")
+                            archive.extract(backup, invalid)
+                            android.database.sqlite.SQLiteDatabase.openDatabase(invalid.path, null, 0).use {
+                                it.execSQL("CREATE TABLE incompatible(id INTEGER)")
+                            }
+                            archive.write(invalid, invalidZip)
+                            val bad = invalidZip.readBytes()
+                            assertTrue(runCatching {
+                                receiver.receive(io.ktor.utils.io.ByteReadChannel(bad), bad.size.toLong())
+                            }.isFailure)
+                            val hash = receiver.receive(io.ktor.utils.io.ByteReadChannel(bytes), bytes.size.toLong())
+                            assertTrue(runCatching { receiver.request("wrong") }.isFailure)
+                            assertNull(receiver.pending.value)
+                            receiver.request(hash)
+                            assertEquals(expected.size + 1, oldSlots.observeDiarySlots().first().size)
+                            val interruption = IllegalStateException("simulated process death")
+                            assertSame(interruption, runCatching { receiver.replace(hash) { throw interruption } }.exceptionOrNull())
+                            assertEquals(0, destination.data.first()[energy])
+                            McpRestore.recover(context, restore, restoredName)
+                            McpRestore.recover(context, restore, restoredName)
+                            assertEquals(expected, readFresh(restoredName))
+                            assertEquals(expected.size + 1, readFresh("$restoredName.bak").size)
+                            assertEquals(1, destination.data.first()[energy])
+                        } finally {
+                            receiver.clear()
+                            victim.close()
+                            context.deleteDatabase("$restoredName.bak")
+                        }
                     } finally {
                         exports.release(backupId)
                     }

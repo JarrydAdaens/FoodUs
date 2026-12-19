@@ -49,13 +49,14 @@ class McpActivity : FoodYouAbstractActivity() {
     }
 
     @Composable
-    private fun McpScreen() {
+    internal fun McpScreen() {
         val server = mcpController
         val state by server.state.collectAsState()
+        val pending by server.restore.pending.collectAsState()
         var port by rememberSaveable { mutableStateOf(server.port.toString()) }
         var external by remember { mutableStateOf(server.externalAllowed) }
         var background by rememberSaveable { mutableStateOf(server.background) }
-        val editable = !state.enabled && state.status !in setOf("Stopping", "Shutdown incomplete")
+        val editable = !state.enabled && state.status !in setOf("Stopping", "Shutdown incomplete", "Restoring")
         val valid = (port.toIntOrNull() ?: 0) in 1024..65535
         val clipboard = LocalClipboardManager.current
         val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -131,6 +132,16 @@ class McpActivity : FoodYouAbstractActivity() {
                     modifier = Modifier.fillMaxWidth().uiName("mcp.toggle", "androidx.compose.material3.Button", source, "McpScreen"),
                 ) {
                     Text(if (state.enabled) "Stop MCP Server" else "Start MCP Server", modifier = Modifier.uiName("mcp.toggle.label", "androidx.compose.material3.Text", source, "McpScreen"))
+                }
+                pending?.takeIf { state.enabled }?.let { hash ->
+                    Text("Replace your database and portable preferences with this uploaded backup? Verify SHA-256 before restoring. FoodUs will close. Stop to discard.\n$hash",
+                        modifier = Modifier.uiName("mcp.restore.warning", "androidx.compose.material3.Text", source, "McpScreen"))
+                    OutlinedButton(
+                        onClick = { server.stop(restoreHash = hash) },
+                        modifier = Modifier.fillMaxWidth().uiName("mcp.restore", "androidx.compose.material3.OutlinedButton", source, "McpScreen"),
+                    ) {
+                        Text("Replace diary and close FoodUs", modifier = Modifier.uiName("mcp.restore.label", "androidx.compose.material3.Text", source, "McpScreen"))
+                    }
                 }
                 state.endpoint?.let { url ->
                     Text(url, modifier = Modifier.uiName("mcp.url", "androidx.compose.material3.Text", source, "McpScreen"))

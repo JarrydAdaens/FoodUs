@@ -8,6 +8,9 @@ import com.maksimowiczm.foodyou.importexport.providermetadata.domain.ProviderMet
 import com.maksimowiczm.foodyou.importexport.swissfoodcompositiondatabase.domain.ImportSwissFoodCompositionDatabaseUseCase
 import com.maksimowiczm.foodyou.importexport.swissfoodcompositiondatabase.domain.SwissFoodCompositionDatabaseRepository.Language
 import com.maksimowiczm.foodyou.notification.domain.AppNotificationRepository
+import com.maksimowiczm.foodyou.food.domain.entity.NutritionalItemId
+import com.maksimowiczm.foodyou.food.domain.repository.NutritionalItemSearchHistoryRepository
+import com.maksimowiczm.foodyou.food.domain.usecase.ObserveMeasurementSuggestionsUseCase
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.*
@@ -20,6 +23,10 @@ internal class ReplyAction : AbstractCoroutineContextElement(Key) {
 }
 
 internal fun McpTools.serverTools(server: McpController) = listOf(
+    tool("backup_restore", "PUT FoodUs/1 ZIP with Content-Length to /restore first. Supply its lowercase SHA-256. Confirm replacement in MCP settings on phone. Stop discards pending uploads.", "sha256" to "string") {
+        server.restore.request(it.text("sha256", 64))
+        buildJsonObject { put("status", "awaiting_phone_confirmation") }
+    },
     tool("server_get_status", "Read current listener status and endpoint.") {
         val state = server.state.value
         buildJsonObject {
@@ -37,12 +44,46 @@ internal fun McpTools.serverTools(server: McpController) = listOf(
 )
 
 internal fun McpTools.additionalTools(): List<McpTool> = listOf(
+    tool("food_history", "Recent local search queries.", *paging) { args ->
+        val rows = koin.get<NutritionalItemSearchHistoryRepository>().observeHistory(100).first()
+        buildJsonObject { putJsonArray("items") {
+            rows.page(args).forEach { row -> addJsonObject {
+                put("query", row.query.query)
+                put("timestamp", row.timestamp.toString())
+            } }
+        } }
+    },
+    tool("food_suggestions", "Recent and available measurements for one productId or recipeId.",
+        "productId?" to "integer", "recipeId?" to "integer") { args ->
+        require(args.size == 1)
+        val key = if ("productId" in args) NutritionalItemId.Product(args.id("productId"))
+            else NutritionalItemId.Recipe(args.id("recipeId"))
+        val rows = koin.get<ObserveMeasurementSuggestionsUseCase>().observe(key, 10).first()
+        buildJsonObject { putJsonArray("items") { rows.forEach { addJsonObject { portion(it) } } } }
+    },
+    tool("polls_list", "Read active poll descriptions. Participation stays on the phone.") {
+        val polls = koin.get<com.maksimowiczm.foodyou.poll.domain.usecase.ObserveActivePollUseCase>().observe().first()
+        buildJsonObject { putJsonArray("items") {
+            polls.forEach { poll -> addJsonObject {
+                put("id", poll.id.value)
+                put("title", poll.title)
+                put("description", poll.description)
+            } }
+        } }
+    },
+    mutation("notifications_dismiss_all", "Dismiss all current local notifications.") {
+        koin.get<AppNotificationRepository>().dismissAll()
+        buildJsonObject { put("dismissed", true) }
+    },
     tool("notifications_list", "Recent local notification types and read state.", "includeDismissed?" to "boolean", *paging) { args ->
         val rows = koin.get<AppNotificationRepository>().observe(args["includeDismissed"] == JsonPrimitive(true)).first()
         buildJsonObject { putJsonArray("items") {
             rows.page(args).forEach { row -> addJsonObject {
                 put("id", row.id)
                 put("type", row.typeKey)
+                if (com.maksimowiczm.foodyou.notification.domain.NotificationType.fromKey(row.typeKey) != null) {
+                    put("arguments", Json.encodeToJsonElement(row.arguments))
+                }
                 put("epochSeconds", row.occurredAtEpochSeconds)
                 put("dismissed", row.isDismissed)
             } }

@@ -44,6 +44,11 @@ internal fun McpTools.mealTools(): List<McpTool> {
             }
         },
         tool("meals_get", "Read a reusable meal.", "id" to "integer") { get(it.id()).output() },
+        mutation("meals_from_slot", "Save the selected diary slot as a reusable meal without changing the diary.",
+            "date" to "string", "slotId" to "integer", "name" to "string") {
+            val id = koin.get<SaveMealUseCase>().save(it.text("name"), slot(it), it.date()).committed()
+            get(id.value).output()
+        },
         mutation("meals_create", "Save without logging. Each item needs productId or recipeId, quantity and unit (g, ml, oz, flOz, serving, package).",
             "name" to "string", "items" to "array") {
             val id = koin.get<CreateMealDefinitionUseCase>().create(it.text("name"), mealItems(it)).committed()

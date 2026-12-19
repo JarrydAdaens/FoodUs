@@ -130,6 +130,14 @@ internal fun McpTools.diaryTools() = listOf(
         "placeholder?" to "boolean") { add(it) },
     mutation("diary_update", "Change date or slot, food quantity and unit, or manual totals and details. Kind food or manual.",
         *entryKey, "date?" to "string", "slotId?" to "integer", *amount, *manualFields) { update(it) },
+    mutation("diary_add_serving", "Increment by one reference serving.", *entryKey) { args ->
+        val changed = when (val original = entry(args)) {
+            is NutritionalItemDiaryEntry -> food.addServing(original.id)
+            is ManualDiaryEntry -> manual.addServing(original.id)
+        }
+        if (!changed) throw McpToolError("serving_unavailable")
+        entry(args).output()
+    },
     mutation("diary_delete", "Remove one food or manual entry.", *entryKey) { args ->
         when (val original = entry(args)) {
             is NutritionalItemDiaryEntry -> food.delete(original.id)

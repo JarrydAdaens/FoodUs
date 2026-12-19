@@ -16,6 +16,8 @@ import com.maksimowiczm.foodyou.profile.domain.RenameProfileUseCase
 import com.maksimowiczm.foodyou.profile.infrastructure.RoomProfileRepository
 import com.maksimowiczm.foodyou.settings.domain.entity.Settings
 import com.maksimowiczm.foodyou.settings.infrastructure.DataStoreSettingsRepository
+import com.maksimowiczm.foodyou.notification.domain.*
+import com.maksimowiczm.foodyou.notification.infrastructure.RoomAppNotificationRepository
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.*
@@ -41,6 +43,7 @@ class McpSettingsTest {
             val store = PreferenceDataStoreFactory.createWithPath(scope = CoroutineScope(Dispatchers.IO + job)) {
                 file.absolutePath.toPath()
             }
+            val notifications = RoomAppNotificationRepository(db.notificationDao)
             val profiles = RoomProfileRepository(db.profileDao)
             val slots = RoomDiarySlotRepository(db.diarySlotDao)
             val settings = DataStoreSettingsRepository(store)
@@ -48,6 +51,7 @@ class McpSettingsTest {
             val app = koinApplication {
                 modules(module {
                     single { db }
+                    single<AppNotificationRepository> { notifications }
                     single {
                         com.maksimowiczm.foodyou.importexport.swissfoodcompositiondatabase.domain.ImportSwissFoodCompositionDatabaseUseCase {
                             imports++
@@ -99,6 +103,19 @@ class McpSettingsTest {
                     assertTrue("error" in call("slots_reorder", """{"operationId":"bad","items":[]}"""))
                     call("slots_delete", """{"operationId":"delete","id":$slot}""")
                     assertTrue(slots.observeDiarySlots().first().isEmpty())
+
+                    repeat(2) {
+                        notifications.insert(AppNotification(0, "entry_failed_to_add", 50L + it, false, listOf("Synthetic")))
+                    }
+                    val items = call("notifications_list").getValue("items").jsonArray
+                    assertEquals(2, items.size)
+                    val first = items.first().jsonObject
+                    assertEquals("Synthetic", first.getValue("arguments").jsonArray.single().jsonPrimitive.content)
+                    call("notifications_dismiss", """{"operationId":"one","id":${first.id()}}""")
+                    assertEquals(1, notifications.observe(false).first().size)
+                    call("notifications_dismiss_all", """{"operationId":"all"}""")
+                    assertTrue(notifications.observe(false).first().isEmpty())
+                    assertEquals(2, notifications.observe(true).first().size)
 
                     profiles.insert(Profile("synthetic", "Initial", 1L, 1L))
                     assertEquals(setOf("username"), call("profile_get").keys)

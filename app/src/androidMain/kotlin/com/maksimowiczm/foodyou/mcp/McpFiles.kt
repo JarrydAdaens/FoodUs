@@ -54,6 +54,9 @@ private suspend fun McpTools.previewScan(request: AiFoodScanRequest): JsonObject
             put("name", scan.review.name)
             put("requiresReview", true)
             put("basis", scan.review.reported.basis.name)
+            put("referenceKind", scan.review.referenceKind.name)
+            put("needsReview", scan.review.reported.needsReview)
+            put("reference", Json.encodeToJsonElement(scan.review.reported.reference))
             put("nutrition", scan.review.reported.facts.toMcp())
         }
         is NutritionCaptureResult.Failure -> throw McpToolError(scan.failure.error.name)

@@ -32,15 +32,26 @@ internal class McpController(private val app: Application) : Application.Activit
     private val prefs = app.getSharedPreferences("mcp", Context.MODE_PRIVATE)
     val port get() = prefs.getInt("port", 8080)
     val background get() = prefs.getBoolean("background", true)
-    private val mutable = MutableStateFlow(McpState())
+    private val mutable = MutableStateFlow(McpState(error =
+        if (prefs.getBoolean("restoreFailed", false)) "Restore failed. Check the original data before trying again." else null
+    ))
     val state = mutable.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val transition = Mutex()
     private var generation = 0L
+    private var boundNetwork: Network? = null
+    private var health: Job? = null
     private var listener: McpListener? = null
     private var tools: McpTools? = null
     private val exportDir = java.io.File(app.noBackupFilesDir, "mcp-exports")
-    private val cleanup = scope.launch(Dispatchers.IO) { exportDir.listFiles()?.forEach { it.delete() } }
+    val restore by lazy {
+        val koin = org.koin.core.context.GlobalContext.get()
+        McpRestore(app, McpArchive(koin.get()), koin.get())
+    }
+    private val cleanup = scope.launch(Dispatchers.IO) {
+        exportDir.listFiles()?.forEach { it.delete() }
+        restore.clear()
+    }
     val exports by lazy {
         val koin = org.koin.core.context.GlobalContext.get()
         McpExports(exportDir, koin.get(), McpArchive(koin.get()), { state.value.endpoint })
@@ -52,9 +63,12 @@ internal class McpController(private val app: Application) : Application.Activit
     private var observing = false
     private val network by lazy { requireNotNull(app.getSystemService(ConnectivityManager::class.java)) }
     private val callback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) = refresh()
         override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) = refresh()
         override fun onLinkPropertiesChanged(network: Network, properties: LinkProperties) = refresh()
-        override fun onLost(network: Network) = refresh()
+        override fun onLost(network: Network) {
+            if (network == boundNetwork) refresh(lost = network) else refresh()
+        }
     }
 
     fun configure(port: Int, background: Boolean) {
@@ -66,7 +80,7 @@ internal class McpController(private val app: Application) : Application.Activit
         private set
 
     fun start(allowExternal: Boolean = false) {
-        if (visible == 0 || state.value.enabled || state.value.status in setOf("Stopping", "Shutdown incomplete")) return
+        if (visible == 0 || state.value.enabled || state.value.status in setOf("Stopping", "Shutdown incomplete", "Restoring")) return
         externalAllowed = allowExternal
         mutable.value = McpState("Starting", enabled = true)
         try {
@@ -95,8 +109,7 @@ internal class McpController(private val app: Application) : Application.Activit
         }
     }
 
-    private fun address(): String? {
-        val active = network.activeNetwork ?: return null
+    private fun address(active: Network): String? {
         val caps = network.getNetworkCapabilities(active) ?: return null
         if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) return null
         if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
@@ -106,16 +119,20 @@ internal class McpController(private val app: Application) : Application.Activit
             ?.firstOrNull { it.isSiteLocalAddress }?.hostAddress
     }
 
-    private fun refresh() {
+    private fun refresh(lost: Network? = null, force: Boolean = false) {
         if (!state.value.enabled || (background && service == null)) return
         val paused = !background && visible == 0
+        val active: Network?
         val host = try {
-            if (paused) null else address()
+            active = if (paused) null else network.activeNetwork?.takeUnless { it == lost }
+            active?.let(::address)
         } catch (_: SecurityException) {
             return stop("Network access denied.")
         }
         val url = host?.let { "http://$it:$port/mcp" }
-        if (url != null && state.value.endpoint == url) return
+        if (!force && url != null && state.value.endpoint == url && active == boundNetwork) return
+        health?.cancel()
+        boundNetwork = active
         val ticket = ++generation
         listener?.revoke()
         val status = when {
@@ -142,10 +159,24 @@ internal class McpController(private val app: Application) : Application.Activit
                     }
                     val session = McpTools(org.koin.core.context.GlobalContext.get(), externalAllowed)
                     tools = session
-                    val next = McpListener(host, port, session.protocol(this@McpController), exports) { true }
+                    val next = McpListener(host, port, session.protocol(this@McpController), exports, restore) { true }
                     listener = next
                     withContext(Dispatchers.IO) { withTimeout(10_000) { next.start() } }
-                    if (ticket == generation) mutable.value = McpState("Running", url, true)
+                    if (ticket == generation) {
+                        check(next.reachable())
+                        if (ticket != generation) return@withLock
+                        mutable.value = McpState("Running", url, true)
+                        // Android can discard a bound socket even when DHCP returns the same address.
+                        health = scope.launch {
+                            while (ticket == generation) {
+                                delay(10_000)
+                                if (!next.reachable() && ticket == generation) {
+                                    refresh(force = true)
+                                    break
+                                }
+                            }
+                        }
+                    }
                 } catch (_: Exception) {
                     if (ticket == generation) stop("Could not bind. Check LAN access or try another port.")
                 }
@@ -176,9 +207,11 @@ internal class McpController(private val app: Application) : Application.Activit
         scope.launch { if (owner === tools) stop() }
     }
 
-    fun stop(error: String? = null) {
+    fun stop(error: String? = null, restoreHash: String? = null) {
         if (!state.value.enabled) return
         ++generation
+        health?.cancel()
+        boundNetwork = null
         externalAllowed = false
         mutable.value = McpState("Stopping")
         listener?.revoke()
@@ -195,6 +228,16 @@ internal class McpController(private val app: Application) : Application.Activit
                 withContext(Dispatchers.IO) { exports.clear() }
                 service?.stopSelf()
                 service = null
+                if (restoreHash != null && failure == null) {
+                    mutable.value = McpState("Restoring", enabled = false)
+                    withContext(Dispatchers.IO) {
+                        val success = runCatching { restore.replace(restoreHash) }.isSuccess
+                        prefs.edit().putBoolean("restoreFailed", !success).commit()
+                        android.os.Process.killProcess(android.os.Process.myPid())
+                    }
+                    return@withLock
+                }
+                withContext(Dispatchers.IO) { restore.clear() }
                 mutable.value = when (failure) {
                     null -> McpState()
                     CLOSE_ERROR -> McpState("Shutdown incomplete", error = failure)

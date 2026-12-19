@@ -53,12 +53,17 @@ class McpFilesTest {
                     assertEquals(JsonPrimitive(1), saved["rows"])
                     assertEquals(saved, call("csv_import", csv))
                     assertTrue(call("csv_export").text("csv", 1048576).contains(unique))
+                    assertEquals("enable_providers_on_phone", call("diary_search", buildJsonObject {
+                        put("source", "USDA")
+                    }).text("error"))
+                    val search = call("diary_search", buildJsonObject { put("source", "YourFood") })
+                    assertTrue(search.toString().contains(unique))
                     val hit = call("food_search", buildJsonObject { put("query", unique) })
                         .getValue("items").jsonArray.single().jsonObject
                     assertFalse("error" in call("products_delete", buildJsonObject {
                         put("id", hit.id("productId")); put("operationId", UUID.randomUUID().toString())
                     }))
-                    for (name in listOf("profile_get", "notifications_list", "changelog_get", "providers_status")) {
+                    for (name in listOf("polls_list", "profile_get", "notifications_list", "changelog_get", "providers_status")) {
                         assertFalse(name, "error" in call(name))
                     }
                 } finally {

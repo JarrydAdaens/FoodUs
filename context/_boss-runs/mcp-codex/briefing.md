@@ -17,3 +17,11 @@ Dispatch Story 45 review after installed McpSettingsTest, McpFilesTest and McpFo
 Story 45 reconciled at 5b0f1237. Dispatch protocol worker for native archive and preference filtering. Coordinator owns SQLite snapshot, restore, streaming routes, export lifecycle, checks and delivery.
 46 continuation • same worker owns isolated Room restore and export lifecycle tests. Coordinator owns generation and streaming.
 Dispatch 46 review after host, Samsung and Windows validation.
+Story 46 reconciled at 60d237f. Dispatch protocol worker to reconcile workflow inventory and tests. Coordinator owns integrated Windows and phone validation, restore and remaining gaps.
+Story 47 gap repairs include appearance controls and restore. Same worker owns appearance adapter and test after inventory.
+Story 47 continuation • same worker handles Quick Add promotion parity.
+Dispatch Story 47 independent data exposure, restore safety and parity review on 68-tool build. Physical SM-A057F, dual Windows Codex, restore and restart tests passed.
+Story 47 continuation • same worker owns synthetic Quick Add editor parity exercise on the locked test phone.
+Re-review after schema mismatch and restart recovery tests passed on A05s. Added the shared pager, notification details, poll list, AI/OCR fixtures and real two-way editor proof.
+Additional review after same-address Wi-Fi recovery fix and two consecutive successful radio cycles, retained exports and final dual-client checks.
+Story 47 remains In Progress. Independent implementation review passed with notes. Restored accessibility flags in the clipboard test and repeated both UI checks. Partial artifact e6ab979e9e7add737d590f8ebde47f3592badf3630b422204c5fe0c36e2ca664 includes the acceptance record and inventory. Build SHA-256 B56504902FFDEF6D65FB23FB6EDA757EB259433B7BF69C02DABDFB34659C36C3. The owner requested a checkpoint commit. The remaining acceptance criteria stay open without a closure version bump.

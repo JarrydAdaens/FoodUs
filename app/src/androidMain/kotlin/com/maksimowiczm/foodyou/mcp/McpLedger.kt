@@ -27,7 +27,7 @@ internal class McpLedger(val db: FoodYouDatabase) {
 
         return db.useWriterConnection { connection ->
             connection.immediateTransaction {
-                usePrepared(CREATE) { it.step() }
+                usePrepared(CREATE_REPLAY) { it.step() }
                 val saved = usePrepared(LOOKUP) { statement ->
                     statement.bindText(1, id)
                     if (!statement.step()) null
@@ -70,14 +70,6 @@ internal class McpLedger(val db: FoodYouDatabase) {
         val operationId = Regex("[A-Za-z0-9._:-]{1,128}")
         const val MAX_REPLY_BYTES = 64 * 1024
         const val MAX_ROWS = 512L
-        const val CREATE = """
-            CREATE TABLE IF NOT EXISTS foodus_mcp_replay (
-                sequence INTEGER PRIMARY KEY,
-                operation_id TEXT NOT NULL UNIQUE,
-                fingerprint BLOB NOT NULL,
-                outcome TEXT NOT NULL
-            )
-        """
         const val LOOKUP = "SELECT fingerprint, outcome FROM foodus_mcp_replay WHERE operation_id = ?"
         const val INSERT = """
             INSERT INTO foodus_mcp_replay (operation_id, fingerprint, outcome) VALUES (?, ?, ?)
@@ -89,3 +81,12 @@ internal class McpLedger(val db: FoodYouDatabase) {
         """
     }
 }
+
+internal const val CREATE_REPLAY = """
+            CREATE TABLE IF NOT EXISTS foodus_mcp_replay (
+                sequence INTEGER PRIMARY KEY,
+                operation_id TEXT NOT NULL UNIQUE,
+                fingerprint BLOB NOT NULL,
+                outcome TEXT NOT NULL
+            )
+        """

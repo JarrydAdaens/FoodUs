@@ -2,6 +2,9 @@ package com.maksimowiczm.foodyou.app.infrastructure.android
 
 import android.app.Application
 import com.maksimowiczm.foodyou.mcp.McpController
+import com.maksimowiczm.foodyou.mcp.McpArchive
+import com.maksimowiczm.foodyou.mcp.McpRestore
+import com.maksimowiczm.foodyou.app.infrastructure.room.DATABASE_NAME
 import android.content.Intent
 import android.os.Build
 import com.maksimowiczm.foodyou.app.BuildConfig
@@ -28,6 +31,11 @@ class FoodYouApplication : Application() {
         super.onCreate()
 
         initKoin(coroutineScope) { androidContext(this@FoodYouApplication) }
+        if (java.io.File(noBackupFilesDir, "$DATABASE_NAME.restore").exists()) {
+            kotlinx.coroutines.runBlocking(Dispatchers.IO) {
+                McpRestore.recover(this@FoodYouApplication, McpArchive(org.koin.core.context.GlobalContext.get().get()))
+            }
+        }
         registerActivityLifecycleCallbacks(mcp)
         publishLaunchEvent()
 

@@ -11,6 +11,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.serialization.json.*
 
+internal val File.exportMime get() = if (extension == "zip") "application/zip" else "application/vnd.sqlite3"
+
 private const val MAX_DATABASE = 512L * 1024 * 1024
 private const val TTL = 15 * 60_000L
 
@@ -70,6 +72,7 @@ internal class McpExports(
         return buildJsonObject {
             put("exportId", id)
             put("filename", entry.file.name)
+            put("mimeType", entry.file.exportMime)
             put("type", if (backup) "backup" else "database")
             put("includes", if (backup) "FoodUs/1 SQLite and portable preferences" else "Entire SQLite database")
             put("size", entry.file.length())

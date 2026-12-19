@@ -61,6 +61,10 @@ internal class McpArchive(private val store: DataStore<Preferences>) {
         }
     }
 
+    suspend fun readPreferences(archive: File): Preferences = withContext(Dispatchers.IO) {
+        ZipFile(archive).use { decodePreferences(it.bytes("preferences.bin", PREFERENCES_LIMIT)) }
+    }
+
     suspend fun applyPreferences(values: Preferences) {
         // Ignore unlisted keys even if a caller passes a complete local preference snapshot.
         store.edit { target ->

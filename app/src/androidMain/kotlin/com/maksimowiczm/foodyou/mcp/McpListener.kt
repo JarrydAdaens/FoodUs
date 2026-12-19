@@ -22,10 +22,11 @@ private const val BODY_LIMIT = 2 * 1024 * 1024
 
 /** One listener per binding. Stop revokes new calls before waiting for in-flight work. */
 internal class McpListener(
-    host: String,
-    port: Int,
+    private val host: String,
+    private val port: Int,
     private val protocol: McpProtocol,
     private val exports: McpExports? = null,
+    private val restore: McpRestore? = null,
     private val authorized: (String?) -> Boolean,
 ) {
     private val accepting = AtomicBoolean(true)
@@ -47,6 +48,27 @@ internal class McpListener(
                     capacity.release()
                 }
             }
+            put("/restore") {
+                if (!admit(call)) return@put
+                val receiver = restore ?: return@put call.respond(HttpStatusCode.NotFound)
+                val size = call.request.contentLength() ?: return@put call.respond(HttpStatusCode.LengthRequired)
+                if (!capacity.tryAcquire()) return@put call.respond(HttpStatusCode.TooManyRequests)
+                try {
+                    val hash = withTimeoutOrNull(120_000) {
+                        withContext(Dispatchers.IO) { receiver.receive(call.receiveChannel(), size) }
+                    } ?: return@put call.respond(HttpStatusCode.RequestTimeout)
+                    call.response.header(HttpHeaders.CacheControl, "no-store")
+                    call.respondText(hash)
+                } catch (error: McpToolError) {
+                    call.respondText(error.code, status = HttpStatusCode.Conflict)
+                } catch (error: kotlinx.coroutines.CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    call.respond(HttpStatusCode.BadRequest)
+                } finally {
+                    capacity.release()
+                }
+            }
             get("/exports/{id}") {
                 if (!admit(call)) return@get
                 val store = exports ?: return@get call.respond(HttpStatusCode.NotFound)
@@ -57,7 +79,7 @@ internal class McpListener(
                     try {
                         call.response.header(HttpHeaders.CacheControl, "no-store")
                         call.response.header(HttpHeaders.ContentDisposition, "attachment; filename=" + file.name)
-                        call.respondOutputStream(ContentType.Application.OctetStream, contentLength = file.length()) {
+                        call.respondOutputStream(ContentType.parse(file.exportMime), contentLength = file.length()) {
                             withContext(Dispatchers.IO) { file.inputStream().use { it.copyTo(this@respondOutputStream) } }
                         }
                     } finally {
@@ -113,6 +135,15 @@ internal class McpListener(
     suspend fun start() {
         engine.startSuspend(wait = false)
         engine.engine.resolvedConnectors()
+    }
+
+    suspend fun reachable(): Boolean = withContext(Dispatchers.IO) {
+        try {
+            java.net.Socket().use { it.connect(java.net.InetSocketAddress(host, port), 1500) }
+            accepting.get()
+        } catch (_: java.io.IOException) {
+            false
+        }
     }
 
     fun revoke() = accepting.set(false)

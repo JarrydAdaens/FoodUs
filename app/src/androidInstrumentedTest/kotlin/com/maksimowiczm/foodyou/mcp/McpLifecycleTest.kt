@@ -4,6 +4,8 @@ import android.app.NotificationManager
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.launchActivity
 import androidx.test.platform.app.InstrumentationRegistry
+import com.maksimowiczm.foodyou.common.compose.utility.ClipboardManager
+import com.maksimowiczm.foodyou.common.compose.utility.ClipboardManagerProvider
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -122,6 +124,45 @@ class McpLifecycleTest {
                 assertTrue(opened is McpActivity)
             } finally {
                 instrumentation.removeMonitor(monitor)
+            }
+        }
+    }
+
+    @Test fun currentEndpointAndCodexCommand() {
+        val port = ServerSocket(0).use { it.localPort }
+        withServer(false, port) { scenario ->
+            val url = requireNotNull(await("Running").endpoint)
+            assertTrue(url.endsWith(":$port/mcp"))
+            var decor: android.view.View? = null
+            val copied = java.util.concurrent.atomic.AtomicReference<String>()
+            val receiver = object : ClipboardManager {
+                override fun copy(label: String, text: String) { copied.set(text) }
+                override fun paste(): String? = copied.get()
+            }
+            scenario.onActivity { activity ->
+                decor = activity.window.decorView
+                activity.setContent {
+                    ClipboardManagerProvider(receiver) { activity.McpScreen() }
+                }
+            }
+            val driver = com.maksimowiczm.foodyou.app.ui.food.diary.quickadd.ScanTestDriver(
+                instrumentation, { decor }, { context.packageName }, { null }
+            )
+            val automation = instrumentation.uiAutomation
+            val originalFlags = automation.serviceInfo.flags
+            try {
+                automation.serviceInfo = automation.serviceInfo.apply {
+                    flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+                }
+                driver.findText(url)
+                for ((label, expected) in listOf("Copy endpoint" to url, "Copy Codex command" to "codex mcp add foodus --url $url")) {
+                    driver.clickText(label)
+                    driver.await("Copied current MCP value") {
+                        copied.get() == expected
+                    }
+                }
+            } finally {
+                automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
             }
         }
     }

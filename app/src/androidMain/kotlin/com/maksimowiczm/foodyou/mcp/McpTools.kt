@@ -78,7 +78,7 @@ internal class McpTools(val koin: Koin, private val externalAllowed: Boolean = f
         }
         return McpProtocol(
             McpProtocol().tools + context + tasks.tools() + libraryTools() + diaryTools() +
-                mealTools() + settingsTools() + additionalTools() + fileTools() +
+                mealTools() + searchTools() + promotionTools() + appearanceTools() + settingsTools() + additionalTools() + fileTools() +
                 (server?.let { serverTools(it) + it.exports.tools(tasks) } ?: emptyList())
         )
     }
