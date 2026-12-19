@@ -1,6 +1,7 @@
 package com.maksimowiczm.foodyou.app.infrastructure.android
 
 import android.app.Application
+import com.maksimowiczm.foodyou.mcp.McpController
 import android.content.Intent
 import android.os.Build
 import com.maksimowiczm.foodyou.app.BuildConfig
@@ -17,6 +18,8 @@ import org.koin.android.ext.koin.androidContext
 
 class FoodYouApplication : Application() {
 
+    internal val mcp by lazy { McpController(this) }
+
     private val coroutineScope by lazy {
         CoroutineScope(Dispatchers.Default + SupervisorJob() + CoroutineName("FoodYouApplication"))
     }
@@ -25,6 +28,7 @@ class FoodYouApplication : Application() {
         super.onCreate()
 
         initKoin(coroutineScope) { androidContext(this@FoodYouApplication) }
+        registerActivityLifecycleCallbacks(mcp)
         publishLaunchEvent()
 
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()

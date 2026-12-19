@@ -652,14 +652,16 @@ Codex sessions connect directly over Streamable HTTP at `/mcp`. The adapter uses
 the same application services and local stores as the UI. No relay, tunnel or hosted
 agent is involved. Scope includes deletion, restore and streaming entire database copies.
 
-**Unresolved access decision.** The [owner's design](dictations-tier-0/2026-12-18_milestone-2_android-mcp-server.md)
-requests no login, pairing, tokens or OAuth. Any reachable client could then read, alter,
-delete or download diary data. Enabling the listener does not verify caller identity or
-permission as required by [Security by Construction](laws.md#2-security-by-construction).
-Keep the compatibility proof and lifecycle tests synthetic. Before connecting privileged
-tools or downloads, record an owner decision reconciling the requirement with the law,
-including transport privacy and the treatment of credentials and private configuration
-in backups. The existing law remains in force.
+**Owner-approved development exception, 19 December 2026.** The owner explicitly deferred
+caller authentication, authorization and transport encryption for this iteration under
+the acknowledged-exception rule in Laws §8. Use direct HTTP without a token or pairing.
+Any reachable client can read, change, delete or download all exposed data. Traffic is
+visible on the network. Make the risk visible before local Start. Use a trusted private
+network with isolated test data. Preserve explicit Stop, validation, transaction safety
+and existing consent for external processing. Never expose credentials, private keys,
+private relay settings or raw preference stores. Use explicit backup allowlists.
+Revisit authentication and transport protection before wider distribution. Codex is
+the sole Windows client. Test concurrency with independent Codex sessions.
 
 ### Existing data boundaries
 

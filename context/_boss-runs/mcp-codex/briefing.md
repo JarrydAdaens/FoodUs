@@ -5,3 +5,6 @@ Dispatch protocol for 41 synthetic compatibility, inventory and reusable statele
 Protocol returned. Dispatch lifecycle for Story 42 synthetic settings, lifecycle and service including manifest, SettingsScreen, platform entry and controller. Coordinator owns listener and Windows integration.
 Owner update supersedes no-commit policy. Coordinator uses commit-log --commit per completed Story before next dispatch. Story 42 files already underway at change of instruction, keep separate from 41. No pushes.
 Dispatch independent read-only review of Story 41 scope after synthetic checks, including protocol, listener, tests, inventory, Gradle and Codex-only decision. No status or commit authority delegated.
+Story 41 reconciled at eb0645d9. Story 42 installed-app acceptance pending authorization. Request independent read-only review of uncommitted lifecycle and tests for blockers, no closure without phone evidence.
+Owner explicitly authorizes repeated isolated app and test installs and direct unauthenticated HTTP for this development iteration. See Design. Preserve separate diary installations and keep credential material out of MCP. Preserve newly observed unrelated backlog-1.md changes.
+Lifecycle installed and exercised on Samsung. Review updated Story 42 and physical evidence before separate delivery. Revisit extended matrix at Story 47.
