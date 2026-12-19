@@ -53,7 +53,10 @@ internal val paging = arrayOf("offset?" to "integer", "limit?" to "integer")
 internal fun tool(name: String, description: String, vararg fields: Pair<String, String>, call: Handler) =
     McpTool(name, description, schema(*fields), call)
 
-internal class McpTools(val koin: Koin) {
+internal class McpTools(val koin: Koin, private val externalAllowed: Boolean = false) {
+    fun checkProviderAccess() {
+        if (!externalAllowed) throw McpToolError("enable_providers_on_phone")
+    }
     private val ledger by lazy { McpLedger(koin.get()) }
     val tasks = McpTasks()
 
@@ -62,7 +65,7 @@ internal class McpTools(val koin: Koin) {
             ledger.execute(name, args) { call(args) }
         }
 
-    fun protocol(): McpProtocol {
+    fun protocol(server: McpController? = null): McpProtocol {
         val context = tool("foodus_get_context", "Local calendar, versions and measurement conventions.") {
             buildJsonObject {
                 put("version", BuildConfig.FORK_VERSION_NAME)
@@ -73,7 +76,11 @@ internal class McpTools(val koin: Koin) {
                 put("nutrition", "kcal and grams. Product facts per 100 g/ml or reference serving.")
             }
         }
-        return McpProtocol(McpProtocol().tools + context + tasks.tools() + libraryTools() + diaryTools() + mealTools())
+        return McpProtocol(
+            McpProtocol().tools + context + tasks.tools() + libraryTools() + diaryTools() +
+                mealTools() + settingsTools() + additionalTools() + fileTools() +
+                (server?.let { serverTools(it) } ?: emptyList())
+        )
     }
 }
 

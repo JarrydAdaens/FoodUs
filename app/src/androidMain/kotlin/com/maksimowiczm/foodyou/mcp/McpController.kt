@@ -54,8 +54,12 @@ internal class McpController(private val app: Application) : Application.Activit
         prefs.edit().putInt("port", port).putBoolean("background", background).apply()
     }
 
-    fun start() {
+    var externalAllowed = false
+        private set
+
+    fun start(allowExternal: Boolean = false) {
         if (visible == 0 || state.value.enabled || state.value.status in setOf("Stopping", "Shutdown incomplete")) return
+        externalAllowed = allowExternal
         mutable.value = McpState("Starting", enabled = true)
         try {
             network.registerDefaultNetworkCallback(callback, Handler(Looper.getMainLooper()))
@@ -121,9 +125,9 @@ internal class McpController(private val app: Application) : Application.Activit
                 }
                 if (ticket != generation || host == null) return@withLock
                 try {
-                    val session = McpTools(org.koin.core.context.GlobalContext.get())
+                    val session = McpTools(org.koin.core.context.GlobalContext.get(), externalAllowed)
                     tools = session
-                    val next = McpListener(host, port, session.protocol()) { true }
+                    val next = McpListener(host, port, session.protocol(this@McpController)) { true }
                     listener = next
                     withContext(Dispatchers.IO) { withTimeout(10_000) { next.start() } }
                     if (ticket == generation) mutable.value = McpState("Running", url, true)
@@ -149,9 +153,14 @@ internal class McpController(private val app: Application) : Application.Activit
         }
     }
 
+    fun remoteStop(owner: McpTools) {
+        scope.launch { if (owner === tools) stop() }
+    }
+
     fun stop(error: String? = null) {
         if (!state.value.enabled) return
         ++generation
+        externalAllowed = false
         mutable.value = McpState("Stopping")
         listener?.revoke()
         if (observing) {

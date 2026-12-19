@@ -78,10 +78,15 @@ internal class McpListener(
             return call.respond(HttpStatusCode.BadRequest)
         }
         if (!accepting.get()) return call.respond(HttpStatusCode.ServiceUnavailable)
-        val reply = withContext(Dispatchers.IO) { protocol.handle(body) }
+        val action = ReplyAction()
+        val reply = withContext(Dispatchers.IO + action) { protocol.handle(body) }
         call.response.header(HttpHeaders.CacheControl, "no-store")
-        if (reply == null) call.respond(HttpStatusCode.Accepted)
-        else call.respondText(reply, ContentType.Application.Json)
+        try {
+            if (reply == null) call.respond(HttpStatusCode.Accepted)
+            else call.respondText(reply, ContentType.Application.Json)
+        } finally {
+            action.afterSend?.invoke()
+        }
     }
 
     suspend fun start() {

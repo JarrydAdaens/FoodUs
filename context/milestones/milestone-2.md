@@ -77,7 +77,7 @@ and verified backup and database downloads under the [security boundary](../desi
 
 In Progress — reopened 2026-07-26 by the
 [owner's addendum](../dictations-tier-0/2026-07-26_addendum_ai-settings-branding-foodus.md) after
-daily use. **40 of 47 Stories Complete, 1 Blocked, 3 In Progress, and 3 Not Started.** All addendum
+daily use. **41 of 47 Stories Complete, 1 Blocked, 3 In Progress, and 2 Not Started.** All addendum
 Stories 21–23 landed 2026-07-27. Story 16 (FoodSwitch) remains blocked on an external
 data licence. Stories 25 (domain separation), 26 (Product terminology/portions), and 27 (Recipe
 composition/portions) passed acceptance under the [serial run](../_boss-runs/milestone-2-domain-meals-sequential/briefing.md). Story 24 (Meals library/editor) also passed acceptance.
@@ -171,7 +171,7 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 42 | Complete | [MCP settings, listener and foreground service](#story-42) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-42-mcp/plan.md) |
 | 43 | Complete | [MCP tool contracts, transactions and retry safety](#story-43) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-43-mcp/plan.md) |
 | 44 | Complete | [MCP diary, library and nutrition tools](#story-44) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-44-mcp/plan.md) |
-| 45 | Not Started | [MCP settings, file inputs and remaining workflows](#story-45) | Feature | — | — | — | — |
+| 45 | Complete | [MCP settings, file inputs and remaining workflows](#story-45) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-45-mcp/plan.md) |
 | 46 | Not Started | [MCP full backups and database downloads](#story-46) | Feature | — | — | — | — |
 | 47 | Not Started | [MCP parity and reliability acceptance](#story-47) | Testing | — | — | — | — |
 
@@ -1879,7 +1879,7 @@ historical snapshots and failures without partial writes.
 ### Story 45: MCP settings, file inputs and remaining workflows
 
 **Type:** Feature
-**Status:** Not Started
+**Status:** Complete
 **Depends on:** 43
 **Acceptance:** AC-11, AC-18
 

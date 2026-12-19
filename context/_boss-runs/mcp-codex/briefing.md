@@ -12,3 +12,5 @@ Story 42 reconciled at d4ad95a9. Dispatch ledger for Story 43 atomic mutation re
 Dispatch read-only Story 43 review after successful build, host suite and 3 Samsung Room regression cases.
 Story 43 reconciled at 7a99c926. Dispatch protocol worker for Story 44 product and recipe tools. Coordinator integrates meals, diary, nutrition, validation and Samsung checks.
 Dispatch Story 44 review after host tests, UI name coverage and physical McpFoodTest pass.
+Story 44 reconciled at 2c194d55. Dispatch protocol worker for settings, targets, slots and profile. Coordinator owns file and image input, server control, remaining adapters and device checks.
+Dispatch Story 45 review after installed McpSettingsTest, McpFilesTest and McpFoodTest passed. Full backup/restore archive is the paired deliverable in Story 46.

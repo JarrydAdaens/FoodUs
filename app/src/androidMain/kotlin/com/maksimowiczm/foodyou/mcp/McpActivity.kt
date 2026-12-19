@@ -53,13 +53,14 @@ class McpActivity : FoodYouAbstractActivity() {
         val server = mcpController
         val state by server.state.collectAsState()
         var port by rememberSaveable { mutableStateOf(server.port.toString()) }
+        var external by remember { mutableStateOf(server.externalAllowed) }
         var background by rememberSaveable { mutableStateOf(server.background) }
         val editable = !state.enabled && state.status !in setOf("Stopping", "Shutdown incomplete")
         val valid = (port.toIntOrNull() ?: 0) in 1024..65535
         val clipboard = LocalClipboardManager.current
         val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             refreshNotifications()
-            server.start()
+            server.start(external)
         }
         Scaffold(
             modifier = Modifier.uiName("mcp.screen", "androidx.compose.material3.Scaffold", source, "McpScreen"),
@@ -105,6 +106,16 @@ class McpActivity : FoodYouAbstractActivity() {
                         server.configure(server.port, it)
                     }, modifier = Modifier.uiName("mcp.background", "androidx.compose.material3.Switch", source, "McpScreen"))
                 }
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().uiName("mcp.external", "androidx.compose.foundation.layout.Row", source, "McpScreen")) {
+                    Text("Allow network clients to use configured AI, OCR and online food providers this session. Inputs may leave your phone and incur charges.",
+                        modifier = Modifier.weight(1f).uiName("mcp.external.label", "androidx.compose.material3.Text", source, "McpScreen"))
+                    Switch(checked = external, enabled = editable, onCheckedChange = { external = it },
+                        modifier = Modifier.uiName("mcp.external.switch", "androidx.compose.material3.Switch", source, "McpScreen"))
+                }
+                LaunchedEffect(state.enabled) {
+                    if (!state.enabled) external = false
+                }
                 if (background && !notifications) {
                     Text("Notifications are disabled. You can still stop the server here.",
                         modifier = Modifier.uiName("mcp.permissions", "androidx.compose.material3.Text", source, "McpScreen"))
@@ -115,7 +126,7 @@ class McpActivity : FoodYouAbstractActivity() {
                         if (state.enabled) server.stop()
                         else if (background && !notifications && Build.VERSION.SDK_INT >= 33) {
                             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else server.start()
+                        } else server.start(external)
                     },
                     modifier = Modifier.fillMaxWidth().uiName("mcp.toggle", "androidx.compose.material3.Button", source, "McpScreen"),
                 ) {
