@@ -8,3 +8,5 @@ Dispatch independent read-only review of Story 41 scope after synthetic checks, 
 Story 41 reconciled at eb0645d9. Story 42 installed-app acceptance pending authorization. Request independent read-only review of uncommitted lifecycle and tests for blockers, no closure without phone evidence.
 Owner explicitly authorizes repeated isolated app and test installs and direct unauthenticated HTTP for this development iteration. See Design. Preserve separate diary installations and keep credential material out of MCP. Preserve newly observed unrelated backlog-1.md changes.
 Lifecycle installed and exercised on Samsung. Review updated Story 42 and physical evidence before separate delivery. Revisit extended matrix at Story 47.
+Story 42 reconciled at d4ad95a9. Dispatch ledger for Story 43 atomic mutation replay and Room tests. Coordinator handles schema helpers, cancellation, integration, Samsung checks and commit.
+Dispatch read-only Story 43 review after successful build, host suite and 3 Samsung Room regression cases.

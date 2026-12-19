@@ -93,7 +93,19 @@ class McpProtocol(val tools: List<McpTool> = listOf(probe)) {
             require(args.keys.all { properties?.containsKey(it) == true })
         }
         (tool.schema["required"] as? JsonArray)?.forEach { require(it.jsonPrimitive.content in args) }
-        // Each adapter validates its typed domain values before entering application services.
+        args.forEach { (key, value) ->
+            val type = properties?.get(key)?.jsonObject?.get("type")?.jsonPrimitive?.content
+            val literal = (value as? JsonPrimitive)?.takeUnless { it.isString }
+            require(when (type) {
+                "integer" -> literal?.longOrNull != null
+                "number" -> literal?.doubleOrNull?.isFinite() == true
+                "boolean" -> literal?.booleanOrNull != null
+                "string" -> value is JsonPrimitive && value.isString
+                "array" -> value is JsonArray && value.size <= 500 && value.all { it is JsonObject }
+                "object" -> value is JsonObject
+                else -> type == null
+            })
+        }
         toolResult(tool.call(args), false)
     } catch (e: CancellationException) {
         throw e
@@ -143,9 +155,11 @@ private val number = Regex("-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)
 private const val spaces = " \t\r\n"
 
 private fun validateTokens(text: String) {
+    var tokens = 0
     var index = 0
     val keys = ArrayDeque<MutableSet<String>>()
     while (index < text.length) {
+        if (text[index] !in spaces) require(++tokens <= 50000)
         val start = index
         when (text[index++]) {
             in spaces, ',', ':' -> Unit

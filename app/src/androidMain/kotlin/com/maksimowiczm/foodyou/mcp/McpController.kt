@@ -38,6 +38,7 @@ internal class McpController(private val app: Application) : Application.Activit
     private val transition = Mutex()
     private var generation = 0L
     private var listener: McpListener? = null
+    private var tools: McpTools? = null
     private var service: McpService? = null
     private var visible = 0
     private var observing = false
@@ -120,7 +121,9 @@ internal class McpController(private val app: Application) : Application.Activit
                 }
                 if (ticket != generation || host == null) return@withLock
                 try {
-                    val next = McpListener(host, port, McpProtocol()) { true }
+                    val session = McpTools(org.koin.core.context.GlobalContext.get())
+                    tools = session
+                    val next = McpListener(host, port, session.protocol()) { true }
                     listener = next
                     withContext(Dispatchers.IO) { withTimeout(10_000) { next.start() } }
                     if (ticket == generation) mutable.value = McpState("Running", url, true)
@@ -132,6 +135,8 @@ internal class McpController(private val app: Application) : Application.Activit
     }
 
     private suspend fun closeListener(): Boolean {
+        tools?.tasks?.close()
+        tools = null
         val old = listener ?: return true
         listener = null
         return withContext(Dispatchers.IO) {
