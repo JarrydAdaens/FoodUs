@@ -1,6 +1,9 @@
 package com.maksimowiczm.foodyou.app.ui.settings
 
 import android.content.Intent
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,6 +22,13 @@ private val source = UiSourceFile(
 internal actual fun McpSettingsItem(modifier: Modifier) {
     val context = LocalContext.current
     SettingsListItem(
+        icon = {
+            Icon(
+                imageVector = Icons.Outlined.Hub,
+                contentDescription = null,
+                modifier = Modifier.uiName("mcp.settings.icon", "androidx.compose.material3.Icon", source, "McpSettingsItem"),
+            )
+        },
         label = { Text("MCP Server", modifier = Modifier.uiName("mcp.settings.label", "androidx.compose.material3.Text", source, "McpSettingsItem")) },
         supportingContent = { Text("Connect Codex to FoodUs", modifier = Modifier.uiName("mcp.settings.summary", "androidx.compose.material3.Text", source, "McpSettingsItem")) },
         onClick = { context.startActivity(Intent(context, McpActivity::class.java)) },
