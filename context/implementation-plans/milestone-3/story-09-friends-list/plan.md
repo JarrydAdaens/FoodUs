@@ -1,4 +1,24 @@
-# Plan: Friends List
+# Plan: Friends list
+
+## Current direction — 21 December 2026
+
+[Story 9](../../../milestones/milestone-3.md#story-9) owns status and dependencies.
+Use [Private Multiplayer](../../../design.md#private-multiplayer) and FoodUs-Server's
+`docs/wire-contract-v2.md`. The July draft below is historical evidence. Its
+execution steps, old gates, estimates and unanswered questions are superseded.
+
+Retain the Friends card, add-by-code and expandable rows. Store resolved identity
+and name locally. Delete disconnects both ways. Delete and block persists across new
+codes and returns the same result as a missing person. Test restart, stale codes,
+blocked lookup, refresh and friend notifications without key exchange.
+
+Before execution reconcile current source and the released server capabilities.
+Use synthetic regression data, protect existing local records and verify failures
+without exposing personal data. Record evidence and remaining gates here.
+
+## Historical draft and evidence
+
+### Original plan: Friends List
 
 ## Metadata
 

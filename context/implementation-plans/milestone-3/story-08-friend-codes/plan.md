@@ -1,4 +1,25 @@
-# Plan: Friend Codes
+# Plan: Friend codes and profile routing
+
+## Current direction — 21 December 2026
+
+[Story 8](../../../milestones/milestone-3.md#story-8) owns status and dependencies.
+Use [Private Multiplayer](../../../design.md#private-multiplayer) and FoodUs-Server's
+`docs/wire-contract-v2.md`. The July draft below is historical evidence. Its
+execution steps, old gates, estimates and unanswered questions are superseded.
+
+Reuse Story 2's GUID and cosmetic rename. Inspect `CreateProfileUseCase` and
+startup reconciliation, which currently access messaging keys. Prove create, restore
+and registration work without a key or signing dependency. Preserve existing data.
+Show the server-issued 4-4-4 code on the profile. Regeneration revokes old copies
+while preserving friends. No login, public directory or automatic discovery.
+
+Before execution reconcile current source and the released server capabilities.
+Use synthetic regression data, protect existing local records and verify failures
+without exposing personal data. Record evidence and remaining gates here.
+
+## Historical draft and evidence
+
+### Original plan: Friend Codes
 
 ## Metadata
 

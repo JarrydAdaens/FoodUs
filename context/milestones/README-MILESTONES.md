@@ -26,7 +26,7 @@ The high-level **Milestones Index** (the table of contents pointing at these fil
 - [MILESTONE_TEMPLATE.md](MILESTONE_TEMPLATE.md) - copy this for each new milestone.
 - [milestone-1.md](milestone-1.md) - completed initialization milestone.
 - [milestone-2.md](milestone-2.md) - current customisation milestone.
-- [milestone-3.md](milestone-3.md) - current multiplayer milestone.
+- [milestone-3.md](milestone-3.md) - Private Multiplayer and trusted circles. Public Multiplayer remains unnumbered.
 - [milestone-4.md](milestone-4.md) - Reflection, personal food decisions and weekly and monthly reviews.
 - [milestone-b.md](milestone-b.md) - supplementary Bugs milestone; owns FOODUS-001 through FOODUS-010 from the October 2026 review.
 - [milestone-x.md](milestone-x.md) - Future Ideas, an open-ended exception to the delivery rules below. Its idea IDs follow the [promotion rules](../agenticworkflow.md#work-routing).

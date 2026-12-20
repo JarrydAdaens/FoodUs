@@ -1,4 +1,30 @@
-# Plan: Save to Group
+# Plan: Local save and share
+
+## Current direction — 21 December 2026
+
+[Story 12](../../../milestones/milestone-3.md#story-12) owns status and dependencies.
+Use [Private Multiplayer](../../../design.md#private-multiplayer) and FoodUs-Server's
+`docs/wire-contract-v2.md`. The July draft below is historical evidence. Its
+execution steps, old gates, estimates and unanswered questions are superseded.
+
+Support an ordinary local save and optional selection of multiple circles for
+one item, a batch or a note. Save once locally before submitting. If local save fails,
+do not submit. If already offline disable sharing. On mid-save loss preserve the
+saved entry and distinguish failure or uncertain outcome from confirmed submission.
+Reconnection never resends. Local edits and Undo cannot recall recipients' copies.
+
+Send selected circle IDs once. Verify server fan-out to their distinct joined peers,
+excluding self. For each recipient any jointly joined Inner circle wins, including
+unselected ones. Unselected circles add nobody. An Outer-only audience receives
+suggestions. A server receipt does not mean another phone has opened.
+
+Before execution reconcile current source and the released server capabilities.
+Use synthetic regression data, protect existing local records and verify failures
+without exposing personal data. Record evidence and remaining gates here.
+
+## Historical draft and evidence
+
+### Original plan: Save to Group
 
 ## Metadata
 

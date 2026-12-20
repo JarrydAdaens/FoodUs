@@ -1,4 +1,20 @@
-# Plan: Crypto Identity
+# Plan: Crypto identity
+
+## Current direction — 21 December 2026
+
+[Story 6](../../../milestones/milestone-3.md#story-6) owns status and dependencies.
+Use [Private Multiplayer](../../../design.md#private-multiplayer) and FoodUs-Server's
+`docs/wire-contract-v2.md`. The July draft below is historical evidence. Its
+execution steps, old gates, estimates and unanswered questions are superseded.
+
+Keep the delivered local work and its evidence. Move remaining crypto integration,
+key announcements, device-loss proof and recovery to [Public Multiplayer](../../../design.md#public-multiplayer).
+This is an open deferral without version credit. Neither a working key nor Story 6
+completion may gate private profile use.
+
+## Historical draft and evidence
+
+### Original plan: Crypto Identity
 
 ## Metadata
 

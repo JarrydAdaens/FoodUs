@@ -1,4 +1,29 @@
-# Plan: Receive into diary
+# Plan: Inner Circle insertion
+
+## Current direction — 21 December 2026
+
+[Story 13](../../../milestones/milestone-3.md#story-13) owns status and dependencies.
+Use [Private Multiplayer](../../../design.md#private-multiplayer) and FoodUs-Server's
+`docs/wire-contract-v2.md`. The July draft below is historical evidence. Its
+execution steps, old gates, estimates and unanswered questions are superseded.
+
+Insert new Inner items automatically, once, with an entry-added event.
+Use the original intended diary date. Resolve DiarySlot by sender slot name, then
+original entry wall time against the recipient's configured windows, then first slot.
+Never substitute submission, wake or acknowledgement time. Keep notes as notes with
+unknown nutrition. An unmatched label cannot lose an item.
+
+Provide the same insertion logic for 14. Allow independent local corrections.
+Never browse, reconcile, edit, delete or maintain another diary or its meal plans.
+Independent shares accumulate even if matching entries already exist.
+
+Before execution reconcile current source and the released server capabilities.
+Use synthetic regression data, protect existing local records and verify failures
+without exposing personal data. Record evidence and remaining gates here.
+
+## Historical draft and evidence
+
+### Original plan: Receive into diary
 
 ## Metadata
 

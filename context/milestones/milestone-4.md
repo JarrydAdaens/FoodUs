@@ -146,7 +146,7 @@ Inventory all editing entry points and define the session boundary. Put Undo and
 
 Route existing edits through the session mechanism. Check additions, deletes, moves, copy, quantities, renames, settings, imports, library edits, bulk workflows and applicable MCP writes against the inventory. Exercise retry, interleaved edits, rollback and sensitive state without logging command contents.
 
-For remote effects, establish a supported compensating action with the owning service and test failure. Local rollback cannot recall a transmission. Track unresolved paths as gaps. Every later editing Story must extend this inventory and prove undo/redo before closure.
+For remote effects, establish supported compensation with the owning service and test failure. [Private Multiplayer](milestone-3.md#story-12) permits local undo only for a shared diary entry. Never recall a transmission or change a recipient’s copy. Track unresolved paths as gaps. Every later editing Story must extend this inventory and prove undo/redo before closure.
 
 **Acceptance references** C01
 
