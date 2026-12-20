@@ -2,7 +2,7 @@
 name: design
 description: Design specification for FoodUs - a personal, privacy-first fork of the Food You KMP/Compose food diary - covering architecture, principles, constraints, the context tier system, and the embedded milestones index.
 metadata:
-  version: "3.7"
+  version: "3.8"
   agentic_rails_source_version: "3.0"
   owner: "Jarryd Adaens"
   repo: "FoodYou (fork of maksimowiczm/FoodYou)"
@@ -87,14 +87,16 @@ The backlog (`backlog/`) is not a numbered tier. It is a staging pool — inform
 
 ## Milestones Index
 
-> This index is the table of contents for the project's milestones. It lives inside Design because a standalone milestones table is the same tier as Design. Each entry links down to a separate Milestone document under `milestones/`, which directly contains that milestone's story list.
+> Each delivery milestone owns its Story Index. X holds ideas until explicitly selected.
 
 | Milestone | Document | Status | Why it matters | What it unlocks |
 | --- | --- | --- | --- | --- |
 | Milestone 1: Initialization | [milestones/milestone-1.md](milestones/milestone-1.md) | Complete | Gets the fork built, deployed, populated with the owner's recovered historical data, and in daily use, with a repeatable two-device update mechanism | A live, data-complete daily driver that Milestone 2 can safely customize |
 | Milestone 2: Customisation | [milestones/milestone-2.md](milestones/milestone-2.md) | In Progress (reopened 2026-07-26) | FoodUs identity, AI-assisted logging, OCR-assisted nutrition labels and evaluation, a unified personal library in Settings, diary-slot bulk actions, phone-review refinements, ergonomics, adopted fixes, a developer UI name bar and an embedded Android MCP server | Faster logging, faithful label capture, reusable food management, measurable AI/OCR quality, source-oriented UI identification and Windows agent access to FoodUs workflows |
 | Milestone 3: Multiplayer | [milestones/milestone-3.md](milestones/milestone-3.md) | In Progress (started 2026-07-28) | Cross-diary logging for the household pair — log a shared meal once and it lands in both diaries — via profiles, friends, two-person trusted groups, and a dumb encrypted relay | A multi-user FoodUs that stays local-first: the island broken in exactly one controlled place |
+| Milestone 4: Reflection | [milestones/milestone-4.md](milestones/milestone-4.md) | Not Started | Use the diary to choose satisfying alternatives and understand changes over time | Personal ratings, reversible meal planning, weekly and monthly FoodUs Wrapped with weight and activity context |
 | Milestone B: Bugs (supplementary) | [milestones/milestone-b.md](milestones/milestone-b.md) | Complete (2026-10-25) | Ten reported bugs and UX improvements covering onboarding, AI scanning, Quick Add, release history, and API-key masking | A dependable scan-to-diary workflow and clearer daily-use controls; closed B Stories add to the current numbered milestone's version count |
+| Milestone X: Future Ideas | [milestones/milestone-x.md](milestones/milestone-x.md) | Open-ended | Remember possibilities without scheduling them | Explicit promotion to backlog or delivery when selected |
 
 Keep this index in sync as milestones are added, completed, reordered, or reclassified. When a backlog Story is too large for one coherent work unit, promote it into this index as a new milestone.
 
@@ -150,17 +152,44 @@ approachable despite living mostly in one Gradle module.
   principle — see "Why This Fork Exists".)
 - **Privacy-first, local-first.** No account, no telemetry; all diary data lives in a local Room
   (SQLite) database. Remote food databases are opt-in and read-only.
-- **Minimal scope.** Food logging done well. Adjacent trackers (exercise, water, shopping
-  lists) are intentionally out of scope — upstream enhancement requests that make the app fuzzy
-  are not adopted. Social scope is the one deliberate expansion: Milestone 3's own multiplayer
-  (cross-diary logging), designed under this fork's privacy rules rather than adopted from
-  upstream requests.
+- **Focused scope.** Fast food logging, household cross-diary logging and personal
+  [Reflection](#reflection). Read existing activity and weight for reviews only.
+  Standalone exercise, water and shopping trackers remain outside the product.
 - **Mergeable by design.** Fork changes are additive overlays that reapply cleanly over upstream
   updates (see "Fork philosophy").
 - **Two-device reality.** Everything must work on both household phones, and updates must never
   lose local data.
 - **Common code first.** Logic and UI live in `commonMain`; platform-specific code is a thin
   `expect`/`actual` and infrastructure layer.
+
+### Reflection
+
+The [20 December addendum](dictations-tier-0/2026-12-20_addendum_reflection.md)
+extends the diary in two directions. Before eating, ask for a more satisfying or
+lower-calorie option that still fits the occasion. Afterwards, use weekly and monthly
+FoodUs Wrapped reviews to see what changed, what helped and what to try next.
+[Milestone 4](milestones/milestone-4.md) owns acceptance and outstanding decisions.
+
+- Keep each person's latest ratings in a local overlay keyed by identity. Show current
+  ratings even on past entries while preserving their original quantities and nutrition.
+  Personal values including zero always win. Satiety uses 0–3 stars independent of
+  serving size, with red personal values directly after kcal. Convenience uses 0–3
+  bolts with green personal values in editors and suggestions only. Preserve origins
+  internally without repetitive warnings. Neither metric grades health.
+- Ordinary logging stays quiet. **Find alternatives** favours familiar choices and
+  respects the occasion. Compare calories and satiety separately. Over-target options
+  remain selectable. Apply directly. Separately, three weekly cheat-meal tokens refresh
+  on Monday without rollover and mark deliberate exceptions without changing intake.
+- Global Undo and Redo cover every user edit for the current session. Undo restores
+  a complete action, including bulk assignments. Reset clears one selected override.
+  Closing the app drops both stacks and retains saved edits.
+- Wrapped explains changes against prior periods and configured goals. Use observed
+  scale changes and imported activity as context. Exercise never increases the food
+  allowance or reduces reported intake anywhere. Missing observations stay missing.
+  Ground commentary in verified figures and distinguish plausible explanations from facts.
+- FoodUs owns rating resolution, token balances, calorie calculations and edits. If AI
+  helps select alternatives or explain findings, validate its references and numbers.
+  It cannot substitute its own ratings or change personal values.
 
 ### Domain Model (shared vocabulary)
 
@@ -664,6 +693,14 @@ Revisit authentication and transport protection before wider distribution. Codex
 the sole Windows client. Test concurrency with independent Codex sessions.
 
 ### Existing data boundaries
+
+- **Reflection (planned).** Prefer local, permissioned app reads. Keep ratings, location,
+  diary and health records private. The scan, OCR and relay permissions below do not
+  authorize disclosure to a map service or remote model. Resolve any proposed outgoing
+  fields, recipient, user action and protection before enabling such a path. No new
+  cloud diary or health relay. Keep competitor evidence, local-data HTML and private
+  annotations outside this checkout, including ignored directories. Only FoodUs-owned
+  decisions and safe, synthetic regression cases belong here.
 
 - All user data is stored locally in Room (SQLite) and DataStore on the device. No account, no
   cloud sync, no telemetry, no ads. (Once Milestone 3 lands, the relay additionally holds

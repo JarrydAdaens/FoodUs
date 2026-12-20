@@ -38,6 +38,8 @@ issues encountered while extracting the owner's food data into `jarryd/working-d
 | 11 | [Safety-number key verification](#story-11) | Feature | Low | — | — | — | *unscheduled* | Backlog |
 | 12 | [Friend bios in the expanded friend row](#story-12) | Feature | Low | — | — | — | *unscheduled* | Backlog |
 | 13 | [Push transport for the relay](#story-13) | Feature | Low | — | — | — | *unscheduled* | Backlog |
+| 15 | [Minimum satiety filter](#story-15) | Feature | Low | — | — | — | *unscheduled* | Backlog |
+| 16 | [Investigate meal alternative preview](#story-16) | Research | Low | — | — | — | *unscheduled* | Backlog |
 
 Stories 5-9 were adopted on 2026-07-25 by the Milestone 2 Story 12 upstream issue triage
 (see the [Upstream Issue Triage](#upstream-issue-triage-2026-07-25) section below).
@@ -408,6 +410,28 @@ privacy decision about the push provider.
 - Complexity: —
 - Effort: —
 - Risk: —
+
+---
+
+<a id="story-15"></a>
+
+### Story: Minimum satiety filter
+
+After [Reflection sorting](../milestones/milestone-4.md#story-8), optionally narrow results
+to a minimum effective star rating. A three-star filter should retain personal threes and
+exclude calculated threes overridden to zero, including when browsing without a query.
+Low priority per the [addendum, §14.1](../dictations-tier-0/2026-12-20_addendum_reflection.md).
+
+---
+
+<a id="story-16"></a>
+
+### Story: Investigate meal alternative preview
+
+If [direct replacement and Undo](../milestones/milestone-4.md#story-15) prove insufficient
+in use, identify where users need more information before applying a swap and recommend
+whether a preview would help. Record the evidence and trade-off before changing the flow.
+Low priority per the [addendum, §14.1](../dictations-tier-0/2026-12-20_addendum_reflection.md).
 
 ---
 

@@ -2,7 +2,7 @@
 name: agenticworkflow
 description: FoodUs context ownership, conditional routing, and delivery continuity.
 metadata:
-  version: "4.0"
+  version: "4.1"
   owner: "Jarryd Adaens"
   repo: "FoodUs (fork of maksimowiczm/FoodYou)"
 ---
@@ -26,6 +26,12 @@ FoodUs is backlog-informed and milestone-centric. This file and Design are the t
 The backlog is an unscheduled Story pool, informally Milestone -1, rather than another tier. Keep populated records, stable IDs, and historical paths. A new accepted decision belongs in its maintained owner; a raw dictation or old plan does not silently override it.
 
 ## Work routing
+
+[Milestone X](milestones/milestone-x.md) holds ideas worth remembering without a
+delivery decision. Add a short entry with the next stable X ID. Only explicit selection
+moves an idea to the [backlog](backlog/backlog-1.md) as unscheduled work or to a
+delivery milestone as a Story. Retain the original ID and link to its new owner.
+X has no delivery queue, completion target or version contribution.
 
 | Work | Read and update |
 | --- | --- |
