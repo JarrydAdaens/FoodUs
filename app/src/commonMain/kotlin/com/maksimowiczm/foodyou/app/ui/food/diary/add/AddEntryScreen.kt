@@ -9,6 +9,7 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CallSplit
@@ -222,6 +224,10 @@ private fun AddEntryScreen(
             )
         }
 
+    val smallActionHeight = 48.dp
+    val saveHeight = smallActionHeight * 2
+    val actionGap = 8.dp
+    val smallAction = Modifier.fillMaxWidth().height(smallActionHeight)
     val fab =
         @Composable {
             Column(
@@ -234,9 +240,8 @@ private fun AddEntryScreen(
                                     food is ProductModel && food.factBasis==com.maksimowiczm.foodyou.common.domain.food.ProductFactBasis.METRIC_100) &&
                                 (food !is RecipeModel || food.isValid),
                         alignment = Alignment.BottomEnd,
-                    )).uiName("AddEntryScreen.Column.1", "androidx.compose.foundation.layout.Column", uiInspectionSource, "AddEntryScreen"),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                    )).width(IntrinsicSize.Max).uiName("AddEntryScreen.Column.1", "androidx.compose.foundation.layout.Column", uiInspectionSource, "AddEntryScreen"),
+                verticalArrangement = Arrangement.spacedBy(actionGap),
             ) {
                 if (food.canUnpack) {
                     ExtendedFloatingActionButton(
@@ -253,7 +258,7 @@ private fun AddEntryScreen(
                         },
                         text = { Text(stringResource(Res.string.action_unpack), modifier = Modifier.uiName("AddEntryScreen.Text.2", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen")) },
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.uiName("AddEntryScreen.ExtendedFloatingActionButton.1", "androidx.compose.material3.ExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen")
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer, modifier = smallAction.uiName("AddEntryScreen.ExtendedFloatingActionButton.1", "androidx.compose.material3.ExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen")
                     )
                 }
                 ExtendedFloatingActionButton(
@@ -271,7 +276,7 @@ private fun AddEntryScreen(
                             modifier = Modifier.uiName("AddEntryScreen.Text.saveAndClose", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"),
                         )
                     },
-                    modifier = Modifier.height(48.dp).uiName("AddEntryScreen.ExtendedFloatingActionButton.saveAndClose", "androidx.compose.material3.ExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen"),
+                    modifier = smallAction.uiName("AddEntryScreen.ExtendedFloatingActionButton.saveAndClose", "androidx.compose.material3.ExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen"),
                 )
                 LargeExtendedFloatingActionButton(
                     onClick = { if (state.isValid) onAdd(false) },
@@ -282,7 +287,7 @@ private fun AddEntryScreen(
                             modifier = (Modifier.size(FloatingActionButtonDefaults.LargeIconSize)).uiName("AddEntryScreen.Icon.2", "androidx.compose.material3.Icon", uiInspectionSource, "AddEntryScreen"),
                         )
                     },
-                    text = { Text(stringResource(Res.string.action_save), modifier = Modifier.uiName("AddEntryScreen.Text.3", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen")) }, modifier = Modifier.uiName("AddEntryScreen.LargeExtendedFloatingActionButton.1", "androidx.compose.material3.LargeExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen")
+                    text = { Text(stringResource(Res.string.action_save), modifier = Modifier.uiName("AddEntryScreen.Text.3", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen")) }, modifier = Modifier.fillMaxWidth().height(saveHeight).uiName("AddEntryScreen.LargeExtendedFloatingActionButton.1", "androidx.compose.material3.LargeExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen")
                 )
             }
         }
@@ -294,7 +299,7 @@ private fun AddEntryScreen(
                     .imePadding()).uiName("AddEntryScreen.LazyColumn.1", "androidx.compose.foundation.lazy.LazyColumn", uiInspectionSource, "AddEntryScreen"),
             contentPadding =
                 paddingValues.add(vertical = 8.dp).add(
-                    bottom = 96.dp + 8.dp + 48.dp + 24.dp + (if (food.canUnpack) 56.dp + 8.dp else 0.dp)
+                    bottom = saveHeight + (smallActionHeight + actionGap) * (if (food.canUnpack) 2 else 1) + 24.dp
                 ),
         ) {
             item {

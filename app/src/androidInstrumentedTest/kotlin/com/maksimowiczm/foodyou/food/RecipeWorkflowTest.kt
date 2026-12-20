@@ -1,6 +1,7 @@
 package com.maksimowiczm.foodyou.food
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
@@ -137,6 +138,7 @@ class RecipeWorkflowTest {
         assertEquals(captured,entries().single())
         searchRecipe()
         setAmount("2")
+        assertEntryButtonSizes()
         click(Res.string.action_unpack)
         driver.findText("Synthetic Recipe hub")
         val after = entries()
@@ -256,6 +258,21 @@ class RecipeWorkflowTest {
     }
     private fun label(resource: StringResource) = driver.label(resource)
     private fun click(resource: StringResource) = driver.clickText(label(resource))
+    private fun assertEntryButtonSizes() {
+        fun bounds(resource: StringResource): Rect {
+            val button = ancestors(driver.findText(label(resource))).first { it.isClickable }
+            return Rect().also { button.getBoundsInScreen(it) }
+        }
+        driver.await("Equal action widths and 1:1:2 heights") {
+            val unpack = bounds(Res.string.action_unpack)
+            val close = bounds(Res.string.action_save_and_close)
+            val save = bounds(Res.string.action_save)
+            unpack.width() == close.width() && close.width() == save.width() &&
+                unpack.height() == close.height() &&
+                kotlin.math.abs(save.height() - 2 * close.height()) <= 1
+        }
+    }
+
     private fun amountField(): AccessibilityNodeInfo {
         val labelNode = driver.findText(label(Res.string.measurement_amount))
         return requireNotNull(ancestors(labelNode).firstOrNull { it.isEditable }) {
