@@ -308,6 +308,41 @@ class PhoneSessionRegressionTest {
         } finally { withContext(Dispatchers.Main) { model?.viewModelScope?.cancel() }; db.close() }
     }
 
+    @Test fun bottomTabTapsReturnToRootWithoutSaving() = withWindows {
+        launchActivity<DeveloperActivity>().use { scenario ->
+            scenario.onActivity { activity ->
+                decor = activity.window.decorView
+                activity.setContent { FoodYouTheme { FoodUsAppShell({}) } }
+            }
+            driver.findText(label(Res.string.action_go_to_settings))
+            click(Res.string.food_entry_add)
+            click(Res.string.food_entry_ai)
+            driver.findText(label(Res.string.label_ai_scan_hint))
+            click(Res.string.tab_log)
+            driver.findText(label(Res.string.action_go_to_settings))
+
+            click(Res.string.food_entry_add)
+            driver.findText(label(Res.string.food_entry_search))
+            click(Res.string.tab_groups)
+            driver.findText(label(Res.string.headline_my_profile))
+            click(Res.string.tab_log)
+            driver.findText(label(Res.string.action_go_to_settings))
+
+            click(Res.string.tab_notifications)
+            click(Res.string.action_show_notification_history)
+            driver.findText(label(Res.string.action_hide_notification_history))
+            // The toolbar and the selected tab have the same label.
+            val title = label(Res.string.tab_notifications)
+            val selectedTab = driver.descendants(requireNotNull(root())).first { node ->
+                node.isSelected && node.isClickable && driver.descendants(node).any {
+                    it.contentDescription?.toString() == title || it.text?.toString() == title
+                }
+            }
+            assertTrue(selectedTab.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
+            driver.findText(label(Res.string.action_show_notification_history))
+        }
+    }
+
     @Test fun shellQuickEntryTabsSelectedSlotSettingsAndLibraryPersistence() {
         emulatorOnly(); prepareSyntheticLibraryHost()
         val koin = GlobalContext.get()

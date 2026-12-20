@@ -33,21 +33,20 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationEventHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.maksimowiczm.foodyou.app.navigation.FoodYouAppNavHost
+import com.maksimowiczm.foodyou.app.navigation.Home
 import com.maksimowiczm.foodyou.app.ui.groups.GroupsScreen
 import com.maksimowiczm.foodyou.app.ui.notifications.NotificationsScreen
 import foodyou.app.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Fork-owned root shell: a bottom navigation bar over three tabs. The [ShellTab.Log] tab hosts the
- * unmodified upstream navigation graph, so switching tabs must not disturb its back stack — hence
- * the [rememberSaveableStateHolder] wrapping each tab's content.
- */
+/** Explicit tab taps return to the tab root. System Back and Add food retain their own behaviour. */
 @Composable
 fun FoodUsAppShell(onDatabaseBackup: () -> Unit, modifier: Modifier = Modifier) {
     var selectedTabOrdinal by rememberSaveable { mutableIntStateOf(ShellTab.Log.ordinal) }
     val selectedTab = ShellTab.entries[selectedTabOrdinal]
     val stateHolder = rememberSaveableStateHolder()
+    var secondaryVisit by rememberSaveable { mutableIntStateOf(0) }
+    var returnToLogRoot by rememberSaveable { mutableStateOf(false) }
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
     val settingsOpen = remember(entry) { navController.isInSettingsFlow() }
@@ -75,12 +74,18 @@ fun FoodUsAppShell(onDatabaseBackup: () -> Unit, modifier: Modifier = Modifier) 
 
                     NavigationBarItem(
                         selected = tab == selectedTab,
-                        onClick = { selectedTabOrdinal = tab.ordinal },
+                        onClick = {
+                            quickAddRequest = null
+                            returnToLogRoot = tab == ShellTab.Log
+                            if (tab != ShellTab.Log) secondaryVisit++
+                            selectedTabOrdinal = tab.ordinal
+                        },
                         icon = { Icon(imageVector = tab.icon, contentDescription = label, modifier = Modifier.uiName("FoodUsAppShell.Icon.1", "androidx.compose.material3.Icon", uiInspectionSource, "FoodUsAppShell")) },
                         label = { Text(text = label, modifier = Modifier.uiName("FoodUsAppShell.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "FoodUsAppShell")) }, modifier = Modifier.uiName("FoodUsAppShell.NavigationBarItem.1", "androidx.compose.material3.NavigationBarItem", uiInspectionSource, "FoodUsAppShell")
                     )
                 }
                 NavigationBarItem(selected = false, onClick = {
+                    returnToLogRoot = false
                     quickAddRequest = clock.now().toString()
                     selectedTabOrdinal = ShellTab.Log.ordinal
                 }, icon = { Icon(Icons.Filled.Add, stringResource(Res.string.food_entry_add), modifier = Modifier.uiName("FoodUsAppShell.Icon.phone2", "androidx.compose.material3.Icon", uiInspectionSource, "FoodUsAppShell")) },
@@ -95,11 +100,22 @@ fun FoodUsAppShell(onDatabaseBackup: () -> Unit, modifier: Modifier = Modifier) 
                     .padding(bottom = paddingValues.calculateBottomPadding())
                     .consumeWindowInsets(paddingValues)).uiName("FoodUsAppShell.Box.1", "androidx.compose.foundation.layout.Box", uiInspectionSource, "FoodUsAppShell")
         ) {
-            stateHolder.SaveableStateProvider(selectedTab.name) {
-                when (selectedTab) {
-                    ShellTab.Groups -> UiSourceScope(uiInspectionSource.element("FoodUsAppShell.GroupsScreen.1", "com.maksimowiczm.foodyou.app.ui.groups.GroupsScreen", "FoodUsAppShell")) { GroupsScreen() }
-                    ShellTab.Log -> FoodYouAppNavHost(onDatabaseBackup, navController = navController, quickAddRequest = quickAddRequest, onQuickAddHandled = { quickAddRequest = null }, modifier = Modifier.uiName("FoodUsAppShell.FoodYouAppNavHost.1", "com.maksimowiczm.foodyou.app.navigation.FoodYouAppNavHost", uiInspectionSource, "FoodUsAppShell"))
-                    ShellTab.Notifications -> UiSourceScope(uiInspectionSource.element("FoodUsAppShell.NotificationsScreen.1", "com.maksimowiczm.foodyou.app.ui.notifications.NotificationsScreen", "FoodUsAppShell")) { NotificationsScreen() }
+            when (selectedTab) {
+                ShellTab.Log -> stateHolder.SaveableStateProvider(selectedTab.name) {
+                    FoodYouAppNavHost(onDatabaseBackup, navController = navController, quickAddRequest = quickAddRequest, onQuickAddHandled = { quickAddRequest = null }, modifier = Modifier.uiName("FoodUsAppShell.FoodYouAppNavHost.1", "com.maksimowiczm.foodyou.app.navigation.FoodYouAppNavHost", uiInspectionSource, "FoodUsAppShell"))
+                    // Wait until the host has restored its graph, then keep the original diary entry.
+                    if (returnToLogRoot) {
+                        LaunchedEffect(navController) {
+                            navController.popBackStack<Home>(inclusive = false)
+                            returnToLogRoot = false
+                        }
+                    }
+                }
+                ShellTab.Groups -> key(secondaryVisit) {
+                    UiSourceScope(uiInspectionSource.element("FoodUsAppShell.GroupsScreen.1", "com.maksimowiczm.foodyou.app.ui.groups.GroupsScreen", "FoodUsAppShell")) { GroupsScreen() }
+                }
+                ShellTab.Notifications -> key(secondaryVisit) {
+                    UiSourceScope(uiInspectionSource.element("FoodUsAppShell.NotificationsScreen.1", "com.maksimowiczm.foodyou.app.ui.notifications.NotificationsScreen", "FoodUsAppShell")) { NotificationsScreen() }
                 }
             }
         }
