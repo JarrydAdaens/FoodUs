@@ -8,7 +8,7 @@ metadata:
 ---
 # Milestone 4: Reflection
 
-**Not Started** · [Roadmap](../design.md#milestones-index) · [Design](../design.md#reflection) · [20 December 2026 addendum](../dictations-tier-0/2026-12-20_addendum_reflection.md)
+**In Progress** · [Roadmap](../design.md#milestones-index) · [Design](../design.md#reflection) · [20 December 2026 addendum](../dictations-tier-0/2026-12-20_addendum_reflection.md)
 
 ## Intent and completion
 
@@ -45,7 +45,7 @@ whose personal calorie target was redacted. Use the configured target.
 | 8 | Not Started | [Rating controls, display and search](#story-8) | Feature | 4, 5, 6 | Original visuals for exact comparison |
 | 9 | Not Started | [Compare health data routes](#story-9) | Research | — | Authorized device and real source histories |
 | 10 | Not Started | [Local weight and activity import](#story-10) | Feature | 9 | Viable supported history route |
-| 11 | Not Started | [Authentic report evidence](#story-11) | Research | — | Genuine examples for all three products |
+| 11 | Done | [Authentic report evidence](#story-11) | Research | — | Genuine examples for all three products |
 | 12 | Not Started | [Comparable reports and owner selection](#story-12) | Research | 11 | Verified private dataset from 9 or 10 and owner feedback |
 | 13 | Not Started | [Find alternatives on request](#story-13) | Feature | 1, 5 | Permission and map data boundary |
 | 14 | Not Started | [Familiar alternatives and daily projection](#story-14) | Feature | 3, 8, 13 | — |
@@ -183,6 +183,8 @@ Prove accurate coverage against source records. Never claim missing years. Exerc
 <a id="story-11"></a>
 
 ### Story 11: Authentic report evidence
+
+[Verification](../implementation-plans/milestone-4/story-11/plan.md) · [Receipt](../_boss-runs/reflection-sequential/story-11.json)
 
 Privately catalogue genuine report output from MyFitnessPal, Lose It! and MacroFactor. Verify the feature identity from visible evidence. Record source, access date, publication date when available, and exactly which metrics, charts, wording and flow can be seen. Keep originals alongside the catalogue outside this repository. Missing evidence remains a gap. No invented examples or substitute fourth product.
 

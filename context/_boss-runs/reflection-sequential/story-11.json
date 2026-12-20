@@ -1,0 +1,81 @@
+{
+  "checked": {
+    "artifact_identity": "e46283ae4147ba55f3abd26ff158c0dd57cad8519cc211ba84ecdb4faa629ec2",
+    "base": "30b688e2a57b6837f36e01999a31cab191271b48",
+    "diff_identity": "e46283ae4147ba55f3abd26ff158c0dd57cad8519cc211ba84ecdb4faa629ec2",
+    "files": {
+      "context/implementation-plans/milestone-4/story-11/plan.md": {
+        "kind": "file",
+        "sha256": "44b395ac5dedc1e91c805ee51aee67c5d7d22d5b3e36d0aff186d6ed429a2977"
+      }
+    },
+    "head": "30b688e2a57b6837f36e01999a31cab191271b48"
+  },
+  "commit_authority": "Owner requested a local commit per completed Story",
+  "commit_policy": "single",
+  "decisions": [
+    "Documented output accepted under section 9.2. Result-screen visuals incomplete. Private manifest digest recorded in plan."
+  ],
+  "delivery": {
+    "artifact_identity": "66c5eb55b3593974225082cbeb48f6d95a7910efd92e86fd93b8a3b361d9b2ec",
+    "base": "30b688e2a57b6837f36e01999a31cab191271b48",
+    "committed_files": {
+      "context/design.md": {
+        "git_blob": "e9b912dde4817ec60d5b8cbbbecc081a86b6f7d9",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-4/story-11/plan.md": {
+        "git_blob": "4eac8fd13774bf512d9df2361794a740335d575f",
+        "kind": "file"
+      },
+      "context/milestones/milestone-4.md": {
+        "git_blob": "bc1147d08ede2ed18de99a16bc09f55e2e9d2bd5",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "38ce36fa7f1648559308d0b73a829477f00d8410922453a5f9e7596997492810",
+    "files": {
+      "context/design.md": {
+        "kind": "file",
+        "sha256": "9136389831e7e29ab9f1b27a43754db1a3fdc557851de081d5d35286371d346f"
+      },
+      "context/implementation-plans/milestone-4/story-11/plan.md": {
+        "kind": "file",
+        "sha256": "44b395ac5dedc1e91c805ee51aee67c5d7d22d5b3e36d0aff186d6ed429a2977"
+      },
+      "context/milestones/milestone-4.md": {
+        "kind": "file",
+        "sha256": "ad31f7497958a276074a75ccd55a7ef4135a5c3677228bc1aee23a03539ea8bf"
+      }
+    },
+    "head": "30b688e2a57b6837f36e01999a31cab191271b48"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "e46283ae4147ba55f3abd26ff158c0dd57cad8519cc211ba84ecdb4faa629ec2",
+        "command": "Import-Csv SHA256.csv and Get-FileHash -Algorithm SHA256 for each retained file, then verify the manifest and inspect catalogue against section 9.2",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Documented output accepted under section 9.2. Result-screen visuals incomplete. Private manifest digest recorded in plan."
+    ]
+  },
+  "metadata_before": {
+    "context/design.md": {
+      "kind": "file",
+      "sha256": "9136389831e7e29ab9f1b27a43754db1a3fdc557851de081d5d35286371d346f"
+    },
+    "context/milestones/milestone-4.md": {
+      "kind": "file",
+      "sha256": "42580ed7c7909cd58270b00f413a875be46acaac509e796c4c34c11faa1f31fb"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/reflection-sequential/story-11.json",
+  "repo": "D:\\forked-projects\\FoodYou",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-4.md#story-11",
+  "transaction_id": "45978bec9a864970aa4ad2100571c716"
+}
