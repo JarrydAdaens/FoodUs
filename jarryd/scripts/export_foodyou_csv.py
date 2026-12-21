@@ -32,7 +32,6 @@ import csv
 import datetime
 import json
 import re
-import sys
 from pathlib import Path
 
 # The 51 CSV headers, verbatim and in order, from

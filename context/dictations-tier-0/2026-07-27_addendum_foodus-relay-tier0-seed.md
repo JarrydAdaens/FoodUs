@@ -34,7 +34,7 @@ metadata:
 > imposed. This document seeds the **foodus-relay** repository, which gets its own complete
 > agentic-rails setup (design, milestones, stories, laws) as a peer of the FoodUs app repo.
 >
-> Source of authority for feature scope: [FoodUs milestone-3.md](../FoodUs/milestones/milestone-3.md)
+> Source of authority for feature scope: [FoodUs milestone-3.md](../milestones/milestone-3.md)
 > (Stories 4, 5, and the durable relay decisions promoted into the app repo's design.md).
 > This document owns the server-side infrastructure and organisational decisions settled
 > 2026-07-27.

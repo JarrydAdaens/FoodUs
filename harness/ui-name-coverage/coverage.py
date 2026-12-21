@@ -154,7 +154,6 @@ def inventory(source: str, path: str, catalog: dict[str, list[dict]], config: di
     wildcards = {symbol[:-2] for symbol, _ in imports if symbol.endswith('.*')}
     definitions = functions(source, path)
     local_types = set(re.findall(r'\b(?:class|object|interface)\s+(\w+)', code))
-    declarations = {entry['nameStart'] for entry in definitions}
     framework = {name: prefix + '.' + name for prefix, names in config['framework'].items() for name in names}
     surfaces = {name: prefix + '.' + name for prefix, names in config['surfaces'].items() for name in names}
     framework_symbols = set(framework.values())
