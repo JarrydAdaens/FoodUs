@@ -17,7 +17,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -25,10 +26,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maksimowiczm.foodyou.app.ui.home.calendar.CalendarCard
@@ -64,7 +63,6 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     val messages = remember { SnackbarHostState() }
     val failure = stringResource(Res.string.error_history_edit)
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         snackbarHost = { SnackbarHost(messages, modifier = Modifier.uiName("HomeScreen.SnackbarHost.1", "androidx.compose.material3.SnackbarHost", uiInspectionSource, "HomeScreen")) },
         modifier = (modifier).uiName("HomeScreen.Scaffold.1", "androidx.compose.material3.Scaffold", uiInspectionSource, "HomeScreen"),
@@ -105,46 +103,60 @@ fun HomeScreen(
                         )
                     }
                 },
-                scrollBehavior = scrollBehavior, modifier = Modifier.uiName("HomeScreen.TopAppBar.1", "androidx.compose.material3.TopAppBar", uiInspectionSource, "HomeScreen")
+                expandedHeight = 48.dp,
+                modifier = Modifier.uiName("HomeScreen.TopAppBar.1", "androidx.compose.material3.TopAppBar", uiInspectionSource, "HomeScreen")
             )
         },
     ) { paddingValues ->
-        LazyColumn(
-            modifier = (Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)).uiName("HomeScreen.LazyColumn.1", "androidx.compose.foundation.lazy.LazyColumn", uiInspectionSource, "HomeScreen"),
-            contentPadding = paddingValues,
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize().padding(paddingValues)
+                .uiName("HomeScreen.viewport", "androidx.compose.foundation.layout.BoxWithConstraints", uiInspectionSource, "HomeScreen"),
         ) {
-            item {
-                PollsCard(modifier = (Modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp)).uiName("HomeScreen.PollsCard.1", "com.maksimowiczm.foodyou.app.ui.home.poll.PollsCard", uiInspectionSource, "HomeScreen"))
-            }
+            val compact = maxHeight < 480.dp
+            Column(modifier = Modifier.fillMaxSize()
+                .uiName("HomeScreen.header", "androidx.compose.foundation.layout.Column", uiInspectionSource, "HomeScreen")) {
+                order.forEach {
+                    when (it) {
+                        HomeCard.Calendar ->
+                            CalendarCard(
+                                homeState = homeState,
+                                modifier = (Modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp)).uiName("HomeScreen.CalendarCard.1", "com.maksimowiczm.foodyou.app.ui.home.calendar.CalendarCard", uiInspectionSource, "HomeScreen"),
+                            )
 
-            items(order) {
-                when (it) {
-                    HomeCard.Calendar ->
-                        CalendarCard(
-                            homeState = homeState,
-                            modifier = (Modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp)).uiName("HomeScreen.CalendarCard.1", "com.maksimowiczm.foodyou.app.ui.home.calendar.CalendarCard", uiInspectionSource, "HomeScreen"),
-                        )
+                        HomeCard.Goals ->
+                            GoalsCard(
+                                homeState = homeState,
+                                compact = compact,
+                                onClick = onGoalsCardClick,
+                                onLongClick = onGoalsCardLongClick,
+                                modifier = (Modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp)).uiName("HomeScreen.GoalsCard.1", "com.maksimowiczm.foodyou.app.ui.home.goals.GoalsCard", uiInspectionSource, "HomeScreen"),
+                            )
 
-                    HomeCard.Goals ->
-                        GoalsCard(
-                            homeState = homeState,
-                            onClick = onGoalsCardClick,
-                            onLongClick = onGoalsCardLongClick,
-                            modifier = (Modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp)).uiName("HomeScreen.GoalsCard.1", "com.maksimowiczm.foodyou.app.ui.home.goals.GoalsCard", uiInspectionSource, "HomeScreen"),
-                        )
-
-                    HomeCard.DiarySlots ->
-                        DiarySlotsCards(
-                            homeState = homeState,
-                            onAdd = onDiarySlotCardAddClick,
-                            onQuickAdd = onDiarySlotCardQuickAddClick,
-                            onAiScan = onDiarySlotCardAiScanClick,
-                            onFastText = onDiarySlotCardFastTextClick,
-                            onEditEntry = onEditDiaryEntryClick,
-                            onLongClick = onDiarySlotCardLongClick,
-                            contentPadding = PaddingValues(horizontal = 8.dp),
-                            modifier = (Modifier.padding(bottom = 8.dp)).uiName("HomeScreen.DiarySlotsCards.1", "com.maksimowiczm.foodyou.app.ui.home.meals.card.DiarySlotsCards", uiInspectionSource, "HomeScreen"),
-                        )
+                        HomeCard.DiarySlots -> Unit
+                    }
+                }
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxSize()
+                        .uiName("HomeScreen.LazyColumn.1", "androidx.compose.foundation.lazy.LazyColumn", uiInspectionSource, "HomeScreen"),
+                ) {
+                    item {
+                        PollsCard(modifier = (Modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp)).uiName("HomeScreen.PollsCard.1", "com.maksimowiczm.foodyou.app.ui.home.poll.PollsCard", uiInspectionSource, "HomeScreen"))
+                    }
+                    if (HomeCard.DiarySlots in order) {
+                        item {
+                            DiarySlotsCards(
+                                homeState = homeState,
+                                onAdd = onDiarySlotCardAddClick,
+                                onQuickAdd = onDiarySlotCardQuickAddClick,
+                                onAiScan = onDiarySlotCardAiScanClick,
+                                onFastText = onDiarySlotCardFastTextClick,
+                                onEditEntry = onEditDiaryEntryClick,
+                                onLongClick = onDiarySlotCardLongClick,
+                                contentPadding = PaddingValues(horizontal = 8.dp),
+                                modifier = (Modifier.padding(bottom = 8.dp)).uiName("HomeScreen.DiarySlotsCards.1", "com.maksimowiczm.foodyou.app.ui.home.meals.card.DiarySlotsCards", uiInspectionSource, "HomeScreen"),
+                            )
+                        }
+                    }
                 }
             }
         }

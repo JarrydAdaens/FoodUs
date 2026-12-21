@@ -50,13 +50,15 @@ internal class DiarySlotsCardsViewModel(
     val readFailed = MutableStateFlow(false)
     fun retryRead() { readFailed.value = false; refresh.value++ }
 
-    val diarySlotEntries: StateFlow<List<DiarySlotModel>?> =
+    data class Day(val date: LocalDate, val slots: List<DiarySlotModel>)
+
+    val diarySlotEntries: StateFlow<Day?> =
         dateState
             .filterNotNull()
             .flatMapLatest { date ->
                 refresh.flatMapLatest {
                     observeDiarySlotEntriesUseCase.observe(date)
-                        .map<List<DiarySlotEntries>, List<DiarySlotModel>?> { list -> list.map { it.toDiarySlotModel() } }
+                        .map<List<DiarySlotEntries>, Day?> { list -> Day(date, list.map { it.toDiarySlotModel() }) }
                         .catch { readFailed.value = true; emit(null) }
                 }
             }

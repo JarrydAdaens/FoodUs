@@ -36,6 +36,8 @@ fun GoalsCardSettings(
     GoalsCardSettings(
         onBack = onBack,
         expand = expand,
+        remainingFirst = viewModel.remainingFirst.collectAsStateWithLifecycle().value,
+        onRemainingChange = viewModel::setRemainingFirst,
         onShowDetailsChange = viewModel::setExpandGoalsCard,
         onGoalsSettings = onGoalsSettings,
         modifier = (modifier).uiName("GoalsCardSettings.GoalsCardSettings.1", "com.maksimowiczm.foodyou.app.ui.home.goals.GoalsCardSettings", uiInspectionSource, "GoalsCardSettings"),
@@ -48,6 +50,8 @@ private fun GoalsCardSettings(
     onGoalsSettings: () -> Unit,
     onShowDetailsChange: (Boolean) -> Unit,
     expand: Boolean,
+    remainingFirst: Boolean,
+    onRemainingChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -69,6 +73,8 @@ private fun GoalsCardSettings(
             stickyHeader {
                 GoalsCard(
                     expand = expand,
+                    remainingFirst = remainingFirst,
+                    onExpandChange = onShowDetailsChange,
                     energy = 1600,
                     energyGoal = 2000,
                     proteins = 50,
@@ -94,6 +100,21 @@ private fun GoalsCardSettings(
                     },
                     trailingContent = {
                         Switch(checked = expand, onCheckedChange = onShowDetailsChange, modifier = Modifier.uiName("GoalsCardSettings.Switch.1", "androidx.compose.material3.Switch", uiInspectionSource, "GoalsCardSettings"))
+                    },
+                )
+            }
+
+            item {
+                ListItem(
+                    headlineContent = {
+                        Text(stringResource(Res.string.action_remaining_energy_first),
+                            modifier = Modifier.uiName("GoalsCardSettings.remainingLabel", "androidx.compose.material3.Text", uiInspectionSource, "GoalsCardSettings"))
+                    },
+                    modifier = Modifier.clickable { onRemainingChange(!remainingFirst) }
+                        .uiName("GoalsCardSettings.remaining", "androidx.compose.material3.ListItem", uiInspectionSource, "GoalsCardSettings"),
+                    trailingContent = {
+                        Switch(checked = remainingFirst, onCheckedChange = onRemainingChange,
+                            modifier = Modifier.uiName("GoalsCardSettings.remainingSwitch", "androidx.compose.material3.Switch", uiInspectionSource, "GoalsCardSettings"))
                     },
                 )
             }

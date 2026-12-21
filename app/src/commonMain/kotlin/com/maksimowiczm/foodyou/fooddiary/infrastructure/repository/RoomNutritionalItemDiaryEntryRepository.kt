@@ -228,7 +228,7 @@ internal class RoomNutritionalItemDiaryEntryRepository(
         }
 
     // A writer must never wait for a missing snapshot to appear on an observation flow.
-    private suspend fun readSnapshot(
+    internal suspend fun readSnapshot(
         productId: Long?,
         recipeId: Long?,
         ancestors: Set<Long> = emptySet(),

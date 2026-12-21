@@ -883,4 +883,9 @@
     <string name="action_save_selected_foods">Save Selected Foods</string>
     <string name="food_entry_date_time">Logging date and time</string>
     <string name="quick_add_page">Food %1$d of %2$d</string>
+    <string name="action_remaining_energy_first">Show remaining calories first</string>
+    <string name="action_expand_macros">Expand macronutrients</string>
+    <string name="action_collapse_macros">Collapse macronutrients</string>
+    <string name="goal_energy_left">%1$s left</string>
+    <string name="goal_energy_over">%1$s over</string>
 </resources>

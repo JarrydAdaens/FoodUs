@@ -38,7 +38,12 @@ data class NutritionalItemDiaryEntry(
      * measurement.
      */
     override val nutritionFacts: NutritionFacts by lazy {
-        if (food is ProductSnapshot && food.factBasis == com.maksimowiczm.foodyou.common.domain.food.ProductFactBasis.METRIC_100) weight?.let { food.nutritionFacts * (it / 100.0) } ?: NutritionFacts()
-        else food.nutritionFor(measurement) ?: NutritionFacts()
+        food.diaryNutrition(measurement)
     }
 }
+
+// Legacy metric entries can predate strict liquid/solid unit validation.
+internal fun NutritionalItemSnapshot.diaryNutrition(measurement: Measurement): NutritionFacts =
+    if (this is ProductSnapshot && factBasis == com.maksimowiczm.foodyou.common.domain.food.ProductFactBasis.METRIC_100)
+        weight(measurement)?.let { nutritionFacts * (it / 100.0) } ?: NutritionFacts()
+    else nutritionFor(measurement) ?: NutritionFacts()

@@ -9,16 +9,18 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 
+data class ManualDailyEnergy(val day: Long, val kcal: Double)
+
 @Dao
 abstract class MeasurementDao {
-    @Query(
-        """
-        SELECT epochDay FROM Measurement WHERE epochDay BETWEEN :first AND :last
-        UNION
-        SELECT dateEpochDay FROM ManualDiaryEntry WHERE dateEpochDay BETWEEN :first AND :last
-        """
-    )
-    abstract fun observeLoggedDays(first: Long, last: Long): Flow<List<Long>>
+    @Query("SELECT * FROM Measurement WHERE epochDay BETWEEN :first AND :last")
+    abstract suspend fun calendarEntries(first: Long, last: Long): List<MeasurementEntity>
+
+    @Query("""
+        SELECT dateEpochDay AS day, TOTAL(energy) AS kcal FROM ManualDiaryEntry
+        WHERE dateEpochDay BETWEEN :first AND :last GROUP BY dateEpochDay
+    """)
+    abstract suspend fun calendarManualTotals(first: Long, last: Long): List<ManualDailyEnergy>
 
     @Query("SELECT * FROM Measurement WHERE mealId = :slot AND epochDay = :day")
     abstract suspend fun entries(slot: Long, day: Long): List<MeasurementEntity>

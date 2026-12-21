@@ -1,5 +1,7 @@
 package com.maksimowiczm.foodyou.app.ui.home.calendar
 
+import com.maksimowiczm.foodyou.app.ui.home.goals.colorOn
+import com.maksimowiczm.foodyou.goals.domain.entity.EnergyBand
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -159,14 +161,14 @@ private fun DiaryMonths(state: DatePickerState, today: LocalDate, modifier: Modi
                 val logged = loggedDays(grid.start, grid.end)
                 Column(modifier = Modifier.fillMaxSize().uiName("DiaryMonths.Column.2", "androidx.compose.foundation.layout.Column", source, "DiaryMonths")) {
                     grid.weeks.forEach { week ->
-                        val complete = week.fullyLogged(logged)
+                        val complete = week.fullyLogged(logged.keys)
                         val tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                         Row(modifier = Modifier.fillMaxWidth().height(48.dp)
                             .then(if (complete) Modifier.background(tint, MaterialTheme.shapes.medium) else Modifier)
                             .uiName("DiaryMonths.Row.3", "androidx.compose.foundation.layout.Row", source, "DiaryMonths")) {
                             week.forEach { day ->
                                 if (grid.containsDay(day)) {
-                                    DiaryDay(day, state, day == today, day in logged, complete,
+                                    DiaryDay(day, state, day == today, logged[day], complete,
                                         modifier = Modifier.weight(1f).uiName("DiaryMonths.DiaryDay.1", "com.maksimowiczm.foodyou.app.ui.home.calendar.DiaryDay", source, "DiaryMonths"))
                                 } else {
                                     Spacer(Modifier.weight(1f))
@@ -185,7 +187,7 @@ private fun DiaryDay(
     day: LocalDate,
     state: DatePickerState,
     today: Boolean,
-    logged: Boolean,
+    band: EnergyBand?,
     complete: Boolean,
     modifier: Modifier,
 ) {
@@ -193,11 +195,12 @@ private fun DiaryDay(
     val isSelected = millis == state.selectedDateMillis
     val enabled = state.selectableDates.isSelectableDate(millis)
     val colors = MaterialTheme.colorScheme
-    val dot = if (isSelected) colors.onPrimary else colors.primary
+    val fallback = if (isSelected) colors.onPrimary else colors.primary
+    val dot = band?.colorOn(if (isSelected) colors.primary else colors.surface, fallback) ?: fallback
     val label = LocalDateFormatter.current.formatDate(day)
     val status = when {
         complete -> stringResource(Res.string.calendar_week_logged)
-        logged -> stringResource(Res.string.calendar_logged)
+        band != null -> stringResource(Res.string.calendar_logged)
         else -> null
     }
     Box(
@@ -218,7 +221,7 @@ private fun DiaryDay(
         }
         Box(
             modifier = Modifier.size(40.dp).then(decoration).drawBehind {
-                if (logged) drawCircle(dot, 2.5.dp.toPx(), Offset(center.x, center.y + 13.dp.toPx()))
+                if (band != null) drawCircle(dot, 2.5.dp.toPx(), Offset(center.x, center.y + 13.dp.toPx()))
             }.uiName("DiaryDay.Box.2", "androidx.compose.foundation.layout.Box", source, "DiaryDay"),
             contentAlignment = Alignment.Center,
         ) {

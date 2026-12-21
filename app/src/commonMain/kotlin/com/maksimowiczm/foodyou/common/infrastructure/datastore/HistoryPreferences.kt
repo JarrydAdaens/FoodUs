@@ -60,7 +60,7 @@ internal class HistoryPreferences(
             "fooddiary:meals_preferences:ignore_all_day_meals",
             "food:selected_search_sources", "food:use_australian_food_composition_database",
             "food:use_open_food_facts", "food:use_usda",
-            "settings:energyFormat", "settings:expandGoalCard", "settings:graphStyle",
+            "settings:energyFormat", "settings:expandGoalCard", "settings:remainingEnergyFirst", "settings:graphStyle",
             "settings:homeCardOrder", "settings:librarySortOrder", "settings:nutrientsOrder",
             "settings:showTranslationWarning", "settings:weekLayout", "settings:hidePreviewDialog",
             "settings:uiNameBarEnabled", "settings:uiNameBarIncludeHierarchy",

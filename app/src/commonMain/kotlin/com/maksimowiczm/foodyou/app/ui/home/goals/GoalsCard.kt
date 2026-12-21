@@ -3,6 +3,13 @@ package com.maksimowiczm.foodyou.app.ui.home.goals
 import com.maksimowiczm.foodyou.app.ui.developer.inspection.UiSourceFile
 import com.maksimowiczm.foodyou.app.ui.developer.inspection.uiName
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import com.maksimowiczm.foodyou.goals.domain.entity.EnergyBand
+import com.maksimowiczm.foodyou.goals.domain.entity.energyBand
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -55,6 +62,7 @@ internal fun GoalsCard(
     onClick: (epochDay: Long) -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
     viewModel: GoalsViewModel = koinViewModel(),
 ) {
     LaunchedEffect(homeState.selectedDate) { viewModel.setDate(homeState.selectedDate) }
@@ -70,7 +78,7 @@ internal fun GoalsCard(
                 TextButton(onClick = viewModel::retryRead, modifier = Modifier.uiName("GoalsCard.TextButton.1", "androidx.compose.material3.TextButton", uiInspectionSource, "GoalsCard")) { Text(stringResource(Res.string.meals_retry), modifier = Modifier.uiName("GoalsCard.Text.2", "androidx.compose.material3.Text", uiInspectionSource, "GoalsCard")) }
             }
         }
-    } else if (model == null) {
+    } else if (model == null || model.date != homeState.selectedDate) {
         GoalsCardSkeleton(
             shimmer = homeState.shimmer,
             expand = expand,
@@ -81,6 +89,10 @@ internal fun GoalsCard(
     } else {
         GoalsCard(
             expand = expand,
+            remainingFirst = viewModel.remainingFirst.collectAsStateWithLifecycle().value,
+            compact = compact,
+            band = model.band,
+            onExpandChange = viewModel::setExpandGoalsCard,
             energy = model.energy,
             energyGoal = model.energyGoal,
             proteins = model.proteins,
@@ -107,6 +119,10 @@ internal fun GoalsCard(
     carbohydratesGoal: Int,
     fats: Int,
     fatsGoal: Int,
+    remainingFirst: Boolean,
+    onExpandChange: (Boolean) -> Unit,
+    compact: Boolean = false,
+    band: EnergyBand = energyBand(energy.toDouble(), energyGoal.toDouble()),
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -133,8 +149,12 @@ internal fun GoalsCard(
             .value
 
     FoodYouHomeCard(modifier = (modifier).uiName("GoalsCard.FoodYouHomeCard.2", "com.maksimowiczm.foodyou.app.ui.home.shared.FoodYouHomeCard", uiInspectionSource, "GoalsCard"), onClick = onClick, onLongClick = onLongClick) {
-        Column(modifier = (Modifier.padding(16.dp)).uiName("GoalsCard.Column.2", "androidx.compose.foundation.layout.Column", uiInspectionSource, "GoalsCard")) {
+        Column(modifier = (Modifier.padding(horizontal = 12.dp, vertical = 8.dp)).uiName("GoalsCard.Column.2", "androidx.compose.foundation.layout.Column", uiInspectionSource, "GoalsCard")) {
             GoalsCardContent(
+                expand = expand,
+                remainingFirst = remainingFirst,
+                onExpandChange = onExpandChange,
+                band = band,
                 energy = energy,
                 energyGoal = energyGoal,
                 proteins = proteins,
@@ -152,9 +172,10 @@ internal fun GoalsCard(
                 exit = shrinkVertically(), modifier = Modifier.uiName("GoalsCard.AnimatedVisibility.1", "androidx.compose.animation.AnimatedVisibility", uiInspectionSource, "GoalsCard")
             ) {
                 Column (modifier = Modifier.uiName("GoalsCard.Column.3", "androidx.compose.foundation.layout.Column", uiInspectionSource, "GoalsCard")) {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(4.dp))
 
                     ExpandedCardContent(
+                        compact = compact,
                         proteinsGrams = proteins,
                         proteinsGoalGrams = proteinsGoal,
                         carbohydratesGrams = carbohydrates,
@@ -171,6 +192,10 @@ internal fun GoalsCard(
 
 @Composable
 private fun GoalsCardContent(
+    expand: Boolean,
+    remainingFirst: Boolean,
+    onExpandChange: (Boolean) -> Unit,
+    band: EnergyBand,
     energy: Int,
     energyGoal: Int,
     proteins: Int,
@@ -188,68 +213,40 @@ private fun GoalsCardContent(
 
     val typography = MaterialTheme.typography
     val colorScheme = MaterialTheme.colorScheme
-    val outlineColor = MaterialTheme.colorScheme.outline
-
-    val caloriesString = buildAnnotatedString {
-        withStyle(
-            typography.headlineLargeEmphasized
-                .merge(
-                    color =
-                        when {
-                            energy < energyGoal -> colorScheme.onSurface
-                            energy == energyGoal -> colorScheme.onSurface
-                            else -> colorScheme.error
-                        }
-                )
-                .toSpanStyle()
-        ) {
-            append(energyFormatter.formatEnergy(energy, withSuffix = false))
-            append(" ")
-        }
-        withStyle(typography.bodyMedium.merge(outlineColor).toSpanStyle()) {
-            val energyGoal = energyFormatter.formatEnergy(energyGoal)
-            append("/ $energyGoal")
-        }
+    val consumed = energyFormatter.formatEnergy(energy, withSuffix = false) +
+        " / " + energyFormatter.formatEnergy(energyGoal)
+    val left = energyGoal - energy
+    val balance = when {
+        left > 0 -> stringResource(Res.string.goal_energy_left, energyFormatter.formatEnergy(left))
+        left < 0 -> stringResource(Res.string.goal_energy_over, energyFormatter.formatEnergy(-left))
+        else -> stringResource(Res.string.positive_goal_reached)
     }
-
-    val left = remember(energy, energyGoal) { energyGoal - energy }
+    val tint = band.colorOn(colorScheme.surfaceContainerLow, colorScheme.onSurface)
 
     Row(
-        modifier = (modifier).uiName("GoalsCardContent.Row.1", "androidx.compose.foundation.layout.Row", uiInspectionSource, "GoalsCardContent"),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = modifier.uiName("GoalsCardContent.Row.1", "androidx.compose.foundation.layout.Row", uiInspectionSource, "GoalsCardContent"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.uiName("GoalsCardContent.Column.1", "androidx.compose.foundation.layout.Column", uiInspectionSource, "GoalsCardContent")) {
-            Text(text = caloriesString, style = typography.headlineLargeEmphasized, modifier = Modifier.uiName("app.ui.home.goals.GoalsCardContent.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "GoalsCardContent"))
-
-            when {
-                left > 0 ->
-                    Text(
-                        text = energyFormatter.energyLeft(left),
-                        color = MaterialTheme.colorScheme.outline,
-                        style = MaterialTheme.typography.bodyMediumEmphasized, modifier = Modifier.uiName("GoalsCardContent.Text.2", "androidx.compose.material3.Text", uiInspectionSource, "GoalsCardContent")
-                    )
-
-                left == 0 ->
-                    Text(
-                        text = stringResource(Res.string.positive_goal_reached),
-                        color = MaterialTheme.colorScheme.outline,
-                        style = MaterialTheme.typography.bodyMediumEmphasized, modifier = Modifier.uiName("GoalsCardContent.Text.3", "androidx.compose.material3.Text", uiInspectionSource, "GoalsCardContent")
-                    )
-
-                else ->
-                    Text(
-                        text = energyFormatter.energyExceeded(-left),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMediumEmphasized, modifier = Modifier.uiName("GoalsCardContent.Text.4", "androidx.compose.material3.Text", uiInspectionSource, "GoalsCardContent")
-                    )
-            }
+        Column(modifier = Modifier.weight(1f).uiName("GoalsCardContent.Column.1", "androidx.compose.foundation.layout.Column", uiInspectionSource, "GoalsCardContent")) {
+            Text(
+                text = if (remainingFirst) balance else consumed,
+                style = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f)
+                    typography.titleMediumEmphasized else typography.titleLargeEmphasized,
+                color = tint,
+                modifier = Modifier.uiName("app.ui.home.goals.GoalsCardContent.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "GoalsCardContent"),
+            )
+            Text(
+                text = if (remainingFirst) consumed else balance,
+                style = typography.bodyMediumEmphasized,
+                color = if (remainingFirst) tint else colorScheme.onSurfaceVariant,
+                modifier = Modifier.uiName("GoalsCardContent.Text.2", "androidx.compose.material3.Text", uiInspectionSource, "GoalsCardContent"),
+            )
         }
 
         when (graphStyle) {
             GraphStyle.Bar ->
                 Row(
-                    modifier = (Modifier.height(64.dp)).uiName("GoalsCardContent.Row.2", "androidx.compose.foundation.layout.Row", uiInspectionSource, "GoalsCardContent"),
+                    modifier = (Modifier.height(56.dp)).uiName("GoalsCardContent.Row.2", "androidx.compose.foundation.layout.Row", uiInspectionSource, "GoalsCardContent"),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     nutrientsOrder.forEach { field ->
@@ -320,6 +317,16 @@ private fun GoalsCardContent(
                 MacroPieChart(slices = slices, modifier = Modifier.uiName("GoalsCardContent.MacroPieChart.1", "com.maksimowiczm.foodyou.app.ui.home.goals.MacroPieChart", uiInspectionSource, "GoalsCardContent"))
             }
         }
+        IconButton(
+            onClick = { onExpandChange(!expand) },
+            modifier = Modifier.uiName("GoalsCardContent.toggle", "androidx.compose.material3.IconButton", uiInspectionSource, "GoalsCardContent"),
+        ) {
+            Icon(
+                imageVector = if (expand) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                contentDescription = stringResource(if (expand) Res.string.action_collapse_macros else Res.string.action_expand_macros),
+                modifier = Modifier.uiName("GoalsCardContent.chevron", "androidx.compose.material3.Icon", uiInspectionSource, "GoalsCardContent"),
+            )
+        }
     }
 }
 
@@ -346,7 +353,7 @@ private fun MacroBar(
                     )
                 )
                 .fillMaxHeight()
-                .width(24.dp)).uiName("MacroBar.Canvas.1", "androidx.compose.foundation.Canvas", uiInspectionSource, "MacroBar")
+                .width(18.dp)).uiName("MacroBar.Canvas.1", "androidx.compose.foundation.Canvas", uiInspectionSource, "MacroBar")
     ) {
         if (overflowFraction > 0f) {
             val barHeight = 1 - overflowFraction
@@ -378,6 +385,7 @@ private fun MacroBar(
 
 @Composable
 private fun ExpandedCardContent(
+    compact: Boolean,
     proteinsGrams: Int,
     proteinsGoalGrams: Int,
     carbohydratesGrams: Int,
@@ -392,6 +400,30 @@ private fun ExpandedCardContent(
     val nutrientsOrder = LocalNutrientsOrder.current
     val gramShort = stringResource(Res.string.unit_gram_short)
 
+    if (compact) {
+        Row(modifier = modifier.uiName("ExpandedCardContent.compact", "androidx.compose.foundation.layout.Row", uiInspectionSource, "ExpandedCardContent")) {
+            nutrientsOrder.forEach { nutrient ->
+                val (label, value, color) = when (nutrient) {
+                    NutrientsOrder.Proteins -> Triple(Res.string.nutriment_proteins_short,
+                        "$proteinsGrams/$proteinsGoalGrams", nutrientsPalette.proteinsOnSurfaceContainer)
+                    NutrientsOrder.Fats -> Triple(Res.string.nutriment_fats_short,
+                        "$fatsGrams/$fatsGoalGrams", nutrientsPalette.fatsOnSurfaceContainer)
+                    NutrientsOrder.Carbohydrates -> Triple(Res.string.nutriment_carbohydrates_short,
+                        "$carbohydratesGrams/$carbohydratesGoalGrams", nutrientsPalette.carbohydratesOnSurfaceContainer)
+                    else -> return@forEach
+                }
+                Text(
+                    text = stringResource(label) + "\n$value $gramShort",
+                    style = typography.labelMedium,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    color = color,
+                    modifier = Modifier.weight(1f).uiName("ExpandedCardContent.compactValue", "androidx.compose.material3.Text", uiInspectionSource, "ExpandedCardContent"),
+                )
+            }
+        }
+        return
+    }
+
     val proteinsString = buildAnnotatedString {
         val color =
             if (proteinsGrams > proteinsGoalGrams) {
@@ -400,7 +432,7 @@ private fun ExpandedCardContent(
                 nutrientsPalette.proteinsOnSurfaceContainer
             }
 
-        withStyle(typography.headlineSmall.merge(color).toSpanStyle()) {
+        withStyle(typography.titleMedium.merge(color).toSpanStyle()) {
             append(" $proteinsGrams ")
         }
         withStyle(typography.bodyMedium.merge(colorScheme.outline).toSpanStyle()) {
@@ -416,7 +448,7 @@ private fun ExpandedCardContent(
                 nutrientsPalette.carbohydratesOnSurfaceContainer
             }
 
-        withStyle(typography.headlineSmall.merge(color).toSpanStyle()) {
+        withStyle(typography.titleMedium.merge(color).toSpanStyle()) {
             append(" $carbohydratesGrams ")
         }
         withStyle(typography.bodyMedium.merge(colorScheme.outline).toSpanStyle()) {
@@ -432,7 +464,7 @@ private fun ExpandedCardContent(
                 nutrientsPalette.fatsOnSurfaceContainer
             }
 
-        withStyle(typography.headlineSmall.merge(color).toSpanStyle()) { append(" $fatsGrams ") }
+        withStyle(typography.titleMedium.merge(color).toSpanStyle()) { append(" $fatsGrams ") }
         withStyle(typography.bodyMedium.merge(colorScheme.outline).toSpanStyle()) {
             append("/ $fatsGoalGrams $gramShort")
         }
@@ -455,7 +487,7 @@ private fun ExpandedCardContent(
                             style = MaterialTheme.typography.labelLarge,
                         )
 
-                        Text(text = proteinsString, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.uiName("ExpandedCardContent.Text.2", "androidx.compose.material3.Text", uiInspectionSource, "ExpandedCardContent"))
+                        Text(text = proteinsString, style = MaterialTheme.typography.titleMedium, modifier = Modifier.uiName("ExpandedCardContent.Text.2", "androidx.compose.material3.Text", uiInspectionSource, "ExpandedCardContent"))
                     }
 
                     NutrientsOrder.Carbohydrates -> {
@@ -469,7 +501,7 @@ private fun ExpandedCardContent(
 
                         Text(
                             text = carbohydratesString,
-                            style = MaterialTheme.typography.headlineSmall, modifier = Modifier.uiName("ExpandedCardContent.Text.4", "androidx.compose.material3.Text", uiInspectionSource, "ExpandedCardContent")
+                            style = MaterialTheme.typography.titleMedium, modifier = Modifier.uiName("ExpandedCardContent.Text.4", "androidx.compose.material3.Text", uiInspectionSource, "ExpandedCardContent")
                         )
                     }
 
@@ -482,7 +514,7 @@ private fun ExpandedCardContent(
                             style = MaterialTheme.typography.labelLarge,
                         )
 
-                        Text(text = fatsString, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.uiName("ExpandedCardContent.Text.6", "androidx.compose.material3.Text", uiInspectionSource, "ExpandedCardContent"))
+                        Text(text = fatsString, style = MaterialTheme.typography.titleMedium, modifier = Modifier.uiName("ExpandedCardContent.Text.6", "androidx.compose.material3.Text", uiInspectionSource, "ExpandedCardContent"))
                     }
 
                     NutrientsOrder.Other,
@@ -534,7 +566,7 @@ private fun GoalsCardSkeleton(
                 }
 
                 Row(
-                    modifier = (Modifier.height(64.dp)).uiName("GoalsCardSkeleton.Row.2", "androidx.compose.foundation.layout.Row", uiInspectionSource, "GoalsCardSkeleton"),
+                    modifier = (Modifier.height(56.dp)).uiName("GoalsCardSkeleton.Row.2", "androidx.compose.foundation.layout.Row", uiInspectionSource, "GoalsCardSkeleton"),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     MacroBar(
@@ -566,7 +598,7 @@ private fun GoalsCardSkeleton(
                 exit = shrinkVertically(), modifier = Modifier.uiName("GoalsCardSkeleton.AnimatedVisibility.1", "androidx.compose.animation.AnimatedVisibility", uiInspectionSource, "GoalsCardSkeleton")
             ) {
                 Column (modifier = Modifier.uiName("GoalsCardSkeleton.Column.3", "androidx.compose.foundation.layout.Column", uiInspectionSource, "GoalsCardSkeleton")) {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(4.dp))
 
                     Row(
                         modifier = (Modifier.fillMaxWidth()).uiName("GoalsCardSkeleton.Row.3", "androidx.compose.foundation.layout.Row", uiInspectionSource, "GoalsCardSkeleton"),
@@ -590,7 +622,7 @@ private fun GoalsCardSkeleton(
 
                         Spacer(
                             Modifier.shimmer(shimmer)
-                                .size(80.dp, MaterialTheme.typography.headlineSmall.toDp() - 4.dp)
+                                .size(80.dp, MaterialTheme.typography.titleMedium.toDp() - 4.dp)
                                 .padding(vertical = 2.dp)
                                 .clip(MaterialTheme.shapes.medium)
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
@@ -619,7 +651,7 @@ private fun GoalsCardSkeleton(
 
                         Spacer(
                             Modifier.shimmer(shimmer)
-                                .size(80.dp, MaterialTheme.typography.headlineSmall.toDp() - 4.dp)
+                                .size(80.dp, MaterialTheme.typography.titleMedium.toDp() - 4.dp)
                                 .padding(vertical = 2.dp)
                                 .clip(MaterialTheme.shapes.medium)
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
@@ -648,7 +680,7 @@ private fun GoalsCardSkeleton(
 
                         Spacer(
                             Modifier.shimmer(shimmer)
-                                .size(80.dp, MaterialTheme.typography.headlineSmall.toDp() - 4.dp)
+                                .size(80.dp, MaterialTheme.typography.titleMedium.toDp() - 4.dp)
                                 .padding(vertical = 2.dp)
                                 .clip(MaterialTheme.shapes.medium)
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)

@@ -30,6 +30,7 @@ internal fun DiarySlotsCards(
 ) {
     val viewModel: DiarySlotsCardsViewModel = koinViewModel()
     val diarySlotEntries = viewModel.diarySlotEntries.collectAsStateWithLifecycle().value
+        ?.takeIf { it.date == homeState.selectedDate }?.slots
     val layout by viewModel.layout.collectAsStateWithLifecycle()
     val meals by viewModel.meals.collectAsStateWithLifecycle()
     val readFailed by viewModel.readFailed.collectAsStateWithLifecycle()

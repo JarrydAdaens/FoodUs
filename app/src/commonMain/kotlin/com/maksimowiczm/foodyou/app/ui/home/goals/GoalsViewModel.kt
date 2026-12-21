@@ -1,5 +1,6 @@
 package com.maksimowiczm.foodyou.app.ui.home.goals
 
+import com.maksimowiczm.foodyou.goals.domain.entity.energyBand
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maksimowiczm.foodyou.common.domain.food.NutritionFactsField
@@ -41,6 +42,13 @@ internal class GoalsViewModel(
         }
     }
 
+    val remainingFirst = settingsRepository.observe().map { it.remainingEnergyFirst }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(2_000), false)
+
+    fun setRemainingFirst(first: Boolean) {
+        viewModelScope.launch { settingsRepository.update { copy(remainingEnergyFirst = first) } }
+    }
+
     private val _expandGoalsCard = settingsRepository.observe().map { it.expandGoalCard }
     val expandGoalsCard: StateFlow<Boolean> =
         _expandGoalsCard.stateIn(
@@ -65,6 +73,8 @@ internal class GoalsViewModel(
                         val facts = diarySlots.map { it.nutritionFacts }.sum()
 
                         DaySummaryModel(
+                            date = date,
+                            band = energyBand(facts.energy.value ?: 0.0, goal[NutritionFactsField.Energy]),
                             energy = facts.energy.value?.roundToInt() ?: 0,
                             energyGoal = goal[NutritionFactsField.Energy].roundToInt(),
                             proteins = facts.proteins.value?.roundToInt() ?: 0,

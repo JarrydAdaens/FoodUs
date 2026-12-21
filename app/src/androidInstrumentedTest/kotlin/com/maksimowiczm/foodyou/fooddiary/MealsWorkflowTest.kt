@@ -5,6 +5,8 @@ import kotlinx.datetime.LocalTime
 import com.maksimowiczm.foodyou.app.ui.common.utility.LocalWeekLayout
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.os.Bundle
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
@@ -70,6 +72,11 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
 import com.maksimowiczm.foodyou.app.ui.home.calendar.mondayOf
 import com.maksimowiczm.foodyou.common.domain.date.DateProvider
+import com.maksimowiczm.foodyou.settings.infrastructure.DataStoreSettingsRepository
+import com.maksimowiczm.foodyou.app.ui.common.utility.LocalGraphStyle
+import com.maksimowiczm.foodyou.app.ui.common.utility.LocalEnergyFormatter
+import com.maksimowiczm.foodyou.app.ui.common.utility.EnergyFormatter
+import com.maksimowiczm.foodyou.app.ui.home.goals.GoalsCardSettings
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiaryCalendarRepository
 import org.jetbrains.compose.resources.StringResource
 import org.junit.Assert.*
@@ -209,10 +216,145 @@ class MealsWorkflowTest {
         driver.findText(originalName)
     }
 
+    @Test fun goalsPreferencesSurviveReopen() = runBlocking {
+        val file = java.io.File(instrumentation.targetContext.cacheDir,
+            "synthetic-goals-${java.util.UUID.randomUUID()}.preferences_pb")
+        suspend fun session(check: suspend (DataStoreSettingsRepository) -> Unit) {
+            val job = SupervisorJob()
+            try {
+                val store = PreferenceDataStoreFactory.createWithPath(
+                    scope = CoroutineScope(Dispatchers.IO + job), produceFile = { file.absolutePath.toPath() })
+                check(DataStoreSettingsRepository(store))
+            } finally { job.cancelAndJoin() }
+        }
+        try {
+            session { repo ->
+                assertFalse(repo.observe().first().remainingEnergyFirst)
+                repo.update { copy(remainingEnergyFirst = true, expandGoalCard = false) }
+            }
+            session { repo ->
+                val saved = repo.observe().first()
+                assertTrue(saved.remainingEnergyFirst)
+                assertFalse(saved.expandGoalCard)
+            }
+        } finally { file.delete() }
+    }
+
+    @Test fun fixedHeaderAndGoalControls() {
+        for (style in GraphStyle.entries) {
+            withFixture(populated = false, includeSummary = true, calendar = true,
+                graph = style, compact = style == GraphStyle.Pie) {
+                fun bounds(text: String) = android.graphics.Rect().also {
+                    driver.findText(text).getBoundsInScreen(it)
+                }
+                val expand = label(Res.string.action_expand_macros)
+                val collapse = label(Res.string.action_collapse_macros)
+                val today = dateFormatter.formatDate(date)
+                fun scrollTo(text: String, forward: Boolean) {
+                    val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                        else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+                    repeat(48) {
+                        val visible = nodes(driver.findText(homeContext)).filter { it.isVisibleToUser }
+                        if (visible.any { it.text?.toString()?.lines()?.contains(text) == true }) return
+                        val list = visible.lastOrNull { it.isScrollable && it.actionList.any { a -> a.id == action } }
+                        list?.performAction(action)
+                        android.os.SystemClock.sleep(220)
+                    }
+                    error("Could not reach $text in the $style meal viewport")
+                }
+                val start = bounds(slotName).top
+                driver.clickText(expand)
+                driver.findText(collapse)
+                driver.await("macros take space") { bounds(slotName).top > start }
+                runBlocking {
+                    repeat(12) { i ->
+                        manual.insert("Synthetic row %02d".format(i), 2401, date,
+                            NutritionFacts(energy = NutrientValue.Complete(62.5),
+                                proteins = NutrientValue.Complete(4.0), carbohydrates = NutrientValue.Complete(6.0),
+                                fats = NutrientValue.Complete(2.5)), ProductTestClock.now())
+                    }
+                }
+                val consumed = "750 / 2000 " + label(Res.string.unit_kcal)
+                driver.findText(consumed)
+                val day = bounds(today)
+                val card = bounds(collapse)
+                scrollTo("Synthetic row 11", true)
+                assertTrue(homeDiaryRow("Synthetic row 11").isClickable)
+                assertEquals(day, bounds(today))
+                assertEquals(card, bounds(collapse))
+                scrollTo(slotName, false)
+                driver.clickText(collapse)
+                driver.findText(expand)
+                scrollTo("Synthetic row 11", true)
+                assertTrue(homeDiaryRow("Synthetic row 11").isClickable)
+                assertEquals(day, bounds(today))
+                click(Res.string.action_go_to_settings)
+                awaitFixtureRoute("goals")
+                click(Res.string.action_remaining_energy_first)
+                click(Res.string.action_show_details)
+                driver.findText(collapse)
+                instrumentation.runOnMainSync { requireNotNull(fixtureNav).popBackStack() }
+                awaitFixtureRoute("home")
+                driver.findText(consumed)
+                driver.findText(collapse)
+                assertTrue(requireNotNull(homeSummary).remainingFirst.value)
+                val tomorrow = dateFormatter.formatDate(date.plus(1, DateTimeUnit.DAY))
+                driver.clickText(tomorrow)
+                driver.await("summary follows tomorrow") {
+                    homeSummary?.model?.value?.date == date.plus(1, DateTimeUnit.DAY)
+                }
+                driver.findText("0 / 2000 " + label(Res.string.unit_kcal))
+                driver.clickText(today)
+                driver.await("summary follows today") { homeSummary?.model?.value?.date == date }
+                driver.findText(consumed)
+            }
+        }
+    }
+
+    @Test fun goalBalanceReachesAndExceedsInBothUnits() {
+        for (kj in listOf(false, true)) {
+            withFixture(populated = false, includeSummary = true, kilojoules = kj) {
+                fun log(value: Double) = runBlocking {
+                    manual.insert("Synthetic balance", 2401, date,
+                        NutritionFacts(energy = NutrientValue.Complete(value)), ProductTestClock.now())
+                }
+                fun formatted(value: String, resource: StringResource) =
+                    runBlocking { org.jetbrains.compose.resources.getString(resource, value) }
+                val unit = label(if (kj) Res.string.unit_kilojoules else Res.string.unit_kcal)
+                val consumed = (if (kj) "3138 / 8368 " else "750 / 2000 ") + unit
+                val left = formatted((if (kj) "5230 " else "1250 ") + unit, Res.string.goal_energy_left)
+                log(750.0)
+                driver.findText(consumed)
+                driver.findText(left)
+                requireNotNull(homeSummary).setRemainingFirst(true)
+                driver.await("remaining preference") { homeSummary?.remainingFirst?.value == true }
+                driver.findText(left)
+                driver.findText(consumed)
+                log(1250.0)
+                driver.findText(label(Res.string.positive_goal_reached))
+                log(250.0)
+                val over = formatted((if (kj) "1046 " else "250 ") + unit, Res.string.goal_energy_over)
+                driver.findText(over)
+                requireNotNull(homeSummary).setRemainingFirst(false)
+                driver.await("consumed preference") { homeSummary?.remainingFirst?.value == false }
+                driver.findText(over)
+            }
+        }
+    }
+
+    @Test fun calendarMatchesMixedDiary() = withFixture(populated = true) {
+        runBlocking {
+            val totals = RoomDiaryCalendarRepository(db, db.measurementDao)
+            val expected = (foods.observeAll(2401, date).first() + manual.observeAll(2401, date).first())
+                .sumOf { it.nutritionFacts.energy.value ?: 0.0 }
+            assertEquals(expected, totals.observeLoggedDays(date, date).first().getValue(date), 0.001)
+        }
+    }
+
     @Test fun homeStripMarksAndClearsTheSelectedDayInBothLayouts() {
         for (layout in WeekLayout.entries) {
             withFixture(populated = false, calendar = true, weekLayout = layout) {
-                fun hasDot(): Boolean {
+                fun dot(): Int? {
                     val day = driver.control(dateFormatter.formatDate(date))
                     check(day.packageName == instrumentation.targetContext.packageName)
                     val box = android.graphics.Rect().also { day.getBoundsInScreen(it) }
@@ -220,16 +362,33 @@ class MealsWorkflowTest {
                     val frame = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
                     try {
                         val y = box.bottom - (4 * density).toInt()
-                        return frame.getPixel(box.centerX(), y) != frame.getPixel(box.centerX() + (6 * density).toInt(), y)
+                        return frame.getPixel(box.centerX(), y).takeIf { it != frame.getPixel(box.centerX() + (6 * density).toInt(), y) }
                     } finally { frame.recycle() }
                 }
-                driver.await("empty selected day in $layout") { !hasDot() }
+                driver.await("empty selected day in $layout") { dot() == null }
                 val id = runBlocking {
                     manual.insert("Synthetic portion", 2401, date, NutritionFacts(energy = NutrientValue.Complete(40.0)), ProductTestClock.now())
                 }
-                driver.await("logged day in $layout") { hasDot() }
+                driver.await("logged day in $layout") { dot() != null }
+                val colors = mutableSetOf(dot())
+                val additions = listOf(1460.0, 500.25, 200.0).map { kcal ->
+                    val addition = runBlocking {
+                        manual.insert("Synthetic change", 2401, date, NutritionFacts(energy = NutrientValue.Complete(kcal)), ProductTestClock.now())
+                    }
+                    driver.await("new calorie band in $layout") { dot()?.let { it !in colors } == true }
+                    colors.add(dot())
+                    addition
+                }
+                runBlocking { additions.forEach { manual.delete(it) } }
                 runBlocking { manual.delete(id) }
-                driver.await("last entry removed in $layout") { !hasDot() }
+                driver.await("last entry removed in $layout") { dot() == null }
+                val day = driver.control(dateFormatter.formatDate(date))
+                val strip = ancestors(day).first { it.isScrollable }
+                assertTrue(strip.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
+                driver.await("horizontal movement in $layout") {
+                    val current = nodes(driver.findText(homeContext))
+                    current.none { it.isVisibleToUser && it.contentDescription?.toString() == dateFormatter.formatDate(date) }
+                }
             }
         }
     }
@@ -610,7 +769,7 @@ class MealsWorkflowTest {
     }
 
     private fun withFixture(populated: Boolean, precise: Boolean = false, includeSummary: Boolean = false,
-        calendar: Boolean = false, allSources: Boolean = false, weekLayout: WeekLayout = WeekLayout.DEFAULT, checkFlow: () -> Unit) {
+        calendar: Boolean = false, kilojoules: Boolean = false, graph: GraphStyle = GraphStyle.DEFAULT, compact: Boolean = false, allSources: Boolean = false, weekLayout: WeekLayout = WeekLayout.DEFAULT, checkFlow: () -> Unit) {
         date = LocalDate.now()
         failSave = false; failLoad = false; loadInserts = 0; editingManual = null; fixtureNav = null
         db = Room.inMemoryDatabaseBuilder(instrumentation.targetContext, FoodYouDatabase::class.java).build()
@@ -634,7 +793,7 @@ class MealsWorkflowTest {
         val search = RoomNutritionalItemSearchRepository(db.foodSearchDao)
         val searchUseCase = NutritionalItemSearchUseCase(search, prefs, remote, events, ProductTestClock)
         val slotPrefs = Prefs(DiarySlotsPreferences(DiarySlotsCardsLayout.Vertical, false, false))
-        val settings = Prefs(Settings(null, false, false, NutrientsOrder.entries, false, if (calendar) listOf(HomeCard.Calendar, HomeCard.DiarySlots) else if (includeSummary) listOf(HomeCard.Goals, HomeCard.DiarySlots) else listOf(HomeCard.DiarySlots),
+        val settings = Prefs(Settings(null, false, false, NutrientsOrder.entries, false, if (calendar && includeSummary) HomeCard.entries.toList() else if (calendar) listOf(HomeCard.Calendar, HomeCard.DiarySlots) else if (includeSummary) listOf(HomeCard.Goals, HomeCard.DiarySlots) else listOf(HomeCard.DiarySlots),
             false, true, EnergyFormat.entries.first(), GraphStyle.entries.first(), WeekLayout.entries.first(), AppLaunchInfo(null, null, 0)))
         val pollPrefs = Prefs(PollPreferences(emptySet()))
         val pollRepo = object : PollRepository { override fun observeActivePolls(): Flow<List<Poll>> = flowOf(emptyList()) }
@@ -685,11 +844,13 @@ class MealsWorkflowTest {
             single { editSession }
             single { observe }
             single<DateProvider> { ProductTestClock }
-            single { DiaryCalendarRepository { first, last ->
-                db.measurementDao.observeLoggedDays(first.toEpochDays(), last.toEpochDays())
-                    .map { days -> days.mapTo(mutableSetOf()) { LocalDate.fromEpochDays(it) } }
-            } }
-            viewModel { requireNotNull(homeSummary) }
+            single<GoalsRepository> { goals }
+            single<DiaryCalendarRepository> { RoomDiaryCalendarRepository(db, db.measurementDao) }
+            // Navigation owns a separate preview VM. Popping Settings must not clear Home.
+            viewModel {
+                if (fixtureNav?.currentDestination?.route == "goals") HomeSummaryViewModel(settings, observation, goals)
+                else requireNotNull(homeSummary)
+            }
             viewModel { HomeViewModel(settings) }
             viewModel { PollsViewModel(ObserveActivePollUseCase(settings, pollPrefs, pollRepo, ProductTestClock), pollPrefs) }
             viewModel { DiarySlotsCardsViewModel(observation, foods, manual, save, apply, meals, slotPrefs, RoomDiaryBulkRepository(db, db.measurementDao, db.manualDiaryEntryDao, db.diarySlotDao)) }
@@ -707,7 +868,24 @@ class MealsWorkflowTest {
                 scenario.onActivity { activity ->
                     decor = activity.window.decorView
                     activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                    activity.setContent { KoinIsolatedContext(context = isolated) { MaterialTheme { CompositionLocalProvider(LocalWeekLayout provides weekLayout) { Fixture() } } } }
+                    activity.setContent {
+                        KoinIsolatedContext(context = isolated) {
+                            MaterialTheme(colorScheme = if (compact) androidx.compose.material3.darkColorScheme()
+                                else androidx.compose.material3.lightColorScheme()) {
+                                val density = androidx.compose.ui.platform.LocalDensity.current
+                                CompositionLocalProvider(
+                                    LocalWeekLayout provides weekLayout,
+                                    LocalGraphStyle provides graph,
+                                    LocalEnergyFormatter provides if (kilojoules) EnergyFormatter.kilojoules else EnergyFormatter.kilocalories,
+                                    androidx.compose.ui.platform.LocalDensity provides
+                                        if (compact) androidx.compose.ui.unit.Density(density.density, 1.3f) else density,
+                                ) {
+                                    if (compact) androidx.compose.foundation.layout.Box(Modifier.size(320.dp, 488.dp)) { Fixture() }
+                                    else Fixture()
+                                }
+                            }
+                        }
+                    }
                 }
                 instrumentation.waitForIdleSync()
                 driver.findText(slotName)
@@ -730,7 +908,7 @@ class MealsWorkflowTest {
             composable("home") {
                 HomeScreen(
                     modifier = Modifier.semantics { contentDescription = homeContext },
-                    onSettings = { nav.navigate("meals") }, onTitle = {},
+                    onSettings = { nav.navigate(if (homeSummary != null) "goals" else "meals") }, onTitle = {},
                     onDiarySlotCardLongClick = {}, onDiarySlotCardAddClick = { _, _ -> },
                     onDiarySlotCardQuickAddClick = { _, _ -> }, onDiarySlotCardAiScanClick = { _, _ -> },
                     onDiarySlotCardFastTextClick = { _, _ -> }, onGoalsCardLongClick = {}, onGoalsCardClick = {},
@@ -738,6 +916,9 @@ class MealsWorkflowTest {
                         if (manualId != null) { editingManual = ManualDiaryEntryId(manualId); nav.navigate("manual") }
                     },
                 )
+            }
+            composable("goals") {
+                GoalsCardSettings(onBack = { nav.popBackStack() }, onGoalsSettings = {})
             }
             composable("meals") {
                 MealsApp(viewModel = org.koin.compose.viewmodel.koinViewModel(), onBack = { nav.popBackStack() }, initialDate = date)
