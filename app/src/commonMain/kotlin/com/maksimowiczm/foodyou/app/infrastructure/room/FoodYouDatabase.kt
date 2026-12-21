@@ -8,6 +8,8 @@ import com.maksimowiczm.foodyou.food.infrastructure.room.ReportedRecipeComponent
 import com.maksimowiczm.foodyou.fooddiary.infrastructure.room.DiaryReportedRecipeComponentEntity
 import com.maksimowiczm.foodyou.importexport.structuredlibrary.infrastructure.room.LibraryIdentityEntity
 import com.maksimowiczm.foodyou.importexport.structuredlibrary.infrastructure.room.LibraryIdentityDao
+import com.maksimowiczm.foodyou.common.infrastructure.room.EditableDatabase
+import com.maksimowiczm.foodyou.common.infrastructure.room.RoomEditHistory
 import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -158,6 +160,7 @@ import com.maksimowiczm.foodyou.sponsorship.infrastructure.room.SponsorshipEntit
 abstract class FoodYouDatabase :
     RoomDatabase(),
     TransactionProvider,
+    EditableDatabase,
     FoodDatabase,
     FoodSearchDatabase,
     FoodDiaryDatabase,
@@ -168,13 +171,19 @@ abstract class FoodYouDatabase :
 
     abstract val libraryIdentityDao: LibraryIdentityDao
 
+    internal var history: RoomEditHistory? = null
+
+    override suspend fun <T> edit(block: suspend androidx.room.TransactionScope<T>.() -> T): T {
+        val recorder = history
+        return if (recorder == null) useWriterConnection { it.immediateTransaction(block) }
+        else recorder.write(block)
+    }
+
+    override suspend fun <T> withCacheTransaction(block: suspend DomainTransactionScope<T>.() -> T): T =
+        useWriterConnection { it.immediateTransaction { RoomTransactionScope<T>(this).block() } }
+
     override suspend fun <T> withTransaction(block: suspend DomainTransactionScope<T>.() -> T): T =
-        useWriterConnection {
-            it.immediateTransaction {
-                val scope = RoomTransactionScope<T>(this)
-                scope.block()
-            }
-        }
+        edit { RoomTransactionScope<T>(this).block() }
 
     companion object {
         const val VERSION = 43

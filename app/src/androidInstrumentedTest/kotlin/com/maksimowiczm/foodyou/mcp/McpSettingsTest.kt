@@ -1,6 +1,9 @@
 package com.maksimowiczm.foodyou.mcp
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.maksimowiczm.foodyou.common.domain.edit.EditSession
+import com.maksimowiczm.foodyou.common.infrastructure.room.RoomEditHistory
+import com.maksimowiczm.foodyou.common.infrastructure.datastore.HistoryPreferences
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import com.maksimowiczm.foodyou.app.infrastructure.room.FoodYouDatabase
@@ -40,9 +43,12 @@ class McpSettingsTest {
             val db = Room.inMemoryDatabaseBuilder(context, FoodYouDatabase::class.java).build()
             val file = File(context.cacheDir, "mcp-${UUID.randomUUID()}.preferences_pb")
             val job = SupervisorJob()
-            val store = PreferenceDataStoreFactory.createWithPath(scope = CoroutineScope(Dispatchers.IO + job)) {
+            val session = EditSession()
+            db.history = RoomEditHistory(db, session)
+            val raw = PreferenceDataStoreFactory.createWithPath(scope = CoroutineScope(Dispatchers.IO + job)) {
                 file.absolutePath.toPath()
             }
+            val store = HistoryPreferences(raw, session)
             val notifications = RoomAppNotificationRepository(db.notificationDao)
             val profiles = RoomProfileRepository(db.profileDao)
             val slots = RoomDiarySlotRepository(db.diarySlotDao)
@@ -93,6 +99,14 @@ class McpSettingsTest {
                     val after = call("goals_get")
                     assertEquals(2100.0, after.getValue("monday").jsonObject.number("energy"), 0.0)
                     assertEquals(before["tuesday"], after["tuesday"])
+                    assertTrue(session.undo())
+                    assertEquals(before, call("goals_get"))
+                    assertTrue(session.undo())
+                    assertTrue(settings.observe().first().secureScreen)
+                    assertTrue(session.redo())
+                    assertEquals("Kilojoules", call("settings_get").text("energyFormat"))
+                    assertTrue(session.redo())
+                    assertEquals(after, call("goals_get"))
 
                     val create = """{"operationId":"create","name":"Synthetic","from":"08:00","to":"09:00"}"""
                     val slot = call("slots_create", create).id()
@@ -115,6 +129,14 @@ class McpSettingsTest {
                     assertEquals(1, notifications.observe(false).first().size)
                     call("notifications_dismiss_all", """{"operationId":"all"}""")
                     assertTrue(notifications.observe(false).first().isEmpty())
+                    assertTrue(session.undo())
+                    assertEquals(1, notifications.observe(false).first().size)
+                    assertTrue(session.undo())
+                    assertEquals(2, notifications.observe(false).first().size)
+                    assertTrue(session.undo())
+                    assertEquals("Updated", slots.observeDiarySlots().first().single().name)
+                    repeat(3) { assertTrue(session.redo()) }
+                    assertTrue(slots.observeDiarySlots().first().isEmpty())
                     assertEquals(2, notifications.observe(true).first().size)
 
                     profiles.insert(Profile("synthetic", "Initial", 1L, 1L))

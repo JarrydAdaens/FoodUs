@@ -1,5 +1,6 @@
 package com.maksimowiczm.foodyou.app.ui.food.diary.quickadd
 
+import com.maksimowiczm.foodyou.common.domain.edit.EditDraft
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -40,12 +41,15 @@ internal class PromoteToRecipePlaceholderViewModel(
     private val productIdState = MutableStateFlow(savedStateHandle.get<Long>(KEY))
     val productId = productIdState.asStateFlow()
 
+    // A process restart starts a new history. A restored product id identifies existing data,
+    // never permission for a later Undo to remove a product saved by the previous session.
+    val editDraft = EditDraft()
     private var settled = false
 
     init {
         if (productIdState.value == null) {
             val product = seed.toRecipeIngredientPrefill()
-            viewModelScope.launch {
+            viewModelScope.launch(editDraft.prepare) {
                 createProductUseCase
                     .create(
                         name = product.name,
@@ -81,7 +85,7 @@ internal class PromoteToRecipePlaceholderViewModel(
         settled = true
 
         val id = productIdState.value ?: return
-        applicationScope.launch { deleteFoodUseCase.delete(NutritionalItemId.Product(id)) }
+        applicationScope.launch(editDraft.discard) { deleteFoodUseCase.delete(NutritionalItemId.Product(id)) }
     }
 
     private companion object {

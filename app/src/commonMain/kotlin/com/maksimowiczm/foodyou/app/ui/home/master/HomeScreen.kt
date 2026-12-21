@@ -3,6 +3,15 @@ package com.maksimowiczm.foodyou.app.ui.home.master
 import com.maksimowiczm.foodyou.app.ui.developer.inspection.UiSourceFile
 import com.maksimowiczm.foodyou.app.ui.developer.inspection.uiName
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import com.maksimowiczm.foodyou.common.domain.edit.EditAvailability
+import com.maksimowiczm.foodyou.common.domain.edit.EditSession
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,12 +59,44 @@ fun HomeScreen(
     val order by viewModel.homeOrder.collectAsStateWithLifecycle()
     val homeState = rememberHomeState()
 
+    val edits: EditSession = koinInject()
+    val available by edits.availability.collectAsStateWithLifecycle(EditAvailability(false, false))
+    val scope = rememberCoroutineScope()
+    val messages = remember { SnackbarHostState() }
+    val failure = stringResource(Res.string.error_history_edit)
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        snackbarHost = { SnackbarHost(messages, modifier = Modifier.uiName("HomeScreen.SnackbarHost.1", "androidx.compose.material3.SnackbarHost", uiInspectionSource, "HomeScreen")) },
         modifier = (modifier).uiName("HomeScreen.Scaffold.1", "androidx.compose.material3.Scaffold", uiInspectionSource, "HomeScreen"),
         topBar = {
             TopAppBar(
                 title = {},
+                navigationIcon = {
+                    Row(modifier = Modifier.uiName("HomeScreen.Row.History", "androidx.compose.foundation.layout.Row", uiInspectionSource, "HomeScreen")) {
+                        IconButton(
+                            enabled = available.canUndo,
+                            onClick = { scope.launch { if (!edits.undo()) messages.showSnackbar(failure) } },
+                            modifier = Modifier.uiName("HomeScreen.IconButton.Undo", "androidx.compose.material3.IconButton", uiInspectionSource, "HomeScreen"),
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.Undo,
+                                stringResource(Res.string.action_history_undo),
+                                modifier = Modifier.uiName("HomeScreen.Icon.Undo", "androidx.compose.material3.Icon", uiInspectionSource, "HomeScreen"),
+                            )
+                        }
+                        IconButton(
+                            enabled = available.canRedo,
+                            onClick = { scope.launch { if (!edits.redo()) messages.showSnackbar(failure) } },
+                            modifier = Modifier.uiName("HomeScreen.IconButton.Redo", "androidx.compose.material3.IconButton", uiInspectionSource, "HomeScreen"),
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.Redo,
+                                stringResource(Res.string.action_history_redo),
+                                modifier = Modifier.uiName("HomeScreen.Icon.Redo", "androidx.compose.material3.Icon", uiInspectionSource, "HomeScreen"),
+                            )
+                        }
+                    }
+                },
                 actions = {
                     IconButton(onClick = onSettings, modifier = Modifier.uiName("HomeScreen.IconButton.1", "androidx.compose.material3.IconButton", uiInspectionSource, "HomeScreen")) {
                         Icon(

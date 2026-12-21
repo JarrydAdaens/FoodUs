@@ -3,6 +3,7 @@ package com.maksimowiczm.foodyou.app.ui.food.recipe
 import com.maksimowiczm.foodyou.app.ui.developer.inspection.UiSourceFile
 import com.maksimowiczm.foodyou.app.ui.developer.inspection.uiName
 
+import com.maksimowiczm.foodyou.common.domain.edit.EditDraft
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,6 +35,7 @@ fun CreateRecipeScreen(
     initialServings: Int = 1,
     initialNote: String? = null,
     initialIngredient: Pair<NutritionalItemId, Measurement>? = null,
+    editDraft: EditDraft? = null,
 ) {
     val viewModel = koinViewModel<CreateRecipeViewModel>()
     val latestOnCreate by rememberUpdatedState(onCreate)
@@ -94,7 +96,7 @@ fun CreateRecipeScreen(
                 onBack()
             }
         },
-        onSave = viewModel::create,
+        onSave = { viewModel.create(it, editDraft) },
         onEditFood = onEditFood,
         onUpdateUsdaApiKey = onUpdateUsdaApiKey,
         onUpdateOpenFoodFactsCredentials = onUpdateOpenFoodFactsCredentials,

@@ -40,8 +40,8 @@ whose personal calorie target was redacted. Use the configured target.
 | 3 | Not Started | [Calculated satiety defaults](#story-3) | Feature | 2 | Sourced calibration inputs |
 | 4 | Not Started | [Meal satiety and bulk assignment](#story-4) | Feature | 2 | — |
 | 5 | Not Started | [Convenience estimates and overrides](#story-5) | Feature | 2 | — |
-| 6 | Not Started | [Session Undo and Redo](#story-6) | Feature | — | — |
-| 7 | Not Started | [Global edit coverage](#story-7) | Refactor | 6 | Supported compensation for applicable remote edits |
+| 6 | Done | [Session Undo and Redo](#story-6) | Feature | — | — |
+| 7 | Done | [Global edit coverage](#story-7) | Refactor | 6 | Supported compensation for applicable remote edits |
 | 8 | Not Started | [Rating controls, display and search](#story-8) | Feature | 4, 5, 6 | Original visuals for exact comparison |
 | 9 | Not Started | [Compare health data routes](#story-9) | Research | — | Authorized device and real source histories |
 | 10 | Not Started | [Local weight and activity import](#story-10) | Feature | 9 | Viable supported history route |
@@ -136,6 +136,8 @@ Model time and effort to prepare, defrost, cook, order, collect or receive food.
 
 ### Story 6: Session Undo and Redo
 
+[Implementation and checks](../implementation-plans/milestone-4/story-6/plan.md) include the isolated Samsung session and restart tests.
+
 Inventory all editing entry points and define the session boundary. Put Undo and Redo on the left of the top row containing Settings. Keep both stacks in memory only. Prove exact reversal and replay of one edit and a compound edit, failure without partial writes, and close/restart with saved state intact and empty stacks. Verify how a new edit invalidates redo. Reading and navigation create no commands.
 
 **Acceptance references** C04
@@ -143,6 +145,8 @@ Inventory all editing entry points and define the session boundary. Put Undo and
 <a id="story-7"></a>
 
 ### Story 7: Global edit coverage
+
+[Implementation and checks](../implementation-plans/milestone-4/story-7/plan.md) cover existing local edits and the boundaries for future remote operations.
 
 Route existing edits through the session mechanism. Check additions, deletes, moves, copy, quantities, renames, settings, imports, library edits, bulk workflows and applicable MCP writes against the inventory. Exercise retry, interleaved edits, rollback and sensitive state without logging command contents.
 

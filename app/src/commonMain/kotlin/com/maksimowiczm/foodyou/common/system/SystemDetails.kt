@@ -9,6 +9,9 @@ interface SystemDetails {
      */
     val languageTag: Flow<String>
 
+    /** Empty when following system locales, otherwise the explicitly selected tags. */
+    val applicationLanguageTags: String
+
     fun setLanguage(tag: String)
 
     fun setSystemLanguage()

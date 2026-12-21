@@ -65,6 +65,10 @@ class UpdateNutritionalItemDiaryEntryUseCase(
                 )
             }
 
+            if (entry.measurement == measurement && entry.diarySlotId == diarySlotId && entry.date == date) {
+                return@withTransaction Ok(Unit)
+            }
+
             val updated =
                 entry.copy(
                     measurement = measurement,

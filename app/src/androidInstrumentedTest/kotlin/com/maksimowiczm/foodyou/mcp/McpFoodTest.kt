@@ -1,6 +1,8 @@
 package com.maksimowiczm.foodyou.mcp
 
 import androidx.test.platform.app.InstrumentationRegistry
+import com.maksimowiczm.foodyou.common.domain.edit.EditAvailability
+import com.maksimowiczm.foodyou.common.domain.edit.EditSession
 import com.maksimowiczm.foodyou.food.domain.entity.NutritionalItemId
 import com.maksimowiczm.foodyou.food.domain.repository.ProductRepository
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiarySlotRepository
@@ -40,6 +42,8 @@ class McpFoodTest {
                 val before = entries.first().size
                 val token = UUID.randomUUID().toString()
                 val create = """{"name":"Synthetic $token","nutrition":{"energy":200,"proteins":5}}"""
+                val session = koin.get<EditSession>()
+                session.close()
                 val product = call("products_create", create, token).id()
                 assertEquals(product, call("products_create", create, token).id())
                 assertNotNull(koin.get<ProductRepository>().observeProduct(NutritionalItemId.Product(product)).first())
@@ -66,6 +70,20 @@ class McpFoodTest {
                 call("meals_delete", """{"id":$meal}""")
                 call("recipes_delete", """{"id":$recipe}""")
                 call("products_delete", """{"id":$product}""")
+                // Twelve distinct mutations. Reads and the repeated operationId must add no steps.
+                val products = koin.get<ProductRepository>()
+                repeat(12) { index ->
+                    assertTrue("Undo step $index", session.undo())
+                    if (index == 0) assertNotNull(products.observeProduct(NutritionalItemId.Product(product)).first())
+                }
+                assertEquals(EditAvailability(false, true), session.availability.first())
+                assertNull(products.observeProduct(NutritionalItemId.Product(product)).first())
+                assertEquals(before, entries.first().size)
+                repeat(12) { index -> assertTrue("Redo step $index", session.redo()) }
+                assertEquals(EditAvailability(true, false), session.availability.first())
+                assertNull(products.observeProduct(NutritionalItemId.Product(product)).first())
+                assertEquals(before, entries.first().size)
+                session.close()
                 tools.tasks.close()
             }
         }

@@ -1,7 +1,5 @@
 package com.maksimowiczm.foodyou.mcp
 
-import androidx.room.immediateTransaction
-import androidx.room.useWriterConnection
 import com.maksimowiczm.foodyou.app.infrastructure.room.FoodYouDatabase
 import java.security.MessageDigest
 import kotlinx.serialization.json.*
@@ -25,38 +23,36 @@ internal class McpLedger(val db: FoodYouDatabase) {
         }
         val fingerprint = MessageDigest.getInstance("SHA-256").digest(canonical.toString().encodeToByteArray())
 
-        return db.useWriterConnection { connection ->
-            connection.immediateTransaction {
-                usePrepared(CREATE_REPLAY) { it.step() }
-                val saved = usePrepared(LOOKUP) { statement ->
-                    statement.bindText(1, id)
-                    if (!statement.step()) null
-                    else {
-                        if (!statement.getBlob(0).contentEquals(fingerprint)) {
-                            throw McpToolError("operation_conflict")
-                        }
-                        Json.parseToJsonElement(statement.getText(1)).jsonObject
+        return db.edit {
+            usePrepared(CREATE_REPLAY) { it.step() }
+            val saved = usePrepared(LOOKUP) { statement ->
+                statement.bindText(1, id)
+                if (!statement.step()) null
+                else {
+                    if (!statement.getBlob(0).contentEquals(fingerprint)) {
+                        throw McpToolError("operation_conflict")
                     }
+                    Json.parseToJsonElement(statement.getText(1)).jsonObject
                 }
-                if (saved != null) return@immediateTransaction saved
-
-                val outcome = block()
-                val encoded = outcome.toString()
-                if (encoded.encodeToByteArray().size > MAX_REPLY_BYTES) {
-                    throw McpToolError("operation_result_too_large")
-                }
-                usePrepared(INSERT) { statement ->
-                    statement.bindText(1, id)
-                    statement.bindBlob(2, fingerprint)
-                    statement.bindText(3, encoded)
-                    statement.step()
-                }
-                usePrepared(PRUNE) { statement ->
-                    statement.bindLong(1, MAX_ROWS)
-                    statement.step()
-                }
-                outcome
             }
+            if (saved != null) return@edit saved
+
+            val outcome = block()
+            val encoded = outcome.toString()
+            if (encoded.encodeToByteArray().size > MAX_REPLY_BYTES) {
+                throw McpToolError("operation_result_too_large")
+            }
+            usePrepared(INSERT) { statement ->
+                statement.bindText(1, id)
+                statement.bindBlob(2, fingerprint)
+                statement.bindText(3, encoded)
+                statement.step()
+            }
+            usePrepared(PRUNE) { statement ->
+                statement.bindLong(1, MAX_ROWS)
+                statement.step()
+            }
+            outcome
         }
     }
 

@@ -145,7 +145,7 @@ class UpdateRecipeUseCase(
                 return@withTransaction Err(UpdateRecipeError.InvalidIngredient)
             }
 
-            recipeRepository.updateRecipe(updatedRecipe)
+            if (updatedRecipe != recipe) recipeRepository.updateRecipe(updatedRecipe)
             Ok(Unit)
         }
     }

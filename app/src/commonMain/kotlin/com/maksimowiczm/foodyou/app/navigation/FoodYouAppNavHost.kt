@@ -538,6 +538,7 @@ fun FoodYouAppNavHost(onDatabaseBackup: () -> Unit, modifier: Modifier = Modifie
                     },
                     initialName = seed.name,
                     initialServings = seed.recipeServings,
+                    editDraft = placeholderViewModel.editDraft,
                     initialNote = seed.description,
                     initialIngredient =
                         NutritionalItemId.Product(id) to Measurement.Gram(seed.recipeIngredientWeightGrams),

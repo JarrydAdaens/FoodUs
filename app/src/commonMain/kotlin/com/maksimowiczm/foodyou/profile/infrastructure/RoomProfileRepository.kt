@@ -1,5 +1,7 @@
 package com.maksimowiczm.foodyou.profile.infrastructure
 
+import com.maksimowiczm.foodyou.common.infrastructure.room.EditableDatabase
+import com.maksimowiczm.foodyou.common.infrastructure.room.changing
 import com.maksimowiczm.foodyou.profile.domain.Profile
 import com.maksimowiczm.foodyou.profile.domain.ProfileRepository
 import com.maksimowiczm.foodyou.profile.infrastructure.room.ProfileDao
@@ -7,7 +9,7 @@ import com.maksimowiczm.foodyou.profile.infrastructure.room.ProfileEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-internal class RoomProfileRepository(private val dao: ProfileDao) : ProfileRepository {
+internal class RoomProfileRepository(private val dao: ProfileDao, private val database: EditableDatabase? = null) : ProfileRepository {
     override fun observe(): Flow<Profile?> = dao.observe().map { it?.toDomain() }
 
     override suspend fun get(): Profile? = dao.get()?.toDomain()
@@ -20,7 +22,7 @@ internal class RoomProfileRepository(private val dao: ProfileDao) : ProfileRepos
         id: String,
         username: String,
         lastEditedEpochSeconds: Long,
-    ) {
+    ) = database.changing {
         dao.updateUsername(
             id = id,
             username = username,

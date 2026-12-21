@@ -254,7 +254,8 @@ internal class RoomNutritionalItemDiaryEntryRepository(
         )
     }
 
-    override suspend fun delete(id: NutritionalItemDiaryEntryId) = dao.deleteMeasurement(id.value)
+    override suspend fun delete(id: NutritionalItemDiaryEntryId) =
+        database.immediateTransaction { dao.deleteMeasurement(id.value) }
 
     private fun observeFood(measurementEntity: MeasurementEntity): Flow<NutritionalItemSnapshot> =
         measurementEntity.productId?.let { productId -> observeProduct(productId) }

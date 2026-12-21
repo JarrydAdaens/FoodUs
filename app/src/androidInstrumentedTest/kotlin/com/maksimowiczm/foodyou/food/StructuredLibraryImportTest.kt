@@ -1,5 +1,7 @@
 package com.maksimowiczm.foodyou.food
 
+import com.maksimowiczm.foodyou.common.domain.edit.EditSession
+import com.maksimowiczm.foodyou.common.infrastructure.room.RoomEditHistory
 import androidx.room.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.platform.app.InstrumentationRegistry
@@ -56,10 +58,17 @@ class StructuredLibraryImportTest {
         try {
             val source=parsed(synthetic())
             val before=fixture.counts()
+            val session = EditSession()
+            fixture.db.history = RoomEditHistory(fixture.db, session)
             val preview=fixture.importer.preview(source)
             assertEquals(1,preview.products); assertEquals(2,preview.recipes); assertEquals(1,preview.meals)
             assertEquals(0,preview.conflicts); assertEquals(before,fixture.counts())
             assertEquals(LibraryImportResult(1,2,1,0),fixture.importer.apply(source))
+            verifyReadback(source,fixture)
+            assertTrue(session.undo())
+            assertEquals(before, fixture.counts())
+            assertFalse(session.availability.first().canUndo)
+            assertTrue(session.redo())
             verifyReadback(source,fixture)
             val rows=fixture.db.libraryIdentityDao.getNamespace(source.bundle.namespace)
             assertEquals(4,rows.size)

@@ -1,5 +1,7 @@
 package com.maksimowiczm.foodyou.app.ui.food.recipe
 
+import com.maksimowiczm.foodyou.common.domain.edit.EditDraft
+import kotlin.coroutines.EmptyCoroutineContext
 import androidx.lifecycle.viewModelScope
 import com.maksimowiczm.foodyou.common.domain.date.DateProvider
 import com.maksimowiczm.foodyou.common.result.onError
@@ -22,14 +24,14 @@ internal class CreateRecipeViewModel(
     private val eventBus = Channel<CreateRecipeEvent>()
     val events = eventBus.receiveAsFlow()
 
-    fun create(form: RecipeFormState) {
+    fun create(form: RecipeFormState, editDraft: EditDraft? = null) {
         if (!form.isValid || saving.value) {
             return
         }
 
         val draft = form.draft()
         saving.value = true
-        viewModelScope.launch {
+        viewModelScope.launch(editDraft?.save ?: EmptyCoroutineContext) {
             try {
                 createRecipeUseCase
                     .create(

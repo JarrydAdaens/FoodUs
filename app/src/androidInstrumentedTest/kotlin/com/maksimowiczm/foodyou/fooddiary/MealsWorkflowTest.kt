@@ -1,5 +1,7 @@
 package com.maksimowiczm.foodyou.fooddiary
 
+import com.maksimowiczm.foodyou.common.domain.edit.EditSession
+import kotlinx.datetime.LocalTime
 import com.maksimowiczm.foodyou.app.ui.common.utility.LocalWeekLayout
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.os.Bundle
@@ -103,7 +105,21 @@ class MealsWorkflowTest {
     private val originalName = "Synthetic saved Meal"
     private val updatedName = "Synthetic edited Meal"
 
+    private val editSession = EditSession()
+
+    @Test fun homeHistoryButtonsUndoAndRedoSlotEdit() = withFixture(populated = false) {
+        val changed = "Synthetic renamed slot"
+        val edits = RoomDiarySlotEdits(db.diarySlotDao, editSession)
+        assertTrue(runBlocking { edits.update(2401, changed, LocalTime(0, 0), LocalTime(23, 59)) })
+        driver.findText(changed)
+        click(Res.string.action_history_undo)
+        driver.findText(slotName)
+        click(Res.string.action_history_redo)
+        driver.findText(changed)
+    }
+
     @Test fun oneMoreServingUpdatesProductAndRecipeInPlace() = withFixture(populated = true) {
+        db.history = com.maksimowiczm.foodyou.common.infrastructure.room.RoomEditHistory(db, editSession)
         fun rows() = runBlocking { foods.observeAll(2401, date).first() }
         val before = rows()
         for (name in listOf(foodName, recipeName)) {
@@ -134,6 +150,15 @@ class MealsWorkflowTest {
         val factor = updated.servingCount!! / quick.servingCount!!
         assertEquals(780.0 * factor, updated.nutritionFacts.energy.value!!, 0.001)
         assertEquals(quick.weightGrams!! * factor, updated.weightGrams!!, 0.001)
+        val after = rows()
+        click(Res.string.action_history_undo)
+        driver.await("undo Quick Add") { entries().single { it.id == quick.id } == quick }
+        click(Res.string.action_history_undo)
+        driver.await("undo recipe") { rows().single { it.name == recipeName } == before.single { it.name == recipeName } }
+        click(Res.string.action_history_undo)
+        driver.await("undo product") { rows() == before }
+        repeat(3) { click(Res.string.action_history_redo) }
+        driver.await("redo all three portions") { rows() == after && entries().single { it.id == quick.id } == updated }
     }
 
     @Test fun oneMoreServingKeepsFastTextUnresolved() = withFixture(populated = false) {
@@ -575,7 +600,7 @@ class MealsWorkflowTest {
         failSave = false; failLoad = false; loadInserts = 0; editingManual = null; fixtureNav = null
         db = Room.inMemoryDatabaseBuilder(instrumentation.targetContext, FoodYouDatabase::class.java).build()
         meals = RoomMealRepository(db, db.mealDao)
-        manual = RoomManualDiaryEntryRepository(db.manualDiaryEntryDao)
+        manual = RoomManualDiaryEntryRepository(db.manualDiaryEntryDao, db)
         foods = RoomNutritionalItemDiaryEntryRepository(db, db.measurementDao)
         val slots = RoomDiarySlotRepository(db.diarySlotDao)
         val products = RoomProductRepository(db.productDao)
@@ -642,6 +667,7 @@ class MealsWorkflowTest {
         }
         homeSummary = if (includeSummary) HomeSummaryViewModel(settings, observation, goals) else null
         val isolated = koinApplication { modules(module {
+            single { editSession }
             single { observe }
             single<DateProvider> { ProductTestClock }
             single { DiaryCalendarRepository { first, last ->

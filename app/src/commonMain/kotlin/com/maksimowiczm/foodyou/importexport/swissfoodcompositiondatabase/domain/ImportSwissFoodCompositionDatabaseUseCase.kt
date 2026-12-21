@@ -4,9 +4,8 @@ import com.maksimowiczm.foodyou.common.domain.food.ProductSource
 import com.maksimowiczm.foodyou.importexport.domain.entity.ProductField
 import com.maksimowiczm.foodyou.importexport.domain.usecase.ImportCsvProductUseCase
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.flatMapConcat
-import kotlinx.coroutines.flow.flow
+import com.maksimowiczm.foodyou.common.domain.database.TransactionProvider
+import kotlinx.coroutines.flow.channelFlow
 
 fun interface ImportSwissFoodCompositionDatabaseUseCase {
     suspend fun import(languages: Set<SwissFoodCompositionDatabaseRepository.Language>): Flow<Int>
@@ -15,23 +14,23 @@ fun interface ImportSwissFoodCompositionDatabaseUseCase {
 internal class ImportSwissFoodCompositionDatabaseUseCaseImpl(
     private val swissFoodCompositionDatabaseRepository: SwissFoodCompositionDatabaseRepository,
     private val importCsvProductUseCase: ImportCsvProductUseCase,
+    private val transactions: TransactionProvider,
 ) : ImportSwissFoodCompositionDatabaseUseCase {
     override suspend fun import(
         languages: Set<SwissFoodCompositionDatabaseRepository.Language>
-    ): Flow<Int> = flow {
+    ): Flow<Int> = channelFlow {
         var count = 0
-        languages
-            .asFlow()
-            .flatMapConcat {
-                val lines = swissFoodCompositionDatabaseRepository.readCsvFile(it)
+        transactions.withTransaction {
+            for (language in languages) {
+                val lines = swissFoodCompositionDatabaseRepository.readCsvFile(language)
                 importCsvProductUseCase.import(
                     mapper = order,
                     stream = lines,
                     source = ProductSource.Type.SwissFoodCompositionDatabase,
                     skipHeader = true,
-                )
+                ).collect { send(count++) }
             }
-            .collect { emit(count++) }
+        }
     }
 
     private val order =

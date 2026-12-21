@@ -88,20 +88,20 @@ internal class ImportAustralianFoodCompositionDatabaseUseCaseImpl(
                         send(AfcdImportProgress.Importing((position + 1).toFloat() / total))
                     }
                 }
-            }
 
-            val now = dateProvider.nowInstant().epochSeconds
-            metadataRepository.put(
-                ProviderMetadata(
-                    source = source,
-                    installedVersion = AustralianFoodCompositionDatabaseConfig.RELEASE_LABEL,
-                    publicationDate = files.publicationDate,
-                    checksum = files.checksum,
-                    importedAtEpochSeconds = now,
-                    lastSuccessfulCheckEpochSeconds = now,
-                    lastError = null,
+                val now = dateProvider.nowInstant().epochSeconds
+                metadataRepository.put(
+                    ProviderMetadata(
+                        source = source,
+                        installedVersion = AustralianFoodCompositionDatabaseConfig.RELEASE_LABEL,
+                        publicationDate = files.publicationDate,
+                        checksum = files.checksum,
+                        importedAtEpochSeconds = now,
+                        lastSuccessfulCheckEpochSeconds = now,
+                        lastError = null,
+                    )
                 )
-            )
+            }
 
             send(AfcdImportProgress.Finished)
         } catch (error: Exception) {

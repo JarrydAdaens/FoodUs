@@ -169,6 +169,7 @@ internal class AddEntryViewModel(
                     diarySlotId = diarySlotId,
                     date = date,
                     food = diaryFood,
+                    source = food.id,
                 )
                 .onSuccess {
                     eventBus.publish(

@@ -5,11 +5,20 @@ import com.maksimowiczm.foodyou.app.ui.developer.inspection.UiSourceFile
 import com.maksimowiczm.foodyou.app.ui.developer.inspection.uiName
 import com.maksimowiczm.foodyou.app.ui.developer.inspection.UiSourceScope
 
+import com.maksimowiczm.foodyou.common.domain.edit.EditSession
+import org.koin.android.ext.android.inject
 import android.content.Intent
 import android.os.Bundle
 import com.maksimowiczm.foodyou.app.ui.FoodYouApp
 
 class MainActivity : FoodYouAbstractActivity() {
+
+    private val edits: EditSession by inject()
+
+    override fun onDestroy() {
+        if (isFinishing) edits.close()
+        super.onDestroy()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

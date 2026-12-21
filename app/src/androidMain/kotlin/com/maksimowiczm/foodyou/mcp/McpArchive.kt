@@ -1,6 +1,7 @@
 package com.maksimowiczm.foodyou.mcp
 
 import androidx.datastore.core.DataStore
+import com.maksimowiczm.foodyou.common.infrastructure.datastore.HistoryPreferences
 import androidx.datastore.preferences.core.*
 import com.maksimowiczm.foodyou.common.domain.food.NutritionFactsField
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.DiarySlotsCardsLayout
@@ -67,7 +68,8 @@ internal class McpArchive(private val store: DataStore<Preferences>) {
 
     suspend fun applyPreferences(values: Preferences) {
         // Ignore unlisted keys even if a caller passes a complete local preference snapshot.
-        store.edit { target ->
+        val storage = (store as? HistoryPreferences)?.storage ?: store
+        storage.edit { target ->
             allowed.values.forEach { it.replace(values, target) }
         }
     }

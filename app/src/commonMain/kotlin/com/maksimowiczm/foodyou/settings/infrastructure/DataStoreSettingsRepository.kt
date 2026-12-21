@@ -149,7 +149,7 @@ private fun MutablePreferences.setInstantAsEpochSeconds(
         else -> this[key] = epochSeconds
     }
 
-private object SettingsPreferencesKeys {
+internal object SettingsPreferencesKeys {
     val librarySortOrder = stringPreferencesKey("settings:librarySortOrder")
     val uiNameBarEnabled = booleanPreferencesKey("settings:uiNameBarEnabled")
     val uiNameBarIncludeHierarchy = booleanPreferencesKey("settings:uiNameBarIncludeHierarchy")

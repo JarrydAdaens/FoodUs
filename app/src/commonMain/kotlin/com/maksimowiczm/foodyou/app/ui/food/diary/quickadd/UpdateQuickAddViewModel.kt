@@ -58,10 +58,9 @@ internal class UpdateQuickAddViewModel(
                     servingCount = servingCount,
                     weightGrams = weightGrams,
                     capturedPortion = if (servingCount != entry.servingCount || weightGrams != entry.weightGrams) null else entry.capturedPortion,
-                    updatedAt = dateProvider.now(),
                 )
 
-            manualDiaryEntryRepository.update(updatedEntry)
+            if (updatedEntry != entry) manualDiaryEntryRepository.update(updatedEntry.copy(updatedAt = dateProvider.now()))
 
             eventChannel.send(QuickAddUiEvent.Saved)
         }

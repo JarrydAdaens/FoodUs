@@ -1,5 +1,7 @@
 package com.maksimowiczm.foodyou.fooddiary.infrastructure.repository
 
+import com.maksimowiczm.foodyou.common.infrastructure.room.EditableDatabase
+import com.maksimowiczm.foodyou.common.infrastructure.room.changing
 import com.maksimowiczm.foodyou.common.domain.food.NutritionFacts
 import com.maksimowiczm.foodyou.common.infrastructure.room.toEntityNutrients
 import com.maksimowiczm.foodyou.common.infrastructure.room.toNutritionFacts
@@ -23,7 +25,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
-internal class RoomManualDiaryEntryRepository(private val dao: ManualDiaryEntryDao) :
+internal class RoomManualDiaryEntryRepository(private val dao: ManualDiaryEntryDao, private val database: EditableDatabase? = null) :
     ManualDiaryEntryRepository {
     override fun observe(id: ManualDiaryEntryId): Flow<ManualDiaryEntry?> =
         dao.observe(id.value).map { it?.toModel() }
@@ -44,7 +46,7 @@ internal class RoomManualDiaryEntryRepository(private val dao: ManualDiaryEntryD
         servingCount: Double?,
         weightGrams: Double?,
         capturedPortion: com.maksimowiczm.foodyou.common.domain.measurement.Measurement?,
-    ): ManualDiaryEntryId {
+    ): ManualDiaryEntryId = database.changing {
         val entry =
             ManualDiaryEntry(
                 id = ManualDiaryEntryId(0),
@@ -61,15 +63,16 @@ internal class RoomManualDiaryEntryRepository(private val dao: ManualDiaryEntryD
                 capturedPortion = capturedPortion,
             )
         val id = dao.insert(entry.toEntity())
-        return ManualDiaryEntryId(id)
+        ManualDiaryEntryId(id)
     }
 
-    override suspend fun update(entry: ManualDiaryEntry) = dao.updatePreservingOrder(entry.toEntity())
+    override suspend fun update(entry: ManualDiaryEntry) =
+        database.changing { dao.updatePreservingOrder(entry.toEntity()) }
 
     override suspend fun insert(entry: ManualDiaryEntry): ManualDiaryEntryId =
-        ManualDiaryEntryId(dao.insert(entry.toEntity().copy(id = 0, sortOrder = null)))
+        database.changing { ManualDiaryEntryId(dao.insert(entry.toEntity().copy(id = 0, sortOrder = null))) }
 
-    override suspend fun addServing(id: ManualDiaryEntryId): Boolean =
+    override suspend fun addServing(id: ManualDiaryEntryId): Boolean = database.changing {
         dao.updatePortion(id.value) { row ->
             val next = row.toModel().withOneMoreServing() ?: return@updatePortion null
             val (nutrients, vitamins, minerals) = toValidatedEntityNutrients(next.nutritionFacts)
@@ -83,8 +86,9 @@ internal class RoomManualDiaryEntryRepository(private val dao: ManualDiaryEntryD
                 updatedEpochSeconds = Clock.System.now().epochSeconds,
             )
         }
+    }
 
-    override suspend fun delete(id: ManualDiaryEntryId) = dao.delete(id.value)
+    override suspend fun delete(id: ManualDiaryEntryId) = database.changing { dao.delete(id.value) }
 }
 
 private fun ManualDiaryEntryEntity.toModel(): ManualDiaryEntry =

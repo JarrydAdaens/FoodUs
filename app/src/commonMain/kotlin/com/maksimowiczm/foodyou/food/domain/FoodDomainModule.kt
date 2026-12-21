@@ -1,7 +1,5 @@
 package com.maksimowiczm.foodyou.food.domain
 
-import com.maksimowiczm.foodyou.common.infrastructure.koin.eventHandlerOf
-import com.maksimowiczm.foodyou.food.domain.event.NutritionalItemDiaryEntryCreatedEventHandler
 import com.maksimowiczm.foodyou.food.domain.usecase.CreateProductUseCase
 import com.maksimowiczm.foodyou.food.domain.usecase.CreateRecipeUseCase
 import com.maksimowiczm.foodyou.food.domain.usecase.DeleteNutritionalItemUseCase
@@ -24,6 +22,4 @@ fun Module.foodDomainModule() {
     factoryOf(::UpdateProductUseCase)
     factoryOf(::UpdateRecipeUseCase)
     factoryOf(::UpdateCapturedDefinitionUseCase)
-
-    eventHandlerOf(::NutritionalItemDiaryEntryCreatedEventHandler)
 }

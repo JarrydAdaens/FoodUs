@@ -1,5 +1,8 @@
 package com.maksimowiczm.foodyou.fooddiary.infrastructure
 
+import com.maksimowiczm.foodyou.common.domain.edit.EditSession
+import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiarySlotEdits
+import com.maksimowiczm.foodyou.fooddiary.infrastructure.repository.RoomDiarySlotEdits
 import com.maksimowiczm.foodyou.common.infrastructure.koin.userPreferencesRepositoryOf
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiarySlotRepository
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.NutritionalItemDiaryEntryRepository
@@ -30,6 +33,8 @@ internal fun Module.foodDiaryInfrastructureModule() {
     userPreferencesRepositoryOf(::DataStoreDiarySlotsPreferencesRepository)
     factoryOf(::RoomNutritionalItemDiaryEntryRepository).bind<NutritionalItemDiaryEntryRepository>()
     factoryOf(::RoomManualDiaryEntryRepository).bind<ManualDiaryEntryRepository>()
+    single { EditSession() }
+    factoryOf(::RoomDiarySlotEdits).bind<DiarySlotEdits>()
     factoryOf(::RoomDiarySlotRepository).bind<DiarySlotRepository>()
     factoryOf(::RoomDiaryBulkRepository).bind<DiaryBulkRepository>()
     factoryOf(::RoomMealRepository).bind<MealRepository>()

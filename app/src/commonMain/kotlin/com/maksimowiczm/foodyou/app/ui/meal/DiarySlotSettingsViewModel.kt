@@ -1,5 +1,7 @@
 package com.maksimowiczm.foodyou.app.ui.meal
 
+import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiarySlotEdits
+import kotlinx.coroutines.flow.MutableSharedFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiarySlotRepository
@@ -10,7 +12,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-internal class DiarySlotSettingsViewModel(private val diarySlotRepository: DiarySlotRepository) : ViewModel() {
+internal class DiarySlotSettingsViewModel(
+    private val diarySlotRepository: DiarySlotRepository,
+    private val edits: DiarySlotEdits,
+) : ViewModel() {
+    val failures = MutableSharedFlow<Unit>()
 
     val diarySlots: StateFlow<List<DiarySlotModel>?> =
         diarySlotRepository
@@ -41,12 +47,13 @@ internal class DiarySlotSettingsViewModel(private val diarySlotRepository: Diary
 
     fun updateDiarySlot(diarySlotModel: DiarySlotModel) {
         viewModelScope.launch {
-            diarySlotRepository.updateDiarySlot(
+            val applied = edits.update(
                 id = diarySlotModel.id,
                 name = diarySlotModel.name,
                 from = diarySlotModel.from,
                 to = diarySlotModel.to,
             )
+            if (!applied) failures.emit(Unit)
         }
     }
 
@@ -61,6 +68,8 @@ internal class DiarySlotSettingsViewModel(private val diarySlotRepository: Diary
     }
 
     fun updateDiarySlotOrder(diarySlotModels: List<DiarySlotModel>) {
-        viewModelScope.launch { diarySlotRepository.reorderDiarySlots(diarySlotModels.map { it.id }) }
+        viewModelScope.launch {
+            if (!edits.reorder(diarySlotModels.map { it.id })) failures.emit(Unit)
+        }
     }
 }

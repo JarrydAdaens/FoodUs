@@ -64,7 +64,8 @@ internal class RoomMealRepository(
         MealId(id)
     }
 
-    override suspend fun delete(id: MealId) = dao.delete(id.value)
+    override suspend fun delete(id: MealId) =
+        database.immediateTransaction { dao.delete(id.value) }
 }
 
 private fun MealWithItems.toModel(): Meal = Meal(

@@ -21,6 +21,19 @@ abstract class DiarySlotDao {
     @Query("SELECT * FROM meal ORDER BY rank ASC")
     abstract fun observeDiarySlots(): Flow<List<DiarySlotEntity>>
 
+    @Query("SELECT * FROM meal ORDER BY rank, id")
+    abstract suspend fun snapshot(): List<DiarySlotEntity>
+
+    @Transaction
+    open suspend fun replaceIfCurrent(expected: List<DiarySlotEntity>, replacement: List<DiarySlotEntity>) {
+        check(snapshot() == expected)
+        val previous = expected.associateBy { it.id }
+        for (slot in replacement) {
+            if (slot != previous.getValue(slot.id)) updateDiarySlot(slot)
+        }
+        check(snapshot() == replacement)
+    }
+
     @Delete protected abstract suspend fun deleteDiarySlot(diarySlot: DiarySlotEntity)
 
     @Transaction
