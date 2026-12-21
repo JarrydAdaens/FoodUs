@@ -194,6 +194,21 @@ class MealsWorkflowTest {
         assertTrue(remaining.all { it.measurement == Measurement.Gram(30.0) && it.name == name })
     }
 
+    @Test fun mealsShortcutFollowsSavedCollection() = withFixture(populated = false) {
+        fun shortcut() = driver.control(label(Res.string.action_load_meal))
+        assertFalse(shortcut().isEnabled)
+        val search = driver.control(label(Res.string.action_search))
+        fun bounds(node: AccessibilityNodeInfo) = android.graphics.Rect().also { node.getBoundsInScreen(it) }
+        val disabled = bounds(shortcut())
+        assertEquals(bounds(search).centerY(), disabled.centerY())
+        assertEquals(bounds(search).width(), disabled.width())
+        runBlocking { meals.save(originalName, listOf(MealItem("Synthetic", NutritionFacts()))) }
+        driver.await("saved meal enables shortcut") { shortcut().isEnabled }
+        assertEquals(disabled, bounds(shortcut()))
+        click(Res.string.action_load_meal)
+        driver.findText(originalName)
+    }
+
     @Test fun homeStripMarksAndClearsTheSelectedDayInBothLayouts() {
         for (layout in WeekLayout.entries) {
             withFixture(populated = false, calendar = true, weekLayout = layout) {

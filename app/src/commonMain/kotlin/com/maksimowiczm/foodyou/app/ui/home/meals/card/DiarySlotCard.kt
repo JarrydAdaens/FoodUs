@@ -246,7 +246,11 @@ internal fun DiarySlotCard(
                 ) {
                     Icon(imageVector = Icons.Outlined.Bolt, contentDescription = null, modifier = Modifier.uiName("app.ui.home.meals.card.DiarySlotCard.Icon.2", "androidx.compose.material3.Icon", uiInspectionSource, "DiarySlotCard"))
                 }
-                FilledTonalIconButton(onClick = { showApplyMealSheet = true }, enabled = meals.isNotEmpty(), modifier = Modifier.uiName("DiarySlotCard.FilledTonalIconButton.phone4", "androidx.compose.material3.FilledTonalIconButton", uiInspectionSource, "DiarySlotCard")) {
+                FilledTonalIconButton(
+                    onClick = { showApplyMealSheet = true },
+                    enabled = meals.isNotEmpty(),
+                    shapes = IconButtonDefaults.shapes(MaterialTheme.shapes.medium, MaterialTheme.shapes.extraSmall),
+                    modifier = Modifier.uiName("DiarySlotCard.FilledTonalIconButton.phone4", "androidx.compose.material3.FilledTonalIconButton", uiInspectionSource, "DiarySlotCard")) {
                     Icon(Icons.Outlined.Restaurant, stringResource(Res.string.action_load_meal), modifier = Modifier.uiName("DiarySlotCard.Icon.phone5", "androidx.compose.material3.Icon", uiInspectionSource, "DiarySlotCard"))
                 }
 
