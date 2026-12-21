@@ -682,6 +682,15 @@ private relay settings or raw preference stores. Use explicit backup allowlists.
 Revisit authentication and transport protection before wider distribution. Codex is
 the sole Windows client. Test concurrency with independent Codex sessions.
 
+**Release review, 21 December 2026.** The owner chose to retain MCP as an experimental,
+opt-in feature for the release candidate. Settings identifies it as experimental.
+Before Start, the MCP page must explain the lack of sign-in, client permissions and
+encryption, the consequences for diary and backup access, and use at the user's own
+risk. This is an acknowledged exception to caller verification and protected
+transport for this feature. The warning provides disclosure only. Keep the listener
+off by default and retain the private network, test data, Stop and consent limits
+above. This decision does not extend to the relay or permit public network exposure.
+
 ### Existing data boundaries
 
 - **Reflection (planned).** Prefer local, permissioned app reads. Keep ratings, location,

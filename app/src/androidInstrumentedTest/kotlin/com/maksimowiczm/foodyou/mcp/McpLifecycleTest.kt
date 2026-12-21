@@ -186,6 +186,14 @@ class McpLifecycleTest {
                 )
                 runBlocking {
                     delay(1000)
+                    driver.findText("Experimental server. Use at your own risk.")
+                    driver.findText(
+                        "No sign-in, client permission checks or encryption. Anyone who can reach the server " +
+                            "can read, change or delete your diary and library, change settings and download " +
+                            "full backups and database copies. Others on the network may see the data. " +
+                            "Use only test data on a trusted private network. Stop the server when done."
+                    )
+                    assertFalse(server.state.value.enabled)
                     val node = driver.findText("Start MCP Server")
                     val bounds = android.graphics.Rect().also(node::getBoundsInScreen)
                     val start = android.os.SystemClock.uptimeMillis()

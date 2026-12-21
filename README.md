@@ -1,38 +1,46 @@
 # FoodUs
 
-> **FoodUs** is Jarryd Adaens's personal fork of
-> [Food You](https://github.com/maksimowiczm/FoodYou) (GPL-3.0) by Mateusz Maksimowicz. It tailors
-> the app for private household use: recovered historical data, AI-assisted logging, and
-> quality-of-life changes, all as additive overlays that stay mergeable with upstream. Project
-> direction lives in [context/design.md](context/design.md) (with its Milestones Index),
-> [context/milestones/](context/milestones/), and [context/backlog/](context/backlog/); agent
-> workflow rules live in [AGENTS.md](AGENTS.md) and [AGENTIC_RAILS_README.MD](AGENTIC_RAILS_README.MD).
+FoodUs is an Android food diary for logging meals, tracking nutrition and reusing
+your own foods and recipes. Jarryd Adaens maintains this personal fork of
+[Food You](https://github.com/maksimowiczm/FoodYou) by Mateusz Maksimowicz.
 
 [![Build](https://github.com/JarrydAdaens/FoodUs/actions/workflows/ci.yml/badge.svg?branch=jarryd%2Fmain)](https://github.com/JarrydAdaens/FoodUs/actions/workflows/ci.yml?query=branch%3Ajarryd%2Fmain)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/JarrydAdaens/FoodUs?color=black&label=Release&logo=github)](https://github.com/JarrydAdaens/FoodUs/releases/latest/)
 [![GitHub Repo stars](https://img.shields.io/github/stars/JarrydAdaens/FoodUs?style=flat&logo=github&color=%23f8e444)](https://github.com/JarrydAdaens/FoodUs/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/JarrydAdaens/FoodUs?style=flat&logo=github)](https://github.com/JarrydAdaens/FoodUs/forks)
 
-> The Build badge tracks this fork's own CI ([.github/workflows/ci.yml](.github/workflows/ci.yml))
-> on `jarryd/main`, and the Release badge tracks this fork's GitHub releases. They render live
-> results once GitHub Actions is enabled on the fork, the default branch is switched to
-> `jarryd/main`, and a push triggers the first CI run; the Release badge resolves after the first
-> fork release is published.
-
 <div align="center">
     <img src="./metadata/en-US/images/featureGraphic.png" alt="Feature Graphic" />
 </div>
 
-FoodUs is a free, open-source, and privacy-focused food diary and nutrition tracker built
-using [Material Design](https://m3.material.io/) principles, based on
-[Food You](https://github.com/maksimowiczm/FoodYou).
+## Install and update
 
-## Installation
+Download the signed APK from [FoodUs releases](https://github.com/JarrydAdaens/FoodUs/releases/latest)
+and open it on Android. For update tracking in Obtainium, add
+`https://github.com/JarrydAdaens/FoodUs` as the GitHub source. Install updates over
+the existing release. Back up your diary first. If Android rejects an update,
+check the app and signing identity before uninstalling anything.
 
-This fork is not distributed through any public store. It is built locally and side-loaded onto
-the two household devices via adb; a repeatable signing/update mechanism is a Milestone 1 story.
-For the original app, see [Food You on F-Droid](https://f-droid.org/packages/com.maksimowiczm.foodyou)
-or [its GitHub releases](https://github.com/maksimowiczm/FoodYou/releases).
+FoodUs Dev, the public FoodUs release and the original Food You use separate
+app storage. Installing one will not move your diary from another.
+
+## Privacy and network access
+
+You can keep a diary without an account. FoodUs saves it on your phone. Android
+backup and device transfer settings may also allow copies of app data, including
+preferences and credentials. Protect exported files and database copies.
+
+Online searches send queries to food providers. AI and online text recognition
+can send your input, including photos, to the selected service. Configure these
+services on the device and check the provider's terms and charges before use.
+
+**Experimental MCP server. Use at your own risk.** The server is off by default.
+When you start it in Settings, it accepts connections without sign-in, client
+permission checks or encryption. Anyone who can reach it can read, change or
+delete your data, change settings and download backups. Network observers may
+see the traffic. Use only test data on a trusted private network. Never expose
+the server to the internet. Stop it when finished. Allowing online providers
+for a session also lets clients send inputs to those services at your expense.
 
 ## ✨ Features
 
@@ -47,7 +55,7 @@ or [its GitHub releases](https://github.com/maksimowiczm/FoodYou/releases).
 
 <br>
 
-- 🔒 **Privacy First** – No account required, all data stored locally on your device
+- 🔒 **Privacy First** – Log meals without a FoodUs account
 - 🧩 **Modular Home Screen** – Customize your home view with functional cards that suit your habits
 - 📚 **Comprehensive Food Databases** – Seamlessly integrates Open Food Facts, USDA FoodData Central,
   and Swiss Food Composition Database
@@ -56,10 +64,11 @@ or [its GitHub releases](https://github.com/maksimowiczm/FoodYou/releases).
 - 🍲 **Recipe Creation** – Create custom recipes by combining foods, with nutrition calculated
   instantly
 - 🎨 **Material You Design** – Adaptive theming and modern UI
+- **Food library** - Find products, recipes and meals together.
+- **Flexible logging** - Add food by hand or review AI suggestions before saving.
+- **Undo and redo** - Revisit recent edits during the current session.
 
-Planned fork additions (see [context/design.md](context/design.md)): recovered MyFitnessPal /
-Lose It history via an owner-controlled master data format, AI-assisted logging, and
-lower-friction logging ergonomics.
+See the [project design and roadmap](context/design.md) for work in progress.
 
 ## 🤝 Contributing
 

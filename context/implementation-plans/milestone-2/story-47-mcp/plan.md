@@ -4,6 +4,13 @@
 
 ## Connect and recover
 
+The [release review](../../../design.md) on 21 December 2026 retains the experimental
+server with explicit risk disclosure. Verify that Settings warns about permissions
+and encryption and that the MCP page explains the risk before Start. The isolated
+`inspectionWindow` test requires `inspect=true`. The Android loopback test exercises
+the listener with the probe protocol only. Neither test closes the remaining network
+acceptance work.
+
 1. Connect Windows and the Samsung to the same private LAN. Open FoodUs → Settings → MCP Server. Choose the port and whether to keep running in background. Start on the phone. Allow notifications for quick access to Stop.
 2. Anyone reaching the displayed address over plain HTTP can read, modify, delete and download diary and library data. No login or pairing. Keep the listener off outside the test. Provider calls are opt-in per session and may incur charges. Configure provider secrets locally.
 3. Use Copy Codex command. On Windows run `codex mcp add foodus --url http://<displayed-ip>:<port>/mcp` with the actual displayed values. Open a new Codex session and invoke foodus_probe, then foodus_get_context and slots_list. If the address changes, remove the stale registration with `codex mcp remove foodus` and use the newly copied command. Reconnect after Wi-Fi changes. Check port conflicts, VPN and Wi-Fi client isolation if unreachable.

@@ -30,7 +30,7 @@ internal actual fun McpSettingsItem(modifier: Modifier) {
             )
         },
         label = { Text("MCP Server", modifier = Modifier.uiName("mcp.settings.label", "androidx.compose.material3.Text", source, "McpSettingsItem")) },
-        supportingContent = { Text("Connect Codex to FoodUs", modifier = Modifier.uiName("mcp.settings.summary", "androidx.compose.material3.Text", source, "McpSettingsItem")) },
+        supportingContent = { Text("Experimental. No client permissions or encryption.", modifier = Modifier.uiName("mcp.settings.summary", "androidx.compose.material3.Text", source, "McpSettingsItem")) },
         onClick = { context.startActivity(Intent(context, McpActivity::class.java)) },
         modifier = modifier.uiName("mcp.settings", "com.maksimowiczm.foodyou.app.ui.common.component.SettingsListItem", source, "McpSettingsItem"),
     )

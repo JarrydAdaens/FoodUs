@@ -83,8 +83,25 @@ class McpActivity : FoodYouAbstractActivity() {
                 state.error?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.uiName("mcp.error", "androidx.compose.material3.Text", source, "McpScreen"))
                 }
-                Text("Anyone who can reach this address can read, change or delete your diary and library, change settings and download full backups and database copies. Traffic is unencrypted. Use only on a trusted network.",
-                    modifier = Modifier.uiName("mcp.scope", "androidx.compose.material3.Text", source, "McpScreen"))
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    modifier = Modifier.fillMaxWidth().uiName("mcp.warning", "androidx.compose.material3.Card", source, "McpScreen"),
+                ) {
+                    Text(
+                        "Experimental server. Use at your own risk.",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp)
+                            .uiName("mcp.warning.title", "androidx.compose.material3.Text", source, "McpScreen"),
+                    )
+                    Text(
+                        "No sign-in, client permission checks or encryption. Anyone who can reach the server " +
+                            "can read, change or delete your diary and library, change settings and download " +
+                            "full backups and database copies. Others on the network may see the data. " +
+                            "Use only test data on a trusted private network. Stop the server when done.",
+                        modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 12.dp)
+                            .uiName("mcp.scope", "androidx.compose.material3.Text", source, "McpScreen"),
+                    )
+                }
                 OutlinedTextField(
                     value = port, enabled = editable, singleLine = true, isError = !valid,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
