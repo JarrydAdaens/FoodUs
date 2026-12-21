@@ -68,7 +68,8 @@ fun FoodUsAppShell(onDatabaseBackup: () -> Unit, modifier: Modifier = Modifier) 
         // for the bottom bar and lets the inner Scaffolds handle the rest.
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
-            if (!settingsOpen || selectedTab != ShellTab.Log) NavigationBar (modifier = Modifier.uiName("FoodUsAppShell.NavigationBar.1", "androidx.compose.material3.NavigationBar", uiInspectionSource, "FoodUsAppShell")) {
+            ShellBottomBarMotion(visible = !settingsOpen || selectedTab != ShellTab.Log) {
+            NavigationBar (modifier = Modifier.uiName("FoodUsAppShell.NavigationBar.1", "androidx.compose.material3.NavigationBar", uiInspectionSource, "FoodUsAppShell")) {
                 ShellTab.entries.forEach { tab ->
                     val label = tab.label()
 
@@ -91,6 +92,7 @@ fun FoodUsAppShell(onDatabaseBackup: () -> Unit, modifier: Modifier = Modifier) 
                 }, icon = { Icon(Icons.Filled.Add, stringResource(Res.string.food_entry_add), modifier = Modifier.uiName("FoodUsAppShell.Icon.phone2", "androidx.compose.material3.Icon", uiInspectionSource, "FoodUsAppShell")) },
                     label = { Text(stringResource(Res.string.food_entry_add), modifier = Modifier.uiName("FoodUsAppShell.Text.phone2", "androidx.compose.material3.Text", uiInspectionSource, "FoodUsAppShell")) }, modifier = Modifier.uiName("FoodUsAppShell.NavigationBarItem.phone2", "androidx.compose.material3.NavigationBarItem", uiInspectionSource, "FoodUsAppShell"))
 
+            }
             }
         },
     ) { paddingValues ->

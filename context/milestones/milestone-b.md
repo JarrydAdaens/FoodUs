@@ -93,7 +93,7 @@ column distinguishes required sequencing from independent work.
 | FOODUS-013 | Complete | [Choose which calorie figure comes first](#foodus-013) | UX | Use FOODUS-012 for goal colours |
 | FOODUS-014 | Complete | [Collapse the macro breakdown from the Goals card](#foodus-014) | UX | Reuse the existing expansion preference |
 | FOODUS-015 | Complete | [Scroll only the meals on the Log screen](#foodus-015) | UX | Check both FOODUS-014 states |
-| FOODUS-016 | Not Started | [Stop the page shrinking and popping on Back](#foodus-016) | Bug | Independent. Reproduced on the A05s |
+| FOODUS-016 | In Progress | [Stop the page shrinking and popping on Back](#foodus-016) | Bug | Independent. Fixed and covered on the A05s; owner visual check outstanding |
 
 ## Stories
 
@@ -593,7 +593,17 @@ vertical meal list. Let meals fill the space above the bottom navigation.
 
 ### FOODUS-016: Stop the page shrinking and popping on Back
 
-**Status:** Not Started (reported and reproduced 2026-12-21)
+**Status:** In Progress (reported and reproduced 2026-12-21; cause fixed 2026-12-21)
+
+**Cause and fix (2026-12-21).** `FoodUsAppShell` derived `settingsOpen` from the current back stack
+entry, which flips at the very start of the transition while the outgoing Settings page is still
+drawn. The bottom bar was added back in that same frame, so the Scaffold's bottom padding, and with
+it the Box wrapping the whole NavHost, resized in one step underneath a page that was still
+animating. That single-frame height loss is the shrink and the pop; nothing was scaling, which
+matches the observation that the title and icons kept their size while the available height changed.
+The bar's visibility now animates through `ShellBottomBarMotion`, over the same
+`AnimationConstants.DefaultDurationMillis` the shared-axis page motion uses, so the reserved height
+is released across the transition instead of at its first frame.
 
 The owner sees a page or menu shrink and then pop away instead of fading smoothly.
 The clearest reproduction is Settings → Log. Check other exits for the same symptom
@@ -658,6 +668,19 @@ before changing shared motion. A separate popup or bottom sheet may use a differ
 - [ ] Compare before/after A05s recordings frame by frame on isolated debug and
   minified builds. Record the routes, build identity, transition timing and any
   remaining stalls here. Check frame timing without screen recording as a control.
+
+**Verification status, 21 December 2026**
+
+Met: `ShellBottomBarMotionTest.hidingTheBarReleasesItsHeightAcrossFramesInsteadOfOneJump`
+measures the content height the shell gives its NavHost and requires intermediate values while
+the bar hides. Against the previous single toggle it fails with one recorded height, so a correct
+final destination alone cannot pass it. Both `SettingsFlowTest` cases still pass on the A05s,
+and UI name coverage passes with the new call site named.
+
+Outstanding: the owner's frame-by-frame before and after comparison on the A05s, the Android Back
+control and cancelled gesture as distinct paths from the toolbar arrow, and preservation of the
+selected day, meal scroll position and Goals expansion across empty and populated synthetic
+diaries. This Story stays In Progress until those are recorded here.
 
 ## Interdependency Order and execution selection
 
