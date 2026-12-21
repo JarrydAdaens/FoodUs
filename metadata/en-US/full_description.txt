@@ -1,15 +1,9 @@
-<b>Food You</b> is a powerful, open-source nutrition tracker built with a modern Material You aesthetic. It helps you track not just calories, but your entire nutrient intake — with reliable food data and a flexible, modular interface.
+Log meals, reuse recipes and review AI food estimates with FoodUs.
 
-<b>Features:</b>
-<ul>
-    <li><b>Material You Design:</b> Dynamic theming that adapts to your device for a seamless visual experience.</li>
-    <li><b>Comprehensive Food Databases:</b> Access nutrition data from Open Food Facts, USDA FoodCentral, and the Swiss Food Composition Database.</li>
-    <li><b>Full Nutrition Tracking:</b> Monitor calories, macros, vitamins, minerals, and more.</li>
-    <li><b>Recipe Creation:</b> Combine foods into custom recipes with automatic nutrition calculation.</li>
-    <li><b>Daily Goals:</b> Set and follow personalized nutrition targets.</li>
-    <li><b>Modular Home Screen:</b> Customize your home with cards tailored to your needs.</li>
-</ul>
+Keep your daily goals in view as you log food. Build a library of products, recipes and meals. Save a favourite breakfast once, then load it again and adjust the portions.
 
-Start tracking your nutrition today with Food You — clean, complete, and fully yours.
+Search by name, scan a barcode or use Quick Add. With an AI provider configured, you can describe a meal or use a photo. Review each suggested food and its nutrition before saving. Optional online features send input to the service you choose.
 
-Launcher icon made by <a href="https://icons8.com/" target="_blank" rel="nofollow noopener noreferrer">Icons8</a>
+FoodUs is a maintained, open-source Android diary. No account is required. Private household sharing is [IN PROGRESS].
+
+The experimental MCP server is off by default. It has no client authentication, permission checks or encryption. Anyone who can reach it can change your diary or download backups. Use only on a trusted private network with test data.
