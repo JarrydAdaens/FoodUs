@@ -95,7 +95,7 @@ The backlog (`backlog/`) is not a numbered tier. It is a staging pool — inform
 | Milestone 2: Customisation | [milestones/milestone-2.md](milestones/milestone-2.md) | In Progress (reopened 2026-07-26) | FoodUs identity, AI-assisted logging, OCR-assisted nutrition labels and evaluation, a unified personal library in Settings, diary-slot bulk actions, phone-review refinements, ergonomics, adopted fixes, a developer UI name bar and an embedded Android MCP server | Faster logging, faithful label capture, reusable food management, measurable AI/OCR quality, source-oriented UI identification and Windows agent access to FoodUs workflows |
 | Milestone 3: Private Multiplayer | [milestones/milestone-3.md](milestones/milestone-3.md) | In Progress (revised 2026-12-21) | Fill missing diary entries by sharing a meal once through a private home service | Automatic Inner Circle entries and reviewable Outer Circle suggestions across independent local diaries |
 | Milestone 4: Reflection | [milestones/milestone-4.md](milestones/milestone-4.md) | In Progress | Use the diary to choose satisfying alternatives and understand changes over time | Personal ratings, reversible meal planning, weekly and monthly FoodUs Wrapped with weight and activity context |
-| Milestone B: Bugs (supplementary) | [milestones/milestone-b.md](milestones/milestone-b.md) | Complete (2026-12-21) | Onboarding, AI scanning, Quick Add, release history, API-key masking and daily diary controls | A dependable scan-to-diary workflow and clearer daily-use controls; closed B Stories add to the current numbered milestone's version count |
+| Milestone B: Bugs (supplementary) | [milestones/milestone-b.md](milestones/milestone-b.md) | Open (2026-12-21) | Onboarding, AI scanning, Quick Add, release history, API-key masking, daily diary controls and [navigation transitions](milestones/milestone-b.md#foodus-016) | A dependable scan-to-diary workflow and clearer daily-use controls; closed B Stories add to the current numbered milestone's version count |
 | Milestone X: Future Ideas | [milestones/milestone-x.md](milestones/milestone-x.md) | Open-ended | Remember possibilities without scheduling them | Explicit promotion to backlog or delivery when selected |
 
 Keep this index in sync as milestones are added, completed, reordered, or reclassified. When a backlog Story is too large for one coherent work unit, promote it into this index as a new milestone.
@@ -659,7 +659,7 @@ interfaces.
 ### Platform (`androidMain` / `iosMain`)
 
 Activity/entry points, permissions, camera/barcode integration, platform SQLite driver
-(requery sqlite-android), share/file APIs.
+(Osmerion SQLite on Android 9–13, system SQLite from Android 14), share/file APIs.
 
 ---
 

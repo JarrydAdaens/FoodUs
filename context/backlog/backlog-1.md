@@ -38,6 +38,7 @@ issues encountered while extracting the owner's food data into `jarryd/working-d
 | 11 | [Safety-number key verification](#story-11) | Feature | Low | — | — | — | *unscheduled* | Backlog |
 | 12 | [Friend bios in the expanded friend row](#story-12) | Feature | Low | — | — | — | *unscheduled* | Backlog |
 | 13 | [Push transport for the relay](#story-13) | Feature | Low | — | — | — | *unscheduled* | Backlog |
+| 14 | [Australian supermarket food provider](#story-14) | Feature | High | — | — | — | *unscheduled* | Backlog |
 | 15 | [Minimum satiety filter](#story-15) | Feature | Low | — | — | — | *unscheduled* | Backlog |
 | 16 | [Investigate meal alternative preview](#story-16) | Research | Low | — | — | — | *unscheduled* | Backlog |
 
@@ -379,6 +380,66 @@ annoys; diet data is non-time-critical by design.
 
 **Rough scope:** Transport layer beside the poll path, push registration on the relay, and the
 privacy decision about the push provider.
+
+**Scores (filled at planning):**
+
+- Complexity: —
+- Effort: —
+- Risk: —
+
+---
+
+<a id="story-14"></a>
+
+### Story: Australian supermarket food provider
+
+**Type:** Feature
+
+**Summary:** FoodUs's food database is thin for Australian groceries, which makes logging a real
+shop slow and pushes the owner toward manual entry. An offline pipeline in
+`D:/forked-projects/food-us-tooling` now builds an Australian supermarket food database and emits
+it in the format the app's CSV product import already accepts. This story covers bringing that
+data into the app as a first-class provider.
+
+**Why / value:** Directly addresses the fork's reason for existing — reduce logging friction.
+A barcode scan or a search for a product actually on an Australian shelf should resolve, rather
+than falling through to manual entry.
+
+**Pipeline status (built and run 2026-12-19, outside this repository):**
+
+| Stage | Outcome |
+| --- | --- |
+| Acquire | 48,867 Coles/Woolworths listings → 46,722 barcoded, all passing the GS1 check digit |
+| Refine | 36,620 distinct packs; 11,596 non-food dropped |
+| Enrich | 77.4% of food packs matched in Open Food Facts; 14,529 usable panels |
+| Export | **12,616 products** ready for import; 357 rejected as implausible |
+
+Open Food Facts alone covered more than three quarters of the catalogue, so no paid scraping was
+needed. Data and tooling live outside this public repository, per the repository's rule on
+third-party extracted material.
+
+**Rough scope:**
+
+1. **Validate via the existing CSV import first.** `ImportCsvProductUseCase` already accepts a
+   `ProductSource.Type`, and the export matches `ProductField.csvHeader()` exactly. A sample file
+   (`Foodus-Supermarket-01-sample.csv`, 200 rows) exists for an on-device trial before committing
+   to the full set. This proves the normalization end to end with no app changes.
+2. **Add a `ProductSource.Type` for the provider.** Not `User`: `deleteProductsBySource` rejects
+   `User`, so piling the set into the personal library would make clean re-import impossible and
+   stale rows permanent. It would also bury the owner's own foods among ~12.6k supermarket items
+   in search, which the existing source filter in `FoodSearchDao` is what prevents.
+3. **Mirror the AFCD provider path** (Milestone 2, Story 15) — the established pattern for a
+   downloadable provider: validate and parse fully before any database mutation, then one
+   transactional replace, then `ProviderMetadata`. Roughly 23 files, all precedented.
+4. **Decide dataset delivery.** The AFCD provider downloads from a public URL; this dataset has no
+   public home. Bundling as a Compose resource (as the Swiss CSV does) is the simplest option.
+
+**Open questions:**
+
+- Delivery mechanism for a dataset with no public URL (bundled resource vs sideloaded file).
+- Whether the 4,824 unmatched food packs — mostly Coles and Woolworths own-brand lines — are worth
+  a second source, or whether the AI/OCR nutrition capture already built in Milestone 2 covers
+  them adequately on demand.
 
 **Scores (filled at planning):**
 

@@ -1,6 +1,6 @@
 ---
 name: milestone-b
-description: Milestone B - Bugs. October 2026 fixes and December 2026 diary usability improvements.
+description: Milestone B - Bugs. October fixes, December diary improvements and navigation transitions.
 metadata:
   version: "1.0"
   owner: "Jarryd Adaens"
@@ -34,11 +34,13 @@ Milestones 1-3 and their completed Story evidence remain unchanged.
 
 On 2026-12-21 the owner explicitly added five diary improvements to Milestone B.
 FOODUS-011 through FOODUS-015 form a separate follow-up batch within this file.
+On 2026-12-21 the owner also selected FOODUS-016 after reviewing the A05s navigation diagnosis.
 
 ## Status
 
-**December follow-up complete (2026-12-21).** All five diary improvements passed
-the checks below. Both batches are closed.
+**Open (2026-12-21).** FOODUS-016 is ready for implementation. The original ten
+Stories and five December diary improvements remain complete. The supplementary
+closed count stays at 15.
 
 **October batch — Complete (2026-10-25).** All ten Stories met their recorded acceptance gates.
 Each Story was tested on the attached Samsung and receives its own completion
@@ -91,6 +93,7 @@ column distinguishes required sequencing from independent work.
 | FOODUS-013 | Complete | [Choose which calorie figure comes first](#foodus-013) | UX | Use FOODUS-012 for goal colours |
 | FOODUS-014 | Complete | [Collapse the macro breakdown from the Goals card](#foodus-014) | UX | Reuse the existing expansion preference |
 | FOODUS-015 | Complete | [Scroll only the meals on the Log screen](#foodus-015) | UX | Check both FOODUS-014 states |
+| FOODUS-016 | Not Started | [Stop the page shrinking and popping on Back](#foodus-016) | Bug | Independent. Reproduced on the A05s |
 
 ## Stories
 
@@ -586,6 +589,76 @@ vertical meal list. Let meals fill the space above the bottom navigation.
   Expanding it keeps the last entry and its actions reachable. Check both
   states on a compact screen, with large text and with empty and long diaries.
 
+<a id="foodus-016"></a>
+
+### FOODUS-016: Stop the page shrinking and popping on Back
+
+**Status:** Not Started (reported and reproduced 2026-12-21)
+
+The owner sees a page or menu shrink and then pop away instead of fading smoothly.
+The clearest reproduction is Settings → Log. Check other exits for the same symptom
+before changing shared motion. A separate popup or bottom sheet may use a different path.
+
+**Reproduce on the physical Samsung Galaxy A05s (SM-A057F)**
+
+1. Use a returning user with onboarding complete. Start on Log, open Settings
+   with the gear and let the page settle. The app's bottom bar should be hidden.
+2. Tap the top-left Back arrow. Watch the last visible Settings row and the bottom
+   edge as Log returns. Repeat with Android Back. Try both first and repeated visits.
+3. Compare Settings → Daily goals → Back, then Back again to Log. The first exit
+   stays inside Settings and isolates the transition from the bottom bar change.
+   Compare a non-Settings exit and a menu dismissal as controls.
+
+**Observed evidence**
+
+- Earlier 3.2.57.5-dev showed the pop with both Back controls. The corrected
+  3.2.57.5-minitest build reproduced it with the toolbar arrow using
+  `SettingsFlowTest.returningUserCanLaunchDiaryOpenSettingsAndReturn`.
+  That test passes because it checks destinations, not intermediate frames.
+- In the local A05s recording `mininav.mp4`, frame 162 (~3.41 s) shows full-height
+  Settings. Frame 164 (~3.53 s) shows the Log bar cutting into the still-visible
+  Settings list. Frame 166 (~3.76 s) already shows most of Log. Frame 176 (~3.96 s)
+  shows Log settled. The title and icons keep their size. The available height changes.
+  Find the recording and `Settings-exit.png` in the local `%TEMP%\FoodUs-motion-1759`
+  folder if still available. Keep captures outside Git.
+- Dev frame statistics included frames up to ~494 ms across the session. Those
+  samples were not correlated to individual exits. Profile the exact transition
+  before attributing the missing fade to slow frames or diary recomposition.
+
+**Where to investigate** (paths relative to `app/src/commonMain/kotlin/com/maksimowiczm/foodyou/app/`)
+
+- `ui/shell/FoodUsAppShell.kt` around lines 52, 71 and 100–105 derives
+  `settingsOpen` from the current entry, immediately changes the Scaffold bottom bar,
+  then applies its bottom padding to the Box wrapping the entire NavHost. The back
+  stack changes while the outgoing screen is still drawn. This explains the early
+  loss of height. Keep the outgoing viewport stable and coordinate bar visibility
+  and insets with the transition. Avoid fixed delays and double bottom padding.
+- `navigation/FoodYouAppNavHost.kt` registers Home and Settings and defines
+  `isInSettingsFlow()`. Preserve its empty-stack guard before graph installation
+  and keep the bar hidden through nested Settings editors. Check toolbar
+  `popBackStackInclusive<Settings>()` and system Back independently.
+- `navigation/ForwardBackwardComposable.kt` and `ui/common/motion/MaterialSharedAxis.kt`
+  specify a 10% horizontal slide, outgoing fade over the first 35% and incoming
+  fade over the remaining 65%. There is no explicit scale in this path.
+  Check actual rendered frames and main-thread work on return to
+  `ui/home/master/HomeScreen.kt` before changing easing or replacing the transition.
+
+**Acceptance criteria**
+
+- [ ] On entry and exit, no transient clipping, height jump, blank flash, bottom
+  bar over the outgoing Settings page or abrupt cut. The return motion is visible
+  at normal speed. Log settles with one bar and the correct usable height.
+- [ ] Both Back controls return exactly one level. Nested editors retain the Settings
+  layout. Repeated navigation and a cancelled Back gesture where available leave
+  the correct screen and bar. Preserve selected day, meal scroll position and Goals
+  expansion. Verify empty and populated synthetic diaries.
+- [ ] Keep both `SettingsFlowTest` cases passing, including cold start. Add regression
+  coverage for the intermediate layout or bar timing so a correct final destination
+  alone cannot pass. Run UI name coverage if UI call sites change.
+- [ ] Compare before/after A05s recordings frame by frame on isolated debug and
+  minified builds. Record the routes, build identity, transition timing and any
+  remaining stalls here. Check frame timing without screen recording as a control.
+
 ## Interdependency Order and execution selection
 
 For December, FOODUS-011 is independent. Share the FOODUS-012 colour rules with
@@ -652,8 +725,8 @@ elapsed delivery after the first mapping investigation and multi-item design dec
   storage redesign, and a general food split/merge editor are not selected here.
 - On B closure or reopening, maintain the combined current-numbered-milestone plus B
   count under the versioning policy; do not interpret B as a numeric version component.
-- The December follow-up is recorded for planning only. Implementation awaits
-  the owner's go-ahead.
+- Next open item is [FOODUS-016](#foodus-016). Start with the Settings → Log
+  transition and compare the nested exit before changing shared animation defaults.
 
 ## Refinement evidence
 
