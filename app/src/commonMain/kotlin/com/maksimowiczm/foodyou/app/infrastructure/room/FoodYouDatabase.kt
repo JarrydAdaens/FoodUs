@@ -1,5 +1,6 @@
 package com.maksimowiczm.foodyou.app.infrastructure.room
 
+import com.maksimowiczm.foodyou.app.infrastructure.room.migration.DiaryIdentityMigration
 import com.maksimowiczm.foodyou.app.infrastructure.room.migration.RecipeSnapshotCalculationMigration
 import com.maksimowiczm.foodyou.app.infrastructure.room.migration.MealPortionMetadataMigration
 import com.maksimowiczm.foodyou.app.infrastructure.room.migration.StructuredLibraryMigration
@@ -147,6 +148,7 @@ import com.maksimowiczm.foodyou.sponsorship.infrastructure.room.SponsorshipEntit
             /**
              * @see [FoodSearchFtsCyrillicMigration] Add Cyrillic tokenizer support to FTS tables
              */
+            AutoMigration(from = 43, to = 44, spec = DiaryIdentityMigration::class), // Snapshot identity and meal occurrences
             AutoMigration(from = 42, to = 43), // Persist cross-kind diary append order
             AutoMigration(from = 38, to = 39), // Add NotificationEntity
         ],
@@ -186,7 +188,7 @@ abstract class FoodYouDatabase :
         edit { RoomTransactionScope<T>(this).block() }
 
     companion object {
-        const val VERSION = 43
+        const val VERSION = 44
 
         private val migrations: List<Migration> =
             listOf(

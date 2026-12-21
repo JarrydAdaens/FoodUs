@@ -18,7 +18,8 @@ import com.maksimowiczm.foodyou.app.ui.common.theme.LocalNutrientsPalette
 import com.maksimowiczm.foodyou.theme.NutrientsColors
 import com.maksimowiczm.foodyou.theme.Theme
 import com.maksimowiczm.foodyou.theme.ThemeSettings
-import com.materialkolor.rememberDynamicColorScheme
+import com.materialkolor.dynamiccolor.ColorSpec
+import com.materialkolor.material3.rememberDynamicColorScheme
 
 @Composable
 internal actual fun FoodYouTheme(
@@ -96,7 +97,11 @@ private fun FoodYouTheme(
             }
 
             is Theme.Custom -> theme.rememberColorScheme(isDark)
-            else -> rememberDynamicColorScheme(seedColor = MaterialDeepPurple, isDark = isDark)
+            else -> rememberDynamicColorScheme(
+                seedColor = MaterialDeepPurple,
+                isDark = isDark,
+                specVersion = ColorSpec.SpecVersion.SPEC_2021,
+            )
         }
 
     val nutrientsPalette = if (isDark) DarkNutrientsPalette else LightNutrientsPalette

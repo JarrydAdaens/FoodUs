@@ -28,6 +28,7 @@ data class NutritionalItemDiaryEntry(
     override val createdAt: LocalDateTime,
     override val updatedAt: LocalDateTime,
     override val sortOrder: Long? = null,
+    override val eaten: Boolean? = null,
 ) : DiaryEntry {
     override val name: String = food.name
 

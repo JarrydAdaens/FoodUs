@@ -14,4 +14,5 @@ data class DiaryRecipeEntity(
     val note: String?,
     @ColumnInfo(defaultValue = "0") val calculationVersion: Int = 0,
     @ColumnInfo(defaultValue = "NULL") val reportedNutrition: ReportedNutrition? = null,
+    @ColumnInfo(defaultValue = "NULL") val foodKey: String? = null,
 )

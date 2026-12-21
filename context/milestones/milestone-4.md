@@ -35,7 +35,7 @@ whose personal calorie target was redacted. Use the configured target.
 
 | # | Status | Story | Type | Depends on | External evidence or decision |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Not Started | [Food identity and planned meals](#story-1) | Feature | — | — |
+| 1 | In Progress | [Food identity and planned meals](#story-1) | Feature | — | A05s install authorized 2026-12-21; schema 43→44 checks passed |
 | 2 | Not Started | [Latest personal ratings](#story-2) | Feature | 1 | — |
 | 3 | Not Started | [Calculated satiety defaults](#story-3) | Feature | 2 | Sourced calibration inputs |
 | 4 | Not Started | [Meal satiety and bulk assignment](#story-4) | Feature | 2 | — |
@@ -43,7 +43,7 @@ whose personal calorie target was redacted. Use the configured target.
 | 6 | Done | [Session Undo and Redo](#story-6) | Feature | — | — |
 | 7 | Done | [Global edit coverage](#story-7) | Refactor | 6 | Supported compensation for applicable remote edits |
 | 8 | Not Started | [Rating controls, display and search](#story-8) | Feature | 4, 5, 6 | Original visuals for exact comparison |
-| 9 | Not Started | [Compare health data routes](#story-9) | Research | — | Authorized device and real source histories |
+| 9 | Blocked | [Compare health data routes](#story-9) | Research | — | Authorized device and real source histories |
 | 10 | Not Started | [Local weight and activity import](#story-10) | Feature | 9 | Viable supported history route |
 | 11 | Done | [Authentic report evidence](#story-11) | Research | — | Genuine examples for all three products |
 | 12 | Not Started | [Comparable reports and owner selection](#story-12) | Research | 11 | Verified private dataset from 9 or 10 and owner feedback |
@@ -87,6 +87,8 @@ time independently of implementation.
 <a id="story-1"></a>
 
 ### Story 1: Food identity and planned meals
+
+[Implementation and checks](../implementation-plans/milestone-4/story-1/plan.md) are in progress. The owner authorized the isolated test build on the A05s on 2026-12-21, clearing the earlier block. Schema 43 to 44 migration, recovery, repeated loads, move, edit and process restart passed there under the `.dev` application ID with synthetic data. Remaining acceptance is unverified.
 
 A saved [Meal](../../app/src/commonMain/kotlin/com/maksimowiczm/foodyou/fooddiary/domain/entity/Meal.kt) expands into separate entries. A [MealItem](../../app/src/commonMain/kotlin/com/maksimowiczm/foodyou/fooddiary/domain/entity/MealItem.kt) captures nutrition and may lack a source identity. A DiarySlot groups entries by time. Establish which entries belong to one planned meal, which reusable definition they came from, and how to distinguish plans from food eaten. A date alone cannot settle whether a meal was eaten.
 
@@ -167,6 +169,8 @@ Sort by effective satiety with or without a query. Verify historical updates and
 <a id="story-9"></a>
 
 ### Story 9: Compare health data routes
+
+[Route comparison](../implementation-plans/milestone-4/story-9/plan.md) requires authorized source histories and live arrival evidence.
 
 Compare Samsung Health SDK and Android Health Connect against the actual Samsung Health watch activity and RENPHO app records. Establish the supported scale path. Check roughly four to five years of weight history separately from new arrivals. Compare walking and cycling, timestamps, units, fields, gaps, duplicates, delays, corrections, removals, permissions, SDK terms and distribution constraints.
 

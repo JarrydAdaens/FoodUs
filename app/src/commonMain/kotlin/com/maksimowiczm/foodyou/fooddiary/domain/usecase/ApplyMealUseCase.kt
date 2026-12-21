@@ -34,9 +34,12 @@ class ApplyMealUseCase(
                 }
                 if (validateMeal(meal.name, meal.items) != null) return@withTransaction Err(ApplyMealError.InvalidMeal)
                 val now = dateProvider.now()
+                val occurrence = newMealOccurrence()
                 meal.items.forEach { item ->
                     manualEntryRepository.insert(ManualDiaryEntry(
                         id = ManualDiaryEntryId(0), updatedAt = now,
+                        savedMealId = mealId, mealOccurrence = occurrence,
+                        foodKey = item.identityKey, eaten = date <= now.date,
                         name = item.name, diarySlotId = diarySlotId, date = date,
                         nutritionFacts = item.nutritionFacts, createdAt = now,
                         servingCount = item.servingCount, weightGrams = item.weightGrams,

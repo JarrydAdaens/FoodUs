@@ -51,4 +51,8 @@ data class ManualDiaryEntryEntity(
     @ColumnInfo(defaultValue = "NULL") val nutritionMetadata: com.maksimowiczm.foodyou.common.domain.food.NutritionMetadata? = null,
     /** Null preserves legacy alphabetical order until this collection is explicitly ordered. */
     @ColumnInfo(defaultValue = "NULL") val sortOrder: Long? = null,
+    @ColumnInfo(defaultValue = "NULL") val foodKey: String? = null,
+    @ColumnInfo(defaultValue = "NULL") val eaten: Boolean? = null,
+    @ColumnInfo(defaultValue = "NULL") val mealOccurrence: String? = null,
+    @ColumnInfo(defaultValue = "NULL") val savedMealId: Long? = null,
 )

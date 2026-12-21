@@ -245,6 +245,11 @@ abstract class InferMinifiedInstrumentationKeep extends DefaultTask {
             (rules =~ /(?m)^\s*-(dontoptimize|dontshrink|dontobfuscate)\b/).find()) {
             throw new GradleException('Expected exact-symbol TraceReferences keep rules')
         }
+        // TraceReferences pins only part of the Kotlin facade inheritance chains.
+        // R8 may merge unpinned subclasses before moving them away from their
+        // package-private parents. Preserve packages only for instrumentation.
+        // Shrinking, optimization and class/member obfuscation still run.
+        rules += '\n-dontrepackage\n'
         keepRules.get().asFile.parentFile.mkdirs()
         keepRules.get().asFile.setText(
             '# Generated only for opt-in miniDevRelease instrumentation; do not edit.\n' + rules, 'UTF-8')

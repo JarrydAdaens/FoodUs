@@ -6,6 +6,8 @@ import kotlinx.datetime.LocalDateTime
 
 /** A dated, portion-total nutritional snapshot assigned to a [DiarySlot]. */
 sealed interface DiaryEntry {
+    /** Null means the original log did not record consumption intent. */
+    val eaten: Boolean?
     val sortOrder: Long?
     val diarySlotId: Long
     val date: LocalDate

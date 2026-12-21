@@ -81,9 +81,9 @@ internal fun FoodSearchListItem(
     val observeRecipeUseCase: ObserveNutritionalItemUseCase = koinInject()
 
     val recipe =
-        observeRecipeUseCase
-            .observe(food.id)
-            .mapNotNull { it as? Recipe }
+        remember(observeRecipeUseCase, food.id) {
+            observeRecipeUseCase.observe(food.id).mapNotNull { it as? Recipe }
+        }
             .collectAsStateWithLifecycle(null)
             .value
 

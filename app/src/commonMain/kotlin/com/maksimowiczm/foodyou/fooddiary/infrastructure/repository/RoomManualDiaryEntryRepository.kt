@@ -50,6 +50,7 @@ internal class RoomManualDiaryEntryRepository(private val dao: ManualDiaryEntryD
         val entry =
             ManualDiaryEntry(
                 id = ManualDiaryEntryId(0),
+                eaten = !isPlaceholder && date <= createdAt.date,
                 diarySlotId = diarySlotId,
                 date = date,
                 name = name,
@@ -94,7 +95,9 @@ internal class RoomManualDiaryEntryRepository(private val dao: ManualDiaryEntryD
 private fun ManualDiaryEntryEntity.toModel(): ManualDiaryEntry =
     ManualDiaryEntry(
         id = ManualDiaryEntryId(id),
+        savedMealId = savedMealId?.let { com.maksimowiczm.foodyou.fooddiary.domain.entity.MealId(it) },
         sortOrder = sortOrder,
+        foodKey = foodKey, eaten = eaten, mealOccurrence = mealOccurrence,
         diarySlotId = diarySlotId,
         date = LocalDate.fromEpochDays(dateEpochDay.toInt()),
         name = name,
@@ -120,7 +123,9 @@ private fun ManualDiaryEntry.toEntity(): ManualDiaryEntryEntity {
 
     return ManualDiaryEntryEntity(
         id = id.value,
+        savedMealId = savedMealId?.value,
         sortOrder = sortOrder,
+        foodKey = foodKey, eaten = eaten, mealOccurrence = mealOccurrence,
         diarySlotId = diarySlotId,
         dateEpochDay = date.toEpochDays(),
         name = name,

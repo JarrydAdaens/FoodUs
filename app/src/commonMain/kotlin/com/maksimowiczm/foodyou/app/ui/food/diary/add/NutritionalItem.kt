@@ -1,5 +1,6 @@
 package com.maksimowiczm.foodyou.app.ui.food.diary.add
 
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.identityKey
 import com.maksimowiczm.foodyou.food.domain.entity.NutritionalItem
 import com.maksimowiczm.foodyou.food.domain.entity.Product
 import com.maksimowiczm.foodyou.food.domain.entity.Recipe
@@ -18,6 +19,7 @@ internal fun NutritionalItem.toDiaryFood(): NutritionalItemSnapshot =
 private fun Product.toDiaryProduct(): ProductSnapshot =
     ProductSnapshot(
         name = headline,
+        foodKey = identityKey,
         nutritionFacts = nutritionFacts,
         servingWeight = servingWeight,
         totalWeight = totalWeight,
@@ -32,6 +34,7 @@ private fun Product.toDiaryProduct(): ProductSnapshot =
 private fun Recipe.toDiaryRecipe(): RecipeSnapshot =
     RecipeSnapshot(
         name = headline,
+        foodKey = identityKey,
         servings = servings,
         ingredients = ingredients.map { it.toDiaryRecipeIngredient() },
         isLiquid = isLiquid,

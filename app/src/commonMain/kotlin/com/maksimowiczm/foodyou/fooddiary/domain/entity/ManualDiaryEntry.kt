@@ -45,6 +45,10 @@ data class ManualDiaryEntry(
     val portionDescription: com.maksimowiczm.foodyou.common.domain.food.PortionDescription? = null,
     val nutritionMetadata: com.maksimowiczm.foodyou.common.domain.food.NutritionMetadata? = null,
     override val sortOrder: Long? = null,
+    override val eaten: Boolean? = null,
+    val foodKey: String? = null,
+    val mealOccurrence: String? = null,
+    val savedMealId: MealId? = null,
 ) : DiaryEntry
 
 /** Explicitly add a portion. Editing the descriptive count alone still leaves totals untouched. */

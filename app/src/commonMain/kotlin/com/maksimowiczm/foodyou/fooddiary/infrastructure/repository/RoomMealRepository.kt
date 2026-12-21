@@ -75,6 +75,7 @@ private fun MealWithItems.toModel(): Meal = Meal(
     items = items.sortedBy { it.position }.map { entity ->
         MealItem(
             id = MealItemId(entity.id),
+            foodKey = entity.foodKey,
             name = entity.name,
             nutritionFacts = toNutritionFacts(entity.nutrients, entity.vitamins, entity.minerals),
             capturedPortion = capturedPortion(entity.capturedPortionType, entity.capturedPortionValue),
@@ -94,6 +95,7 @@ private fun MealItem.toEntity(mealId: Long, position: Int): MealItemEntity {
     return MealItemEntity(
         id = id?.value ?: 0,
         mealId = mealId,
+        foodKey = foodKey,
         name = name.trim(),
         position = position,
         nutrients = nutrients,

@@ -3,7 +3,7 @@ package com.maksimowiczm.foodyou.app.infrastructure.room
 import android.os.Build
 import androidx.room.Room
 import com.maksimowiczm.foodyou.app.infrastructure.room.FoodYouDatabase.Companion.buildDatabase
-import io.requery.android.database.sqlite.RequerySQLiteOpenHelperFactory
+import com.osmerion.android.database.sqlite.OsmerionSQLiteOpenHelperFactory
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.scope.Scope
 
@@ -17,7 +17,7 @@ internal actual fun Scope.database(): FoodYouDatabase =
             // https://developer.android.com/reference/android/database/sqlite/package-summary
             // Require SQLite version >= 3.35
             if (Build.VERSION.SDK_INT < 34) {
-                openHelperFactory(RequerySQLiteOpenHelperFactory())
+                openHelperFactory(OsmerionSQLiteOpenHelperFactory())
             }
         }
         .buildDatabase(diarySlotsCallback = get())

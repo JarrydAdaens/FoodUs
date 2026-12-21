@@ -18,6 +18,7 @@ import com.maksimowiczm.foodyou.common.domain.measurement.rawValue
  * @param isLiquid Indicates whether the food item is a liquid.
  */
 sealed interface NutritionalItemSnapshot {
+    val foodKey: String?
     val name: String
     val nutritionFacts: NutritionFacts
     val servingWeight: Double?

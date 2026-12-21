@@ -28,7 +28,7 @@ private suspend fun McpTools.mealItems(args: JsonObject) =
         val food = snapshot(item)
         val portion = item.measurement()
         val facts = food.nutritionFor(portion) ?: throw McpToolError("invalid_portion")
-        MealItem(food.name, facts.captureMealNutrition(), capturedPortion = portion)
+        MealItem(food.name, facts.captureMealNutrition(), capturedPortion = portion, foodKey = food.foodKey)
     }
 
 internal fun McpTools.mealTools(): List<McpTool> {

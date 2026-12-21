@@ -56,11 +56,6 @@ buildConfig {
 }
 
 kotlin {
-    sourceSets.all {
-        languageSettings.enableLanguageFeature("ExpectActualClasses")
-        languageSettings.enableLanguageFeature("ContextParameters")
-    }
-
     compilerOptions {
         optIn.add("androidx.compose.ui.ExperimentalComposeUiApi")
         optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
@@ -146,6 +141,7 @@ kotlin {
             implementation(libs.androidx.testCore)
             implementation(libs.androidx.testCore.ktx)
             implementation(libs.androidx.testRunner)
+            implementation(libs.zxing.core)
             implementation(libs.androidx.testExt.junit)
         }
 
@@ -159,7 +155,11 @@ android {
         require(it == "debug" || it == "miniDevRelease") { "Unsupported inspection test build type" }
     }
     namespace = "com.maksimowiczm.foodyou"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         // FoodUs fork identity. Namespace stays com.maksimowiczm.foodyou so the fork's

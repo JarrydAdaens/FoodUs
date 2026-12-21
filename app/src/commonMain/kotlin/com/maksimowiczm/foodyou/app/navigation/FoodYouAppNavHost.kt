@@ -13,7 +13,6 @@ import kotlinx.serialization.json.Json
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
@@ -888,5 +887,13 @@ private val uiInspectionSource = UiSourceFile(
 )
 
 /** Settings owns its descendant flow even while an editor is the visible destination. */
-internal fun androidx.navigation.NavHostController.isInSettingsFlow(): Boolean =
-    currentBackStack.value.any { it.destination.hasRoute<Settings>() }
+internal fun androidx.navigation.NavHostController.isInSettingsFlow(): Boolean {
+    // The shell composes before NavHost installs the graph on a cold start.
+    if (currentBackStackEntry == null) return false
+    return try {
+        getBackStackEntry<Settings>()
+        true
+    } catch (_: IllegalArgumentException) {
+        false
+    }
+}

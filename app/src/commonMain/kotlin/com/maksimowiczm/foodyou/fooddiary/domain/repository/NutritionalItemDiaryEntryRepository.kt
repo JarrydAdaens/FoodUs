@@ -19,6 +19,7 @@ interface NutritionalItemDiaryEntryRepository {
         date: LocalDate,
         food: NutritionalItemSnapshot,
         createdAt: LocalDateTime,
+        eaten: Boolean? = date <= createdAt.date,
     ): NutritionalItemDiaryEntryId
 
     suspend fun update(entry: NutritionalItemDiaryEntry)

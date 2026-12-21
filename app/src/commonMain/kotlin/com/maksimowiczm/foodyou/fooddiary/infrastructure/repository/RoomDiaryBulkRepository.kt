@@ -1,6 +1,10 @@
 package com.maksimowiczm.foodyou.fooddiary.infrastructure.repository
 
 import androidx.room.RoomDatabase
+import com.maksimowiczm.foodyou.common.domain.food.ProductSource
+import com.maksimowiczm.foodyou.common.infrastructure.room.toDomain
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.recordKey
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.newMealOccurrence
 import com.maksimowiczm.foodyou.common.infrastructure.room.immediateTransaction
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.*
 import com.maksimowiczm.foodyou.fooddiary.infrastructure.room.*
@@ -64,11 +68,12 @@ internal class RoomDiaryBulkRepository(
                 val existing = read(target)
                 // Materialize the same deterministic order the diary showed before mutation.
                 existing.forEachIndexed { index, entry -> place(entry, target, index.toLong()) }
+                val copies = mutableMapOf<String, String>()
                 source.forEachIndexed { index, entry ->
                     coroutineContext.ensureActive()
                     val order = existing.size.toLong() + index
                     if (action == DiaryBulkAction.Move) place(entry, target, order)
-                    else copy(entry, target, order)
+                    else copy(entry, target, order, copies)
                 }
             }
             coroutineContext.ensureActive()
@@ -108,20 +113,25 @@ internal class RoomDiaryBulkRepository(
             epochDay = endpoint.date.toEpochDays(), sortOrder = order)) }
     }
 
-    private suspend fun copy(entry: Entry, endpoint: DiaryEndpoint, order: Long) {
+    private suspend fun copy(entry: Entry, endpoint: DiaryEndpoint, order: Long, copies: MutableMap<String, String>) {
         entry.manual?.let { manualDiaryEntryDao.insert(it.copy(id = 0, diarySlotId = endpoint.slotId,
+            mealOccurrence = it.mealOccurrence?.let { group -> copies.getOrPut(group) { newMealOccurrence() } },
+            foodKey = it.foodKey ?: "manual:${it.id}", eaten = false,
             dateEpochDay = endpoint.date.toEpochDays(), sortOrder = order)) }
         entry.measurement?.let {
-            val (productId, recipeId) = clone(checkNotNull(entry.food))
-            measurementDao.insertMeasurement(it.copy(id = 0, diarySlotId = endpoint.slotId,
+            val (productId, recipeId) = clone(checkNotNull(entry.food), "measurement:${it.id}")
+            measurementDao.insertMeasurement(it.copy(id = 0, eaten = false, diarySlotId = endpoint.slotId,
                 epochDay = endpoint.date.toEpochDays(), sortOrder = order, productId = productId, recipeId = recipeId))
         }
     }
 
-    private suspend fun clone(food: FoodGraph): Pair<Long?, Long?> {
-        food.product?.let { return measurementDao.insertDiaryProduct(it.copy(id = 0)) to null }
+    private suspend fun clone(food: FoodGraph, fallback: String? = null): Pair<Long?, Long?> {
+        food.product?.let {
+            val key = it.foodKey ?: ProductSource(it.sourceType.toDomain(), it.sourceUrl).recordKey() ?: fallback
+            return measurementDao.insertDiaryProduct(it.copy(id = 0, foodKey = key)) to null
+        }
         val recipe = checkNotNull(food.recipe)
-        val id = measurementDao.insertDiaryRecipe(recipe.row.copy(id = 0))
+        val id = measurementDao.insertDiaryRecipe(recipe.row.copy(id = 0, foodKey = recipe.row.foodKey ?: fallback))
         recipe.ingredients.forEach {
             val (product, childRecipe) = clone(it.food)
             measurementDao.insertDiaryRecipeIngredient(it.row.copy(id = 0, recipeId = id,

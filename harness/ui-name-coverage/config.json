@@ -132,7 +132,7 @@
       "LoadingIndicator",
       "ContainedLoadingIndicator",
       "ToggleButton",
-      "TonalToggleButton",
+      "FilledTonalToggleButton",
       "LargeExtendedFloatingActionButton",
       "FloatingActionButtonMenuItem",
       "FlexibleBottomAppBar",

@@ -11,7 +11,8 @@ import com.maksimowiczm.foodyou.theme.ThemeSettings
 import com.maksimowiczm.foodyou.theme.ThemeStyle
 import com.materialkolor.Contrast
 import com.materialkolor.PaletteStyle
-import com.materialkolor.rememberDynamicColorScheme
+import com.materialkolor.dynamiccolor.ColorSpec
+import com.materialkolor.material3.rememberDynamicColorScheme
 
 internal fun ThemeStyle.toPaletteStyle(): PaletteStyle =
     when (this) {
@@ -46,6 +47,7 @@ internal fun ThemeSettings.isDark(): Boolean =
 internal fun Theme.Custom.rememberColorScheme(isDark: Boolean): ColorScheme =
     rememberDynamicColorScheme(
         seedColor = Color(seedColor),
+        specVersion = ColorSpec.SpecVersion.SPEC_2021,
         isDark = isDark,
         isAmoled = isAmoled,
         style = style.toPaletteStyle(),

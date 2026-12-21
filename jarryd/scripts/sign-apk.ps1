@@ -45,7 +45,7 @@ $sdkRoot = if ($env:ANDROID_HOME) {
 } else {
     Join-Path $env:LOCALAPPDATA 'Android\Sdk'
 }
-$buildTools = Join-Path $sdkRoot 'build-tools\36.0.0'
+$buildTools = Join-Path $sdkRoot 'build-tools\37.0.0'
 $zipalign = Join-Path $buildTools 'zipalign.exe'
 $apksigner = Join-Path $buildTools 'apksigner.bat'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -104,7 +104,7 @@ if ($resolvedKeystore.StartsWith($repoRoot, [System.StringComparison]::OrdinalIg
 $alignedApk = Join-Path ([System.IO.Path]::GetTempPath()) "foodus-aligned-$PID.apk"
 try {
     Write-Host "Aligning $InputApk ..."
-    & $zipalign -f -p 4 $InputApk $alignedApk
+    & $zipalign -f -P 16 4 $InputApk $alignedApk
     if ($LASTEXITCODE -ne 0) { throw "zipalign failed (exit $LASTEXITCODE)." }
 
     Write-Host "Signing -> $OutputApk ..."

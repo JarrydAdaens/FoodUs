@@ -86,7 +86,7 @@ internal class MealsViewModel(
                 if (item == null || facts == null || !facts.validMealNutrition()) {
                     message.value = MealMessage.Invalid
                 } else {
-                    val captured = MealItem(item.headline, facts.captureMealNutrition(), capturedPortion = measurement)
+                    val captured = MealItem(item.headline, facts.captureMealNutrition(), capturedPortion = measurement, foodKey = item.identityKey)
                     if (validateMeal("Meal", listOf(captured)) != null) message.value = MealMessage.Invalid
                     else {
                         editor.value = editor.value?.let { it.copy(meal = it.withItems(it.meal.items + captured), itemKeys = it.itemKeys + nextDraftKey--) }

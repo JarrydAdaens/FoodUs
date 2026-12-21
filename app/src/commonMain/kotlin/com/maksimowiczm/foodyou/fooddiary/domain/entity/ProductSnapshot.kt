@@ -23,6 +23,7 @@ data class ProductSnapshot(
     val factBasis: ProductFactBasis = ProductFactBasis.METRIC_100,
     val referencePortion: PortionDescription? = null,
     val nutritionMetadata: NutritionMetadata? = null,
+    override val foodKey: String? = null,
 ) : NutritionalItemSnapshot {
     override fun weight(measurement: Measurement): Double? =
         if (factBasis == ProductFactBasis.REFERENCE_SERVING) {
