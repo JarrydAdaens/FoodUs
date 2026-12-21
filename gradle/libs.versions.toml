@@ -6,7 +6,7 @@ version-name = "3.4.9"
 # Local builds do not increment it; the next publication uses the next unused count.
 # This supplies Android versionName and must match its v* release tag on publication; the
 # upstream version-name above is retained as derived-from metadata only.
-fork-version-name = "3.2.57.6"
+fork-version-name = "3.3.18.6"
 android-versionCode = "153"
 android-compileSdk = "37"
 android-compileSdkMinor = "2"

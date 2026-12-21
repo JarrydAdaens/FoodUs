@@ -92,7 +92,7 @@ The backlog (`backlog/`) is not a numbered tier. It is a staging pool — inform
 | Milestone | Document | Status | Why it matters | What it unlocks |
 | --- | --- | --- | --- | --- |
 | Milestone 1: Initialization | [milestones/milestone-1.md](milestones/milestone-1.md) | Complete | Gets the fork built, deployed, populated with the owner's recovered historical data, and in daily use, with a repeatable two-device update mechanism | A live, data-complete daily driver that Milestone 2 can safely customize |
-| Milestone 2: Customisation | [milestones/milestone-2.md](milestones/milestone-2.md) | In Progress (reopened 2026-07-26) | FoodUs identity, AI-assisted logging, OCR-assisted nutrition labels and evaluation, a unified personal library in Settings, diary-slot bulk actions, phone-review refinements, ergonomics, adopted fixes, a developer UI name bar and an embedded Android MCP server | Faster logging, faithful label capture, reusable food management, measurable AI/OCR quality, source-oriented UI identification and Windows agent access to FoodUs workflows |
+| Milestone 2: Customisation | [milestones/milestone-2.md](milestones/milestone-2.md) | Complete (2026-12-21) | FoodUs identity, AI-assisted logging, optional OCR, offline evaluation, personal library, diary-slot actions, upstream triage, UI name bar and experimental Android MCP server | Faster logging, reusable food management and Windows agent access. Remaining evaluation and MCP checks moved to [Milestone X](milestones/milestone-x.md#x-003). |
 | Milestone 3: Private Multiplayer | [milestones/milestone-3.md](milestones/milestone-3.md) | In Progress (revised 2026-12-21) | Fill missing diary entries by sharing a meal once through a private home service | Automatic Inner Circle entries and reviewable Outer Circle suggestions across independent local diaries |
 | Milestone 4: Reflection | [milestones/milestone-4.md](milestones/milestone-4.md) | In Progress | Use the diary to choose satisfying alternatives and understand changes over time | Personal ratings, reversible meal planning, weekly and monthly FoodUs Wrapped with weight and activity context |
 | Milestone B: Bugs (supplementary) | [milestones/milestone-b.md](milestones/milestone-b.md) | Open (2026-12-21) | Onboarding, AI scanning, Quick Add, release history, API-key masking, daily diary controls and [navigation transitions](milestones/milestone-b.md#foodus-016) | A dependable scan-to-diary workflow and clearer daily-use controls; closed B Stories add to the current numbered milestone's version count |
@@ -107,11 +107,11 @@ this FoodUs fork as Generation 2, and the multiplayer FoodUs direction with Food
 as Generation 3. Current development advances to Generation 3 now; this does not assert
 that multiplayer is complete or the relay is deployed. Those Milestone 3 gates remain open.
 
-For product version derivation, the owner selects **Milestone 2** as the current delivery
-milestone while its remaining Stories are open. Its closed Stories and Milestone B's closed
-Stories contribute under the [versioning policy](versioning-policy.md). Milestone 3 work
-can remain In Progress without changing that selection. Advancing the delivery milestone
-requires an explicit owner decision recorded here; generation and milestone are independent.
+On 21 December 2026 the owner closed Milestone 2 and selected
+**[Milestone 3](milestones/milestone-3.md)** as the delivery milestone.
+Count its closed Stories together with Milestone B under the [versioning policy](versioning-policy.md).
+Generation stays at 3. Externalized and deferred Stories remain open.
+Advancement requires an explicit owner decision here.
 
 ---
 
@@ -438,7 +438,7 @@ Kotlin targets: `androidTarget` (JVM 21), `iosArm64`, `iosSimulatorArm64`.
   (2026-07-26 addendum; supersedes the original baked-into-private-builds key design), for
   photo-based food identification and search-query generation. See "Security and Privacy" for
   the boundary this creates.
-- OCR provider (Milestone 2, candidate adapter implemented; opt-in runtime accepted, live acceptance pending) — a separate optional nutrition-label
+- OCR provider (Milestone 2, opt-in adapter accepted with known quality limits) — a separate optional nutrition-label
   extraction capability, initially OCR.space, with its own on-device endpoint/key settings.
   It receives label images only after the configured vision model routes them to OCR.
   The same existing AI endpoint/model subsequently parses recognised text; no classifier-model
@@ -493,7 +493,7 @@ attachment remains exact intake evidence. Story 30 shared contracts passed accep
 2026-10-29. Story32 settings, default-off configuration and explicit synthetic testing are
 also accepted. Story33 standalone single-call route/transport component is accepted against
 fixtures; Story34 strict source-grounded label parsing is also accepted against controlled
-fixtures. Story 35 opt-in production integration, explicit quantity review and data-preserving ingestion are also accepted against unit and physical-phone checks, including minified runtime in an isolated test package. Live routing/label quality and provider acceptance remain outstanding under Stories 31, 36 and 37.
+fixtures. Story 35 opt-in production integration, explicit quantity review and data-preserving ingestion are also accepted against unit and physical-phone checks, including minified runtime in an isolated test package. The owner reported poor OCR results and closed Story 31 as delivered on 21 December 2026. Controlled live accuracy remains unverified.
 
 | Configuration / image | External work for one successful submission | Result |
 | --- | --- | --- |
@@ -665,7 +665,7 @@ Activity/entry points, permissions, camera/barcode integration, platform SQLite 
 
 ## Security and Privacy
 
-**Planned Android MCP server ([Milestone 2 Stories 41–47](milestones/milestone-2.md#story-41)).**
+**Experimental Android MCP server ([Milestone 2 Stories 41–47](milestones/milestone-2.md#story-41)).**
 The user starts an off-by-default listener on the phone's selected LAN interface. Windows
 Codex sessions connect directly over Streamable HTTP at `/mcp`. The adapter uses
 the same application services and local stores as the UI. No relay, tunnel or hosted
@@ -690,6 +690,8 @@ risk. This is an acknowledged exception to caller verification and protected
 transport for this feature. The warning provides disclosure only. Keep the listener
 off by default and retain the private network, test data, Stop and consent limits
 above. This decision does not extend to the relay or permit public network exposure.
+The owner accepted current behavior and moved further parity and reliability checks to
+[X-005](milestones/milestone-x.md#x-005).
 
 ### Existing data boundaries
 
@@ -839,8 +841,7 @@ Do not create loose root scripts merely because the intake lists illustrative sc
 
 Start with approximately five real label photos and five ordinary food photos. Use controlled,
 lawfully reusable, non-sensitive fixtures with provenance, immutable image hashes, and manually
-checked expected facts. This request supplies no images or credentials. Corpus collection and
-live provider evaluation are explicit delivery prerequisites, not results that can be invented.
+checked expected facts. A claim about provider quality requires live evaluation on the controlled corpus.
 Expected truth includes route, nutrient units, explicit basis/reference and scoring metadata;
 meal cases test semantics/schema or declared broad tolerances, never pretend exact nutrition.
 Private household material and third-party app studies stay outside the public checkout,
@@ -894,9 +895,9 @@ from FoodUs's representative corpus; OCR superiority is to be measured, not assu
 
 ---
 
-Story 36 offline tooling delivery (2026-10-29): the licensed controlled corpus and production-backed nutrition-eval runner are installed with offline defaults and immutable raw evidence. Full Story acceptance remains with Milestone 2; interactive launcher and live-provider checks remain open.
+Story 36 offline tooling delivery (2026-10-29): the licensed controlled corpus and production-backed nutrition-eval runner are installed with offline defaults and immutable raw evidence. Interactive launcher and live-provider checks moved to [X-003](milestones/milestone-x.md#x-003).
 
-Story 37 offline grading delivery is installed in the same module. Saved runs can be regraded and compared without provider calls; raw/truth integrity, critical basis errors, unavailable costs and incompatible experiments remain explicit. Synthetic fixtures establish tooling behavior only. Representative live comparison and candidate selection remain open in Milestone 2.
+Story 37 offline grading delivery is installed in the same module. Saved runs can be regraded and compared without provider calls; raw/truth integrity, critical basis errors, unavailable costs and incompatible experiments remain explicit. Synthetic fixtures establish tooling behavior only. Live comparisons and candidate selection moved to [X-004](milestones/milestone-x.md#x-004).
 
 ---
 

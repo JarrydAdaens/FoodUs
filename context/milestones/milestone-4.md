@@ -14,7 +14,7 @@ metadata:
 
 Help me decide what to change before a meal and see afterwards whether the change helped.
 Logging stays fast and quiet. The Story Index here owns execution status. Dependency numbers
-refer to this milestone. No change to Generation 3 or delivery Milestone 2.
+refer to this milestone. Reflection does not change the [delivery milestone](../design.md#product-generation-and-delivery-milestone).
 
 Complete when a user can rate familiar foods, choose and reverse an alternative, allocate a
 weekly exception, and use both reviews to connect logged choices with observed outcomes.

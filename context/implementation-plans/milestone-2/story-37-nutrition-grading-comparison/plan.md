@@ -1,6 +1,9 @@
 # Plan: Offline nutrition grading, stability and comparisons
 
-Status: In Progress — verified offline implementation delivered; representative live comparison and selection acceptance remain open.
+Status: Transferred (2026-12-21). Offline grading is delivered. Live comparison, selection and baseline work are unscheduled in [X-004](../../../milestones/milestone-x.md#x-004).
+
+## Original implementation record — October 2026
+
 Authority: Owner's 2026-10-29 rails-boss-execute-workflow request for Stories 30–37, serial delivery with coordinator-owned build/runtime/commit boundaries; no provider chosen or key supplied.
 Status owner: [Milestone 2 Story 37](../../../milestones/milestone-2.md#story-37).
 

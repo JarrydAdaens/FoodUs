@@ -29,3 +29,25 @@ Consider rewarding unused weekly cheat-meal tokens. The reward, points and redem
 ### X-002 — GI and GL enrichment
 
 Explore sourcing glycaemic index with provenance and distinguishing it from serving-dependent glycaemic load. Personal ratings and calculated defaults can proceed without this data.
+
+## Follow-ups from Milestone 2
+
+The owner moved these checks here on 21 December 2026.
+
+<a id="x-003"></a>
+
+### X-003 — Nutrition evaluation runner
+
+Revisit [Story 2.36](milestone-2.md#story-36) to check selection and cancellation in the Windows launcher and run the controlled corpus against live providers.
+
+<a id="x-004"></a>
+
+### X-004 — OCR and model comparisons
+
+Use representative runs from [X-003](#x-003) to compare accuracy, stability, cost and latency, explain the selection and set a regression baseline for [Story 2.37](milestone-2.md#story-37).
+
+<a id="x-005"></a>
+
+### X-005 — MCP reliability and workflow coverage
+
+Revisit the [remaining Story 2.47 checks](milestone-2.md#story-47) for reboot, system controls, physical network changes and unverified UI workflows.

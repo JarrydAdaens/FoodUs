@@ -20,7 +20,7 @@ the starter version are independent of the app version.
 | Component | FoodUs rule |
 | --- | --- |
 | Generation | `1` identifies the original author's Food You; `2` identifies this FoodUs fork; `3` identifies FoodUs's multiplayer generation, including the foodus-relay server. On 2026-10-25 the owner explicitly advanced current development to Generation `3`. This records the product direction, not completion of multiplayer or deployment of the server. Future generation changes require an explicit product decision. |
-| Milestone | The owner-selected delivery milestone recorded alongside [Design's Milestones Index](design.md#milestones-index), currently Milestone 2. Starting work in a higher numbered milestone does not automatically advance this component. Generation and milestone are independent; adopting Generation 3 does not close Milestone 2 or select Milestone 3. Milestone B does not change this component. |
+| Milestone | The owner-selected delivery milestone recorded alongside [Design's Milestones Index](design.md#milestones-index), currently Milestone 3 by the owner's 21 December 2026 decision. Starting work in a higher numbered milestone does not automatically advance this component. Generation and milestone are independent. Milestone B does not change this component. |
 | StoriesClosed | Closed Stories in the selected delivery milestone **plus closed Stories in Milestone B**, counting each distinct Story once. Closed statuses remain Done, Complete, Transferred, or Abandoned. When the delivery milestone advances, use its closed count plus the cumulative B contribution. |
 | ReleaseCount | Cumulative published FoodUs releases across the fork's lifetime, including its historical three-part releases and future generations. Count each distinct published release once, including published prereleases; exclude upstream Food You releases, draft releases, tags without a published release, local builds, downloads, and installs. Never reset when Generation, Milestone, or StoriesClosed changes. Development retains the count already published; the next publication uses that total plus `1`. |
 
@@ -80,10 +80,10 @@ requested the draft-version transition as part of Milestone B delivery. The cata
 now holds the tracker-derived four-part value and an advanced versionCode. Historical
 three-part versions retain their original identities and publication status.
 
-The owner's later decision on 2026-10-25 adopts Generation 3 while retaining Milestone 2
-as the delivery milestone: its 22 closed Stories combine with Milestone B's ten.
-Milestone 3's partially delivered Stories do not contribute until that milestone is
-selected. Its relay contract and deployment gates remain open.
+On 25 October 2026 the owner adopted Generation 3 while retaining Milestone 2.
+On 21 December 2026 the owner closed Milestone 2 and selected Milestone 3 for
+delivery. Only closed app Stories in Milestone 3 and Milestone B now contribute.
+The service contract and deployment gates remain open.
 
 Maintain development versions when selected Stories close or reopen or the owner changes
 generation or delivery milestone. These events and local builds do not authorize a

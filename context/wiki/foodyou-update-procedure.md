@@ -73,7 +73,7 @@ code. The owner-authorized draft transition has adopted
 `Generation.Milestone.StoriesClosed.ReleaseCount`, using the owner-selected delivery
 milestone in Design plus Milestone B's closed Stories. Original Food You is Generation 1,
 the FoodUs fork is Generation 2, and the owner has advanced development to Generation 3
-for multiplayer while retaining Milestone 2 as the delivery milestone. This does not
+for multiplayer. The owner selected Milestone 3 for delivery on 21 December 2026. This does not
 close the multiplayer or server-deployment gates.
 
 Keep development versions synchronized when selected tracked state changes. ReleaseCount

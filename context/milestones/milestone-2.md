@@ -53,8 +53,8 @@ reusable Meals let a day's entries be saved and re-applied on other days, a cent
 Recipes, Meals & Products library in Settings supports searching, creating and editing
 saved items through distinct tabs, replacing the Home Meals shortcut while retaining
 bundle management and the accepted domain vocabulary,
-Products and Recipes retain their distinct entry/portion semantics, and adopted
-upstream bugs are fixed. Diary-slot menus can delete all entries, move or copy them to
+Products and Recipes retain their distinct entry/portion semantics, and upstream issue triage records
+adopted bugs in the [backlog](../backlog/backlog-1.md#story-5). Diary-slot menus can delete all entries, move or copy them to
 another day/slot, and copy entries from another day/slot into the current one.
 In addition, the Australian Food Composition Database provider works
 through the normal provider UI with locally stored, offline-first search; FoodSwitch is either
@@ -66,40 +66,27 @@ visible elements and copy source-oriented locators and detailed hierarchy for ag
 OCR adds an optional label path through classification, provider-neutral extraction and strict
 text-to-nutrition parsing, with correct units/reference bases, explicit stage failures, protected
 settings and existing review/diary semantics. Ordinary food photos remain one AI call. A controlled
-approximately ten-case corpus, config/WinForms runner, independent grading, stability metrics
-and offline comparisons must make accuracy, cost and latency measurable without exposing keys.
+approximately ten-case corpus, offline runner and independent grading support repeatable
+comparisons. Live evaluation and provider selection are outside the accepted scope.
 
-Stories 41–47 add an opt-in Android Model Context Protocol (MCP) server for Windows
-Codex. The owner removed Claude Code on 19 December 2026. Completion requires full workflow parity, reliable Stop controls
-and verified backup and database downloads under the [security boundary](../design.md#security-and-privacy).
+Stories 41–47 deliver the experimental, opt-in Android MCP server for Windows Codex.
+The owner accepted tested workflows, Stop controls and verified backup and database
+downloads under the [security boundary](../design.md#security-and-privacy).
+Full parity and further device checks are optional follow-ups.
 
 ## Status
 
-In Progress — reopened 2026-07-26 by the
-[owner's addendum](../dictations-tier-0/2026-07-26_addendum_ai-settings-branding-foodus.md) after
-daily use. **42 of 47 Stories Complete, 1 Blocked, 4 In Progress, and 0 Not Started.** All addendum
-Stories 21–23 landed 2026-07-27. Story 16 (FoodSwitch) remains blocked on an external
-data licence. Stories 25 (domain separation), 26 (Product terminology/portions), and 27 (Recipe
-composition/portions) passed acceptance under the [serial run](../_boss-runs/milestone-2-domain-meals-sequential/briefing.md). Story 24 (Meals library/editor) also passed acceptance.
-The original Product/Recipe/Meal batch is delivered. Story 28 adds the owner-requested
-faithful personal-library import and passed acceptance on 2026-10-26 under its adopted implementation plan.
-Story 29 delivered the owner-requested UI name bar for agent collaboration, with debug,
-minified runtime, source lookup, and coverage acceptance on 2026-10-26.
-Stories 30–37 schedule the owner's OCR nutrition-label and evaluation addendum on 2026-10-26.
-Stories 30 (shared contracts), 32 (OCR settings), 33 (single-call vision component) and
-34 (strict label parser) passed acceptance on 2026-10-29.
-Story 31 candidate implementation is delivered with live acceptance open; Stories 35–37 remain open.
-The owner authorized sequential implementation, build/runtime verification and per-Story commits;
-provider selection, credentials and live evaluation remain outstanding.
-Story 38 delivered the unified Recipes, Meals & Products library in Settings (Complete, 2026-10-27).
-Story 39 adds the owner's diary-slot bulk menu actions. Status: Complete (2026-10-26; 213 unit tests, 26 executed emulator checks, schema 43 migration, both layouts, snapshot/rollback and process-restart acceptance passed).
-Story 40 delivered the latest seven phone-review refinements (Complete, 2026-10-28); its linked plan owns acceptance and local testing delivery evidence.
-The milestone is not yet closable:
-OCR acceptance is outstanding, and its Definition of Done's
-"adopted upstream bugs are fixed" clause is unmet — the Story 12 bug stories are still staged in
-`../backlog/backlog-1.md` and were never pulled into this milestone's story list. Closing requires
-the owner to either schedule those fixes or revise that DoD clause. The original 19-story run
-was delivered 2026-07-25 by rails-boss-execute (see `../rails-boss-execute/progress.md`).
+**Complete on 21 December 2026.** All 47 Stories are closed. 43 are Complete,
+three Transferred and one Abandoned. The owner closed the milestone with these
+scope decisions after the [July reopening](../dictations-tier-0/2026-07-26_addendum_ai-settings-branding-foodus.md).
+
+- [Story 12](#story-12) covers triage and adoption. [Backlog Stories 5–9](../backlog/backlog-1.md#story-5)
+  remain unscheduled and carry no claim of fixes.
+- The owner cancelled [FoodSwitch](#story-16) and accepted the [OCR adapter](#story-31)
+  as delivered despite poor results.
+- Remaining checks from Stories 36, 37 and 47 moved to [Milestone X](milestone-x.md#x-003)
+  without a delivery commitment. The original acceptance criteria below preserve
+  what remains unverified.
 
 ### History reconciliation — 20 October 2026
 
@@ -118,8 +105,7 @@ commits update context and plan organization.
 The plans retain the recorded unit, build, and emulator evidence from implementation. This
 reconciliation did not rerun those checks. Successful AI scan, query, and validation calls still
 have no recorded live success evidence; do not treat the failure-path checks as that proof.
-The next closure step is to schedule the adopted fixes or obtain an owner revision of the
-Definition of Done. Story 16 can resume only after its licence gate is released.
+The December closure above supersedes the October scheduling and licence decisions.
 
 ---
 
@@ -142,7 +128,7 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 13 | Complete | [Reusable meal templates](#story-13) | Feature | — | — | — | — |
 | 14 | Complete | [Provider & Quick Add architecture spike](#story-14) | Research | 5 | 4 | 2 | [plan](../implementation-plans/milestone-2/story-14-provider-quickadd-architecture-spike/plan.md) |
 | 15 | Complete | [Australian Food Composition Database provider](#story-15) | Feature | 7 | 7 | 6 | [plan](../implementation-plans/milestone-2/story-15-australian-food-composition-database-provider/plan.md) |
-| 16 | Blocked (documented) | [FoodSwitch provider (feasibility-gated)](#story-16) | Feature | 4 | 3 | 5 | [plan](../implementation-plans/milestone-2/story-16-foodswitch-provider/plan.md) |
+| 16 | Abandoned | [FoodSwitch provider (feasibility-gated)](#story-16) | Feature | 4 | 3 | 5 | [plan](../implementation-plans/milestone-2/story-16-foodswitch-provider/plan.md) |
 | 17 | Complete | [Provider update-check & refresh UI](#story-17) | Feature | 7 | 7 | 6 | [plan](../implementation-plans/milestone-2/story-17-provider-update-check-refresh-ui/plan.md) |
 | 18 | Complete | [Quick Add expansion — new fields & migration](#story-18) | Feature | 3 | 3 | 3 | [plan](../implementation-plans/milestone-2/story-18-quickadd-expansion-fields/plan.md) |
 | 19 | Complete | [Quick Add promotion workflow](#story-19) | Feature | 6 | 6 | 5 | [plan](../implementation-plans/milestone-2/story-19-quickadd-promotion-workflow/plan.md) |
@@ -157,13 +143,13 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 28 | Complete | [Structured personal-library import](#story-28) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-28-structured-personal-import/plan.md) |
 | 29 | Complete | [Developer UI name bar for agent collaboration](#story-29) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-29-developer-ui-name-bar/plan.md) |
 | 30 | Complete | [Shared OCR routing, nutrition-basis and trace contracts](#story-30) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-30-ocr-contracts/plan.md) |
-| 31 | In Progress | [OCR.space provider adapter](#story-31) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-31-ocr-space-adapter/plan.md) |
+| 31 | Complete | [OCR.space provider adapter](#story-31) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-31-ocr-space-adapter/plan.md) |
 | 32 | Complete | [OCR settings and safe configuration testing](#story-32) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-32-ocr-settings/plan.md) |
 | 33 | Complete | [Single-call vision classification and food estimation](#story-33) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-33-vision-routing/plan.md) |
 | 34 | Complete | [Strict OCR-text nutrition parser](#story-34) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-34-label-parser/plan.md) |
 | 35 | Complete | [OCR-assisted capture, review and recovery](#story-35) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-35-ocr-capture-review/plan.md) |
-| 36 | In Progress | [Controlled AI/OCR corpus and evaluation runner](#story-36) | Tooling | — | — | — | [plan](../implementation-plans/milestone-2/story-36-nutrition-evaluation-runner/plan.md) |
-| 37 | In Progress | [Nutrition grading, stability and offline comparisons](#story-37) | Tooling | — | — | — | [plan](../implementation-plans/milestone-2/story-37-nutrition-grading-comparison/plan.md) |
+| 36 | Transferred | [Controlled AI/OCR corpus and evaluation runner](#story-36) | Tooling | — | — | — | [plan](../implementation-plans/milestone-2/story-36-nutrition-evaluation-runner/plan.md) |
+| 37 | Transferred | [Nutrition grading, stability and offline comparisons](#story-37) | Tooling | — | — | — | [plan](../implementation-plans/milestone-2/story-37-nutrition-grading-comparison/plan.md) |
 | 38 | Complete | [Recipes, Meals & Products library in Settings](#story-38) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-38-recipes-meals-products-library/plan.md) |
 | 39 | Complete | [Diary-slot bulk delete, move and copy actions](#story-39) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-39-diary-slot-bulk-actions/plan.md) |
 | 40 | Complete | [Phone review refinements for food entry and Log](#story-40) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-40-phone-review-refinements/plan.md) |
@@ -173,7 +159,7 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 44 | Complete | [MCP diary, library and nutrition tools](#story-44) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-44-mcp/plan.md) |
 | 45 | Complete | [MCP settings, file inputs and remaining workflows](#story-45) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-45-mcp/plan.md) |
 | 46 | Complete | [MCP full backups and database downloads](#story-46) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-46-mcp/plan.md) |
-| 47 | In Progress | [MCP parity and reliability acceptance](#story-47) | Testing | — | — | — | [plan](../implementation-plans/milestone-2/story-47-mcp/plan.md) |
+| 47 | Transferred | [MCP parity and reliability acceptance](#story-47) | Testing | — | — | — | [plan](../implementation-plans/milestone-2/story-47-mcp/plan.md) |
 
 ---
 
@@ -579,7 +565,7 @@ verdict. **Depends on Story 14** (feasibility) **and Story 15** (shared pipeline
 **Source:** [Milestone 2 feature spec](../dictations-tier-0/2026-07-25_milestone-2_australian-providers-and-quickadd-spec.md)
 (Phase 3).
 
-**Status:** Blocked (documented) — external licence blocker (2026-07-25, commit `5819da3e`; gate evaluated by Story 14). No public API/bulk download, and FoodSwitch Global Terms of Use forbid storing/deriving the data. Per this story's own instruction the blocker is recorded and work stopped; no scraped substitute. Unblock: owner obtains a written data licence (`foodswitch@georgeinstitute.org.au`), then reuse Story 15's pipeline.
+**Status:** Abandoned — The owner cancelled FoodSwitch on 21 December 2026 after sourcing data independently. Story 14 documented the licence barrier (`5819da3e`). No FoodSwitch integration was delivered or remains scheduled.
 
 ---
 
@@ -1305,7 +1291,7 @@ This is the first implementation prerequisite, not an additional research milest
 
 **Type:** Feature
 
-**Status:** In Progress — offline candidate implementation accepted (2026-10-29); provider selection/key and controlled live acceptance remain open.
+**Status:** Complete — The owner closed the delivered adapter on 21 December 2026, reported poor OCR results and waived further provider selection and live acceptance. Offline tests passed on 29 October. No controlled live accuracy result was recorded.
 
 **Plan:** [Adapter implementation and evidence](../implementation-plans/milestone-2/story-31-ocr-space-adapter/plan.md).
 **Offline delivery:** [Implementation receipt](../_boss-runs/milestone-2-ocr-sequential/story-31-implementation-receipt.json); provisional until reconciliation.
@@ -1386,7 +1372,7 @@ the later end-to-end scan orchestrator, avoiding a cycle.
 
 **Type:** Feature
 
-**Status:** Complete (2026-10-29; provisional until completion receipt reconciles). Component request/route/transport acceptance is complete; production activation remains Story35 and real routing accuracy remains the Stories36–37 evaluation gate.
+**Status:** Complete (2026-10-29; provisional until completion receipt reconciles). Component request/route/transport acceptance is complete; Story 35 delivered production integration. Live quality comparisons moved to [X-004](milestone-x.md#x-004).
 
 **Plan:** [Vision routing implementation and evidence](../implementation-plans/milestone-2/story-33-vision-routing/plan.md).
 **Delivery:** [Completion receipt](../_boss-runs/milestone-2-ocr-sequential/story-33-receipt.json).
@@ -1462,7 +1448,7 @@ Can be implemented with recognised-text fixtures independently of the OCR adapte
 
 **Type:** Feature
 
-**Status:** Complete (2026-10-29; provisional until completion receipt reconciles). Opt-in capture/review/recovery is accepted against 330 unit tests, 25 distinct phone checks and 6 minified phone checks in an isolated test package. Live provider/model validation remains open under Stories 31, 36 and 37.
+**Status:** Complete (2026-10-29; provisional until completion receipt reconciles). Opt-in capture/review/recovery is accepted against 330 unit tests, 25 distinct phone checks and 6 minified phone checks in an isolated test package. The remaining evaluation ideas are [X-003](milestone-x.md#x-003) and [X-004](milestone-x.md#x-004).
 
 **Acceptance evidence:** [Completion receipt](../_boss-runs/milestone-2-ocr-sequential/story-35-receipt.json); naming gate (0 missing names and 0 duplicates), debug/minified synthetic visual parity and private source-export checks passed. Saved unknowns/zero/basis, cancellation, retake, multi-food/history and secure-window regressions passed; owner app data/settings were preserved. Metadata-selected debug APK was installed/launched and both local copies hash-verified.
 
@@ -1507,7 +1493,7 @@ activation gate; component stories must not independently ship an incomplete lab
 
 **Type:** Tooling
 
-**Status:** In Progress — offline implementation delivered (2026-10-29): 32 runner assertions, all-lane/config projection checks, 330 app tests and Samsung build/run pass. Interactive WinForms selection/Cancel and live provider acceptance remain open.
+**Status:** Transferred — [X-003](milestone-x.md#x-003) holds the Windows launcher and live provider checks as of 21 December 2026. The offline runner passed 32 assertions and configuration checks on 29 October.
 
 **Plan:** [Runner implementation and evidence](../implementation-plans/milestone-2/story-36-nutrition-evaluation-runner/plan.md).
 
@@ -1557,7 +1543,7 @@ interactive/live acceptance separately. No live accuracy or provider selection i
 
 **Type:** Tooling
 
-**Status:** In Progress — offline implementation delivered (2026-10-29): 14 regression groups through both entry points, actual saved-artifact grade/compare checks, app build and Samsung runtime pass. Representative live comparisons, measured selection rationale and final regression baseline remain open.
+**Status:** Transferred — [X-004](milestone-x.md#x-004) holds representative comparisons, candidate selection and a regression baseline as of 21 December 2026. Offline grading and comparison passed 14 regression groups on 29 October.
 
 **Plan:** [Grading implementation and evidence](../implementation-plans/milestone-2/story-37-nutrition-grading-comparison/plan.md).
 
@@ -1922,7 +1908,7 @@ data remains intact.
 ### Story 47: MCP parity and reliability acceptance
 
 **Type:** Testing
-**Status:** In Progress
+**Status:** Transferred — The owner is satisfied with the current MCP workflows. Remaining reliability and parity checks moved to [X-005](milestone-x.md#x-005) on 21 December 2026. The [acceptance record](../implementation-plans/milestone-2/story-47-mcp/plan.md) distinguishes tested workflows from unverified cases.
 **Depends on:** 44–46
 **Acceptance:** AC-01–18
 
@@ -1933,8 +1919,7 @@ shutdown. Recheck the approved access boundary and review data exposure independ
 
 Record each acceptance result, phone model, Android and target SDK, battery settings,
 client versions and protocol revisions. Separate foreground, background, screen-off and
-Doze findings. Document setup, address updates, recovery and observed limits. Leave
-unverified criteria open.
+Doze findings. Document setup, address updates, recovery and observed limits. The owner transferred the unverified criteria to [X-005](milestone-x.md#x-005).
 
 ---
 
@@ -2004,17 +1989,9 @@ settings validation, while stable new Story IDs follow this milestone's existing
 | 37 | 35, 36 | Offline grading can use fixtures; final comparison uses accepted pipeline and real evidence |
 
 Critical runtime path: **30 → 31 → 32 → 35**, with **33 and 34** also required before 35.
-Evaluation completion joins **35 + 36 → 37**. There is no dependency on FoodSwitch licensing
-or relay deployment, and no selected cycle. Shared AI/scan code means interface readiness does
-not automatically make concurrent editing safe; any later delegation needs explicit file ownership.
-Create one implementation plan when each substantial Story is taken up, not placeholder plans now.
-
-The highest uncertainty is safe reference-basis convergence, then real-world routing/OCR quality
-and live provider behavior. There is no credible elapsed estimate before Story 30's mapping and
-controlled fixture/provider checks. Corpus collection, user-supplied keys, network/quota and live
-evaluation are external waits; they must not be disguised as implementation completion. All eight
-Stories were originally Not Started at scheduling. Current Story statuses and linked plans above
-own the authorized implementation run and acceptance; no publication is authorized.
+The offline evaluation path joined **35 + 36 → 37**. Any future live comparison
+requires controlled provider runs. The owner waived that requirement for Story 31
+and moved the evaluation follow-ups to Milestone X.
 
 ---
 
@@ -2064,8 +2041,6 @@ own the authorized implementation run and acceptance; no publication is authoriz
 
 - Decide the third version-number component (deploy counter?) — during Story 1.
 - Decide the AI-key injection mechanism for private builds — during Story 6 planning.
-- FoodSwitch data-access feasibility is unresolved until Story 14; Story 16 is gated on its verdict
-  and may be recorded as a documented external blocker rather than implemented.
 - Diary-snapshot prerequisite (spec §7.5): read-only recon on 2026-07-25 found diary entries are
   **already** immutable nutritional snapshots — product/recipe entries were unlinked from live rows
   by Room migration 25→26 (`UnlinkDiaryMigration`) into `DiaryProduct`/`DiaryRecipe` snapshot tables,

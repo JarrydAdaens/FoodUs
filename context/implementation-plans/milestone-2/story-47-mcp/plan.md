@@ -1,6 +1,6 @@
 # Story 47 — Windows Codex and Android acceptance
 
-[Milestone 2](../../../milestones/milestone-2.md#story-47) owns status. See the [20 workflow comparisons](parity.md) and the additions below. This is an acceptance record for a development build, with remaining checks open.
+[Milestone 2](../../../milestones/milestone-2.md#story-47) owns status. See the [20 workflow comparisons](parity.md) and the additions below. **Transferred on 21 December 2026.** The owner accepts current MCP behavior. Unverified checks are unscheduled in [X-005](../../../milestones/milestone-x.md#x-005).
 
 ## Connect and recover
 
@@ -45,4 +45,4 @@ Independent review identified schema validation and crash recovery defects. Adde
 
 Final test commands used the isolated Gradle property with assembleDebug, assembleDebugAndroidTest and testDebugUnitTest. 361 host tests passed. The dedicated phone passed 11 adapter/storage tests, the editor comparison and five lifecycle cases together. Notification denial and UI-name inspection passed separately. The UI name harness reported zero missing or duplicate sites. The final build was signed and verified. No publication.
 
-Next, use an owner-unlocked maintenance window for cold boot and system UI checks, a second controlled network for a physical IP change, and consented provider fixtures for the remaining comparisons. Keep Story 47 in progress until the unverified acceptance items have evidence.
+If selected again, use an owner-unlocked maintenance window for system checks, a second network for an IP change and consented fixtures for provider comparisons.

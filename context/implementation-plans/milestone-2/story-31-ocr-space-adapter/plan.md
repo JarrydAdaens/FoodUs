@@ -1,6 +1,9 @@
 # Plan: Bounded OCR.space candidate adapter
 
-Status: In Progress — source/test draft prepared; source application and validation pending coordinator delivery.
+Status: Complete (2026-12-21). The owner reported poor results and closed the adapter as delivered. Further provider selection and controlled live acceptance were waived. The October record below preserves the original test limits.
+
+## Original implementation record — October 2026
+
 Authority: owner request on 2026-10-29 for Stories 30–37 through rails-boss-execute-workflow, with build, runtime and per-Story commit. Provider choice and credentials remain unsupplied.
 Status owner: [Milestone 2 Story 31](../../../milestones/milestone-2.md#story-31).
 Coordination: [OCR run](../../../_boss-runs/milestone-2-ocr-sequential/briefing.md).

@@ -1,6 +1,9 @@
 # Plan: Controlled nutrition corpus and production evaluation runner
 
-Status: In Progress
+Status: Transferred (2026-12-21). The offline runner is delivered. The interactive and live checks are unscheduled in [X-003](../../../milestones/milestone-x.md#x-003).
+
+## Original implementation record — October 2026
+
 Authority: Owner's 2026-10-29 rails-boss-execute-workflow request, sequential Stories 30–37.
 Status owner: [Milestone 2 Story 36](../../../milestones/milestone-2.md#story-36).
 

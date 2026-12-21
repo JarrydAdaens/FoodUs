@@ -3,9 +3,9 @@
 ## Metadata
 
 - Task Type: `FEATURE`
-- Status: `Blocked` — external licence blocker (no permitted FoodSwitch data access)
+- Status: `Abandoned` — The owner sourced data independently and cancelled the integration. The original licensing assessment is retained below.
 - Owner: Jarryd Adaens
-- Last Updated: 25 July 2026
+- Last Updated: 21 December 2026
 
 ## Linked Context
 
