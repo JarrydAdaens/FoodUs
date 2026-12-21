@@ -39,3 +39,7 @@ jarryd/working-data/exports/
 
 # Raw chat attachments are local intake; retain reviewed context copies only.
 /.codex-remote-attachments/
+/.codex-attachments/
+
+# Generated local reports are derived output and are not repository content.
+/reports/

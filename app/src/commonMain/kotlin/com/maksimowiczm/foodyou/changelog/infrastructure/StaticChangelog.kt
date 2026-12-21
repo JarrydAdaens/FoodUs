@@ -17,7 +17,7 @@ internal class StaticChangelog(private val appConfig: AppConfig) : Changelog {
     override val versions: List<Version> =
         listOf(
             Version(
-                version = "3.2.57.5",
+                version = "3.2.57.6",
                 date = LocalDate(2026, 12, 21),
                 newFeatures =
                     listOf(

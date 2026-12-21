@@ -15,7 +15,7 @@ class StaticChangelogTest {
     fun historyContainsThePreparedReleasePublishedHistoryAndFoundingAnnouncementNewestFirst() {
         val versions = StaticChangelog(config()).versions
         assertEquals(
-            listOf("3.2.57.5", "3.2.41.5", "3.2.39.4", "2.23.0", "2.19.1", "1.0 announcement"),
+            listOf("3.2.57.6", "3.2.41.5", "3.2.39.4", "2.23.0", "2.19.1", "1.0 announcement"),
             versions.map { it.version },
         )
         assertEquals(
@@ -58,7 +58,7 @@ class StaticChangelogTest {
 
     @Test
     fun repositorySelectsExactForkVersionEvenWhenUpstreamIdentityDisagrees() = runBlocking {
-        listOf("3.2.57.5", "3.2.41.5", "3.2.39.4", "2.23.0", "2.19.1").forEach { fork ->
+        listOf("3.2.57.6", "3.2.41.5", "3.2.39.4", "2.23.0", "2.19.1").forEach { fork ->
             val changelog = ChangelogRepositoryImpl(config(fork = fork, upstream = "3.4.9"))
                 .observe().first()
             assertEquals(fork, changelog.currentVersion?.version)

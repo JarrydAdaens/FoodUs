@@ -72,7 +72,9 @@ FoodUs, FoodUs Dev and the original Food You have separate app storage. Installi
 
 ## Your data
 
-You can use the diary without an account. FoodUs stores your log on the phone. Android backup and device transfer settings may allow copies of app data, including preferences and credentials. Protect exported files and database copies.
+You can use the diary without an account. FoodUs stores your log on the phone and never copies it to Google cloud backup.
+
+If you set up a new phone with Android's device transfer, your diary comes across, but your settings do not: daily goals, preferences and any AI or OCR keys must be entered again. On Android 11 and older, nothing is backed up or transferred at all, because that Android version cannot tell a cloud backup apart from a direct transfer. Use the app's own export and import to move data in those cases. Protect exported files and database copies.
 
 Food searches can send queries to online databases. AI and online label recognition can send text or photos to your chosen provider. Check its terms and charges before use.
 

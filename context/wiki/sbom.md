@@ -5,7 +5,7 @@ metadata:
   version: "2.0"
   owner: "Jarryd Adaens"
   repo: "FoodUs (fork of maksimowiczm/FoodYou)"
-  app_version: "3.2.57.5"
+  app_version: "3.2.57.6"
   generated: "2026-12-21"
 ---
 
@@ -21,7 +21,7 @@ when dependencies change; do not hand-edit versions here without updating the ca
 | Field | Value |
 | --- | --- |
 | Name | FoodUs |
-| Version | 3.2.57.5 (versionCode 152) |
+| Version | 3.2.57.6 (versionCode 153) |
 | License | GPL-3.0 |
 | Application ID | `io.github.jarrydadaens.foodus` |
 | Platforms | Android (min SDK 28, target SDK 36, compile SDK 37.2); iOS targets (`iosArm64`, `iosSimulatorArm64`) outside this Android review |

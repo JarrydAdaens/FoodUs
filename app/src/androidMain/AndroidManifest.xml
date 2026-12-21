@@ -20,6 +20,13 @@
         </intent>
     </queries>
 
+    <!--
+        Backup stays enabled so the owner's diary survives a move to a new
+        phone, but what may leave the device is restricted by the two rules
+        files below: no cloud backup at all, and no credentials on transfer.
+        Disabling it here would not help, because for apps targeting API 31+
+        allowBackup="false" no longer blocks device-to-device transfer.
+    -->
     <application
         android:name=".app.infrastructure.android.FoodYouApplication"
         android:allowBackup="true"
