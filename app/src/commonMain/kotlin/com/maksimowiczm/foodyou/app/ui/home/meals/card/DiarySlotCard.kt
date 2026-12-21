@@ -19,10 +19,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.MoveToInbox
 import androidx.compose.material.icons.outlined.FileCopy
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material3.AlertDialog
@@ -83,6 +84,7 @@ internal fun DiarySlotCard(
     onFastText: () -> Unit,
     onEditEntry: (DiarySlotEntryModel) -> Unit,
     onDeleteEntry: (DiarySlotEntryModel) -> Unit,
+    onAddServing: (DiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
     onLongClick: () -> Unit,
     meals: List<MealModel>,
     onSaveMeal: (name: String, onResult: (Boolean) -> Unit) -> Unit,
@@ -158,6 +160,7 @@ internal fun DiarySlotCard(
                 foods = diarySlot.foods,
                 onEditEntry = onEditEntry,
                 onDeleteEntry = onDeleteEntry,
+                onAddServing = onAddServing,
                 modifier =
                     (Modifier.fillMaxWidth()
                         .clip(MaterialTheme.shapes.medium)
@@ -208,16 +211,6 @@ internal fun DiarySlotCard(
                     )
                 }
                 FilledTonalIconButton(
-                    onClick = onQuickAdd,
-                    shapes =
-                        IconButtonDefaults.shapes(
-                            MaterialTheme.shapes.medium,
-                            MaterialTheme.shapes.extraSmall,
-                        ), modifier = Modifier.uiName("DiarySlotCard.FilledTonalIconButton.1", "androidx.compose.material3.FilledTonalIconButton", uiInspectionSource, "DiarySlotCard")
-                ) {
-                    Icon(imageVector = Icons.Outlined.Bolt, contentDescription = null, modifier = Modifier.uiName("app.ui.home.meals.card.DiarySlotCard.Icon.2", "androidx.compose.material3.Icon", uiInspectionSource, "DiarySlotCard"))
-                }
-                FilledTonalIconButton(
                     onClick = onAiScan,
                     shapes =
                         IconButtonDefaults.shapes(
@@ -243,8 +236,22 @@ internal fun DiarySlotCard(
                         contentDescription = stringResource(Res.string.headline_fast_text), modifier = Modifier.uiName("DiarySlotCard.Icon.4", "androidx.compose.material3.Icon", uiInspectionSource, "DiarySlotCard")
                     )
                 }
-                FilledTonalIconButton(onClick = { showApplyMealSheet = true }, enabled = meals.isNotEmpty(), modifier = Modifier.uiName("DiarySlotCard.FilledTonalIconButton.phone4", "androidx.compose.material3.FilledTonalIconButton", uiInspectionSource, "DiarySlotCard")) {
-                    Icon(Icons.Outlined.ContentCopy, stringResource(Res.string.action_load_meal), modifier = Modifier.uiName("DiarySlotCard.Icon.phone5", "androidx.compose.material3.Icon", uiInspectionSource, "DiarySlotCard"))
+                FilledTonalIconButton(
+                    onClick = onQuickAdd,
+                    shapes =
+                        IconButtonDefaults.shapes(
+                            MaterialTheme.shapes.medium,
+                            MaterialTheme.shapes.extraSmall,
+                        ), modifier = Modifier.uiName("DiarySlotCard.FilledTonalIconButton.1", "androidx.compose.material3.FilledTonalIconButton", uiInspectionSource, "DiarySlotCard")
+                ) {
+                    Icon(imageVector = Icons.Outlined.Bolt, contentDescription = null, modifier = Modifier.uiName("app.ui.home.meals.card.DiarySlotCard.Icon.2", "androidx.compose.material3.Icon", uiInspectionSource, "DiarySlotCard"))
+                }
+                FilledTonalIconButton(
+                    onClick = { showApplyMealSheet = true },
+                    enabled = meals.isNotEmpty(),
+                    shapes = IconButtonDefaults.shapes(MaterialTheme.shapes.medium, MaterialTheme.shapes.extraSmall),
+                    modifier = Modifier.uiName("DiarySlotCard.FilledTonalIconButton.phone4", "androidx.compose.material3.FilledTonalIconButton", uiInspectionSource, "DiarySlotCard")) {
+                    Icon(Icons.Outlined.Restaurant, stringResource(Res.string.action_load_meal), modifier = Modifier.uiName("DiarySlotCard.Icon.phone5", "androidx.compose.material3.Icon", uiInspectionSource, "DiarySlotCard"))
                 }
 
             }
@@ -257,6 +264,7 @@ private fun FoodContainer(
     foods: List<DiarySlotEntryModel>,
     onEditEntry: (DiarySlotEntryModel) -> Unit,
     onDeleteEntry: (DiarySlotEntryModel) -> Unit,
+    onAddServing: (DiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = (modifier).uiName("FoodContainer.Column.1", "androidx.compose.foundation.layout.Column", uiInspectionSource, "FoodContainer"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -280,6 +288,7 @@ private fun FoodContainer(
                     entry = entry,
                     onEditEntry = onEditEntry,
                     onDeleteEntry = onDeleteEntry,
+                    onAddServing = onAddServing,
                     shape = shape, modifier = Modifier.uiName("FoodContainer.FoodContainerItem.1", "com.maksimowiczm.foodyou.app.ui.home.meals.card.FoodContainerItem", uiInspectionSource, "FoodContainer")
                 )
             }
@@ -318,6 +327,7 @@ private fun FoodContainerItem(
     entry: DiarySlotEntryModel,
     onEditEntry: (DiarySlotEntryModel) -> Unit,
     onDeleteEntry: (DiarySlotEntryModel) -> Unit,
+    onAddServing: (DiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
     shape: Shape,
     modifier: Modifier = Modifier,
 ) {
@@ -330,6 +340,8 @@ private fun FoodContainerItem(
         UiSourceScope(uiInspectionSource.element("FoodContainerItem.ModalBottomSheet.1", "androidx.compose.material3.ModalBottomSheet", "FoodContainerItem")) { ModalBottomSheet(onDismissRequest = { showBottomSheet = false }, sheetState = sheetState, modifier = Modifier.uiName("FoodContainerItem.ModalBottomSheet.1.root", "androidx.compose.material3.ModalBottomSheet", uiInspectionSource, "FoodContainerItem")) {
             BottomSheetContent(
                 entry = entry,
+                onAddServing = onAddServing,
+                onServingAdded = { showBottomSheet = false },
                 onEdit = {
                     coroutineScope.launch {
                         onEditEntry(entry)
@@ -391,11 +403,15 @@ private fun ValueColumn(
 @Composable
 private fun BottomSheetContent(
     entry: DiarySlotEntryModel,
+    onAddServing: (DiarySlotEntryModel, (Boolean) -> Unit) -> Unit,
+    onServingAdded: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
 
     if (showDeleteDialog) {
         DeleteDialog(
@@ -416,14 +432,44 @@ private fun BottomSheetContent(
         )
         HorizontalDivider((Modifier.padding(horizontal = 16.dp)).uiName("BottomSheetContent.HorizontalDivider.1", "androidx.compose.material3.HorizontalDivider", uiInspectionSource, "BottomSheetContent"))
         ListItem(
+            headlineContent = {
+                Text(stringResource(Res.string.action_add_one_serving),
+                    modifier = Modifier.uiName("BottomSheetContent.ServingLabel", "androidx.compose.material3.Text", uiInspectionSource, "BottomSheetContent"))
+            },
+            leadingContent = {
+                Icon(Icons.Default.Add, contentDescription = null,
+                    modifier = Modifier.uiName("BottomSheetContent.ServingIcon", "androidx.compose.material3.Icon", uiInspectionSource, "BottomSheetContent"))
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            modifier = Modifier.clickable(enabled = !adding) {
+                if (adding) return@clickable
+                adding = true
+                failed = false
+                onAddServing(entry) { saved ->
+                    if (saved) onServingAdded()
+                    else {
+                        adding = false
+                        failed = true
+                    }
+                }
+            }.uiName("BottomSheetContent.AddServing", "androidx.compose.material3.ListItem", uiInspectionSource, "BottomSheetContent"),
+        )
+        if (failed) {
+            Text(
+                stringResource(Res.string.error_add_one_serving),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 16.dp).uiName("BottomSheetContent.ServingError", "androidx.compose.material3.Text", uiInspectionSource, "BottomSheetContent"),
+            )
+        }
+        ListItem(
             headlineContent = { Text(stringResource(Res.string.action_edit_entry), modifier = Modifier.uiName("BottomSheetContent.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "BottomSheetContent")) },
-            modifier = (Modifier.clickable { onEdit() }).uiName("BottomSheetContent.ListItem.1", "androidx.compose.material3.ListItem", uiInspectionSource, "BottomSheetContent"),
+            modifier = (Modifier.clickable(enabled = !adding) { onEdit() }).uiName("BottomSheetContent.ListItem.1", "androidx.compose.material3.ListItem", uiInspectionSource, "BottomSheetContent"),
             leadingContent = { Icon(imageVector = Icons.Default.Edit, contentDescription = null, modifier = Modifier.uiName("BottomSheetContent.Icon.1", "androidx.compose.material3.Icon", uiInspectionSource, "BottomSheetContent")) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
         ListItem(
             headlineContent = { Text(stringResource(Res.string.action_delete_entry), modifier = Modifier.uiName("BottomSheetContent.Text.2", "androidx.compose.material3.Text", uiInspectionSource, "BottomSheetContent")) },
-            modifier = (Modifier.clickable { showDeleteDialog = true }).uiName("BottomSheetContent.ListItem.2", "androidx.compose.material3.ListItem", uiInspectionSource, "BottomSheetContent"),
+            modifier = (Modifier.clickable(enabled = !adding) { showDeleteDialog = true }).uiName("BottomSheetContent.ListItem.2", "androidx.compose.material3.ListItem", uiInspectionSource, "BottomSheetContent"),
             leadingContent = {
                 Icon(imageVector = Icons.Default.Delete, contentDescription = null, modifier = Modifier.uiName("BottomSheetContent.Icon.2", "androidx.compose.material3.Icon", uiInspectionSource, "BottomSheetContent"))
             },

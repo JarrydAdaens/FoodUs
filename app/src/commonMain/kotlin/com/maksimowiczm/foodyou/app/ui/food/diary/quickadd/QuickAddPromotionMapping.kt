@@ -1,5 +1,8 @@
 package com.maksimowiczm.foodyou.app.ui.food.diary.quickadd
 
+import com.maksimowiczm.foodyou.common.domain.food.MetricUnit
+import com.maksimowiczm.foodyou.common.domain.food.PortionDescription
+import com.maksimowiczm.foodyou.common.domain.food.ProductFactBasis
 import com.maksimowiczm.foodyou.app.ui.common.utility.EnergyFormatter
 import com.maksimowiczm.foodyou.common.domain.food.ProductSource
 import com.maksimowiczm.foodyou.common.domain.food.NutrientValue.Companion.toNutrientValue
@@ -31,46 +34,43 @@ internal fun QuickAddFormState.toPromotionSeed(
         nutritionFacts = toNutritionFacts(energyFormatter, original),
     )
 
-/**
- * Weight basis (grams) used to convert the entry's absolute totals into the per-100 g values a
- * [Product] stores. Quick Add nutrition is an absolute total for the entry (spec §5.3) while a
- * Product is per 100 g, so the conversion needs a divisor. When the entry carries no usable weight
- * we fall back to 100 g, which places the totals into the editor unchanged for the user to correct
- * rather than guessing a density (spec §6.2: never invent a value).
- */
-internal val QuickAddPromotionSeed.basisWeightGrams: Double
-    get() = weightGrams?.takeIf { it > 0.0 } ?: 100.0
+private val QuickAddPromotionSeed.knownWeight: Double?
+    get() = weightGrams?.takeIf { it.isFinite() && it > 0.0 }
 
-private fun Double?.per100(basis: Double): Double? = this?.let { it / basis * 100.0 }
+private fun QuickAddPromotionSeed.totals() = nutritionFacts ?: NutritionFacts(
+    energy = energyKcal.toNutrientValue(),
+    proteins = proteins.toNutrientValue(),
+    carbohydrates = carbohydrates.toNutrientValue(),
+    fats = fats.toNutrientValue(),
+    dietaryFiber = fibre.toNutrientValue(),
+)
 
-/**
- * Builds the per-100 g [Product] draft that prefills the product editor and backs a promoted recipe.
- * Only fields the entry actually carries are populated; absent nutrients stay null so the editor
- * prompts for them instead of inventing zeros. Package weight is set only when the entry has a real
- * weight. The [FoodId.Product] id is a placeholder — the editor mints a real id when it is saved.
- */
+/** Start the editor with one serving. A missing count means the entire logged portion. */
 internal fun QuickAddPromotionSeed.toProductPrefill(): Product {
-    val basis = basisWeightGrams
-    return Product(
+    val count = servingCount?.takeIf { it.isFinite() && it > 0.0 } ?: 1.0
+    val serving = knownWeight?.div(count)?.takeIf { it.isFinite() && it > 0.0 }
+    return draft(totals() / count, ProductFactBasis.REFERENCE_SERVING, serving)
+}
+
+/** Recipe ingredients are measured in grams and retain their existing per-100 g calculation. */
+internal fun QuickAddPromotionSeed.toRecipeIngredientPrefill(): Product =
+    draft(totals() / recipeIngredientWeightGrams * 100.0, ProductFactBasis.METRIC_100, null)
+
+private fun QuickAddPromotionSeed.draft(facts: NutritionFacts, basis: ProductFactBasis, serving: Double?) =
+    Product(
         id = NutritionalItemId.Product(0L),
         name = name,
         brand = null,
         barcode = null,
         note = description,
         isLiquid = false,
-        packageWeight = weightGrams?.takeIf { it > 0.0 },
-        servingWeight = null,
+        packageWeight = knownWeight,
+        servingWeight = serving,
         source = ProductSource(ProductSource.Type.User),
-        nutritionFacts =
-            nutritionFacts?.let { it / basis * 100.0 } ?: NutritionFacts(
-                energy = energyKcal.per100(basis).toNutrientValue(),
-                proteins = proteins.per100(basis).toNutrientValue(),
-                carbohydrates = carbohydrates.per100(basis).toNutrientValue(),
-                fats = fats.per100(basis).toNutrientValue(),
-                dietaryFiber = fibre.per100(basis).toNutrientValue(),
-            ),
+        nutritionFacts = facts,
+        factBasis = basis,
+        referencePortion = serving?.let { PortionDescription(metricAmount = it, metricUnit = MetricUnit.GRAM) },
     )
-}
 
 /** Recipe yield: the entry's serving count rounded to a whole number, at least one (spec §6.3). */
 internal val QuickAddPromotionSeed.recipeServings: Int
@@ -83,4 +83,4 @@ internal val QuickAddPromotionSeed.recipeServings: Int
  * 14 §10.6).
  */
 internal val QuickAddPromotionSeed.recipeIngredientWeightGrams: Double
-    get() = basisWeightGrams
+    get() = knownWeight ?: 100.0

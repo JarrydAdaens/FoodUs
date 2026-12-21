@@ -1,5 +1,6 @@
 package com.maksimowiczm.foodyou.app.infrastructure.room
 
+import com.maksimowiczm.foodyou.app.infrastructure.room.migration.DiaryIdentityMigration
 import com.maksimowiczm.foodyou.app.infrastructure.room.migration.RecipeSnapshotCalculationMigration
 import com.maksimowiczm.foodyou.app.infrastructure.room.migration.MealPortionMetadataMigration
 import com.maksimowiczm.foodyou.app.infrastructure.room.migration.StructuredLibraryMigration
@@ -8,6 +9,8 @@ import com.maksimowiczm.foodyou.food.infrastructure.room.ReportedRecipeComponent
 import com.maksimowiczm.foodyou.fooddiary.infrastructure.room.DiaryReportedRecipeComponentEntity
 import com.maksimowiczm.foodyou.importexport.structuredlibrary.infrastructure.room.LibraryIdentityEntity
 import com.maksimowiczm.foodyou.importexport.structuredlibrary.infrastructure.room.LibraryIdentityDao
+import com.maksimowiczm.foodyou.common.infrastructure.room.EditableDatabase
+import com.maksimowiczm.foodyou.common.infrastructure.room.RoomEditHistory
 import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -145,6 +148,7 @@ import com.maksimowiczm.foodyou.sponsorship.infrastructure.room.SponsorshipEntit
             /**
              * @see [FoodSearchFtsCyrillicMigration] Add Cyrillic tokenizer support to FTS tables
              */
+            AutoMigration(from = 43, to = 44, spec = DiaryIdentityMigration::class), // Snapshot identity and meal occurrences
             AutoMigration(from = 42, to = 43), // Persist cross-kind diary append order
             AutoMigration(from = 38, to = 39), // Add NotificationEntity
         ],
@@ -158,6 +162,7 @@ import com.maksimowiczm.foodyou.sponsorship.infrastructure.room.SponsorshipEntit
 abstract class FoodYouDatabase :
     RoomDatabase(),
     TransactionProvider,
+    EditableDatabase,
     FoodDatabase,
     FoodSearchDatabase,
     FoodDiaryDatabase,
@@ -168,16 +173,22 @@ abstract class FoodYouDatabase :
 
     abstract val libraryIdentityDao: LibraryIdentityDao
 
+    internal var history: RoomEditHistory? = null
+
+    override suspend fun <T> edit(block: suspend androidx.room.TransactionScope<T>.() -> T): T {
+        val recorder = history
+        return if (recorder == null) useWriterConnection { it.immediateTransaction(block) }
+        else recorder.write(block)
+    }
+
+    override suspend fun <T> withCacheTransaction(block: suspend DomainTransactionScope<T>.() -> T): T =
+        useWriterConnection { it.immediateTransaction { RoomTransactionScope<T>(this).block() } }
+
     override suspend fun <T> withTransaction(block: suspend DomainTransactionScope<T>.() -> T): T =
-        useWriterConnection {
-            it.immediateTransaction {
-                val scope = RoomTransactionScope<T>(this)
-                scope.block()
-            }
-        }
+        edit { RoomTransactionScope<T>(this).block() }
 
     companion object {
-        const val VERSION = 43
+        const val VERSION = 44
 
         private val migrations: List<Migration> =
             listOf(

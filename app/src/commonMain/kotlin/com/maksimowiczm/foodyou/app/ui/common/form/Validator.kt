@@ -28,7 +28,7 @@ fun <E> nonNegativeFloatValidator(
 fun <E> positiveFloatValidator(
     onNotPositive: () -> E,
     onNull: () -> E? = { null },
-): (Float?) -> E? = {
+): Validator<Float?, E> = Validator {
     when {
         it == null -> onNull()
         !it.isFinite() || it <= 0f -> onNotPositive()

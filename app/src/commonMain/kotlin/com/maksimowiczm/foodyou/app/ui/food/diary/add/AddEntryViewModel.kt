@@ -151,7 +151,7 @@ internal class AddEntryViewModel(
         }
     }
 
-    fun addEntry(measurement: Measurement, diarySlotId: Long, date: LocalDate) {
+    fun addEntry(measurement: Measurement, diarySlotId: Long, date: LocalDate, closeSearch: Boolean) {
         if (saving) return
         saving = true
         viewModelScope.launch {
@@ -169,6 +169,7 @@ internal class AddEntryViewModel(
                     diarySlotId = diarySlotId,
                     date = date,
                     food = diaryFood,
+                    source = food.id,
                 )
                 .onSuccess {
                     eventBus.publish(
@@ -178,7 +179,7 @@ internal class AddEntryViewModel(
                             measurement = measurement,
                         )
                     )
-                    _uiEventBus.send(AddEntryEvent.EntryAdded)
+                    _uiEventBus.send(AddEntryEvent.EntryAdded(closeSearch))
                 }
                 .onError {
                     // Explode
@@ -205,7 +206,7 @@ internal class AddEntryViewModel(
                     return@launch
                 }
                 unpackUseCase.append(food.toDiaryFood() as com.maksimowiczm.foodyou.fooddiary.domain.entity.RecipeSnapshot, measurement, diarySlotId, date)
-                    .onSuccess { _uiEventBus.send(AddEntryEvent.EntryAdded) }
+                    .onSuccess { _uiEventBus.send(AddEntryEvent.EntryAdded(closeSearch = false)) }
                     .onError { _uiEventBus.send(AddEntryEvent.SaveFailed) }
             } finally { saving = false }
         }

@@ -1,114 +1,117 @@
 package com.maksimowiczm.foodyou.app.ui.food.search
 
-
-
-import com.maksimowiczm.foodyou.app.ui.developer.inspection.UiSourceFile
-import com.maksimowiczm.foodyou.app.ui.developer.inspection.uiName
-
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.maksimowiczm.foodyou.app.ui.developer.inspection.UiSourceFile
+import com.maksimowiczm.foodyou.app.ui.developer.inspection.uiName
+import com.maksimowiczm.foodyou.food.search.domain.FoodSearchSource
+import foodyou.app.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun FoodSearchFilters(
     uiState: FoodSearchUiState,
-    onSource: (FoodFilter.Source) -> Unit,
+    onSource: (FoodSearchSource) -> Unit,
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
+    loading: Set<FoodSearchSource> = emptySet(),
+    errors: Set<FoodSearchSource> = emptySet(),
 ) {
-    val filters = uiState.sources.filterValues { state -> state.shouldShowFilter }
-
-    LazyHorizontalStaggeredGrid(
-        rows = StaggeredGridCells.Fixed(2),
-        modifier = (modifier).uiName("FoodSearchFilters.LazyHorizontalStaggeredGrid.1", "androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid", uiInspectionSource, "FoodSearchFilters"),
-        contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalItemSpacing = 8.dp,
+    BoxWithConstraints(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            .uiName("FoodSearchFilters.Bounds", "androidx.compose.foundation.layout.BoxWithConstraints", uiInspectionSource, "FoodSearchFilters"),
     ) {
-        items(filters.toList()) { (source, state) ->
-            val pages = state.collectAsLazyPagingItems()
-            val isLoading = pages.delayedLoadingState()
-            val hasError = pages.loadState.hasError
-            val selected = uiState.filter.source == source
-
-            val colors =
-                if (hasError) {
-                    FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        labelColor = MaterialTheme.colorScheme.onErrorContainer,
-                        iconColor = MaterialTheme.colorScheme.onErrorContainer,
-                        selectedContainerColor = MaterialTheme.colorScheme.error,
-                        selectedLabelColor = MaterialTheme.colorScheme.onError,
-                        selectedLeadingIconColor = MaterialTheme.colorScheme.onError,
-                        selectedTrailingIconColor = MaterialTheme.colorScheme.onError,
-                    )
-                } else {
-                    FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    )
-                }
-
-            val border =
-                FilterChipDefaults.filterChipBorder(
-                    enabled = true,
-                    selected = selected,
-                    borderColor =
-                        if (hasError || selected) {
-                            Color.Transparent
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
-                        },
-                )
-
-            FilterChip(
-                selected = selected,
-                onClick = { onSource(source) },
-                label = { Text(source.stringResource(), modifier = Modifier.uiName("FoodSearchFilters.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "FoodSearchFilters")) },
-                modifier = (Modifier.animateItem()).uiName("FoodSearchFilters.FilterChip.1", "androidx.compose.material3.FilterChip", uiInspectionSource, "FoodSearchFilters"),
-                leadingIcon = { source.Icon((Modifier.size(FilterChipDefaults.IconSize)).uiName("app.ui.food.search.FoodSearchFilters.Icon.1", "androidx.compose.material3.Icon", uiInspectionSource, "FoodSearchFilters")) },
-                trailingIcon = {
-                    if (hasError) {
-                        Icon(
-                            imageVector = Icons.Outlined.Warning,
-                            contentDescription = null,
-                            modifier = (Modifier.size(FilterChipDefaults.IconSize)).uiName("app.ui.food.search.FoodSearchFilters.Icon.1.declaration2", "androidx.compose.material3.Icon", uiInspectionSource, "FoodSearchFilters"),
+        val cellWidth = 56.dp + 54.dp * LocalDensity.current.fontScale
+        val maxColumns = if (uiState.sources.size == 4) 2 else 3
+        val columns = (maxWidth / cellWidth).toInt().coerceIn(1, maxColumns)
+        Column(modifier = Modifier.fillMaxWidth().uiName("FoodSearchFilters.Grid", "androidx.compose.foundation.layout.Column", uiInspectionSource, "FoodSearchFilters")) {
+            uiState.sources.chunked(columns).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth().uiName("FoodSearchFilters.Row", "androidx.compose.foundation.layout.Row", uiInspectionSource, "FoodSearchFilters")) {
+                    row.forEach { state ->
+                        SourceCheckbox(
+                            state = state,
+                            loading = state.source in loading,
+                            failed = state.source in errors,
+                            onToggle = { onSource(state.source) },
+                            modifier = Modifier.weight(1f).uiName("FoodSearchFilters.Source", "com.maksimowiczm.foodyou.app.ui.food.search.SourceCheckbox", uiInspectionSource, "FoodSearchFilters"),
                         )
-                    } else {
-                        if (state.remoteEnabled != RemoteStatus.LocalOnly && isLoading) {
-                            CircularProgressIndicator(
-                                modifier = (Modifier.size(FilterChipDefaults.IconSize)).uiName("FoodSearchFilters.CircularProgressIndicator.1", "androidx.compose.material3.CircularProgressIndicator", uiInspectionSource, "FoodSearchFilters"),
-                                strokeWidth = 2.dp,
-                            )
-                        } else {
-                            Text(
-                                text = state.count.toString(),
-                                style = MaterialTheme.typography.bodySmall, modifier = Modifier.uiName("FoodSearchFilters.Text.2", "androidx.compose.material3.Text", uiInspectionSource, "FoodSearchFilters")
-                            )
-                        }
                     }
-                },
-                colors = colors,
-                border = border,
-            )
+                    if (row.size < columns) Spacer(Modifier.weight((columns - row.size).toFloat()))
+                }
+            }
+            if (uiState.saveFailed) {
+                Text(
+                    stringResource(Res.string.search_filter_save_failed),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.uiName("FoodSearchFilters.Error", "androidx.compose.material3.Text", uiInspectionSource, "FoodSearchFilters"),
+                )
+            }
         }
     }
 }
 
+@Composable
+private fun SourceCheckbox(
+    state: FoodSourceUiState,
+    loading: Boolean,
+    failed: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier,
+) {
+    val label = state.source.fullName()
+    Row(
+        modifier = modifier.heightIn(min = 48.dp)
+            .toggleable(value = state.selected, role = Role.Checkbox, onValueChange = { onToggle() })
+            .semantics { contentDescription = label }
+            .uiName("SourceCheckbox.Target", "androidx.compose.foundation.layout.Row", uiInspectionSource, "SourceCheckbox"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Checkbox(
+            checked = state.selected,
+            onCheckedChange = null,
+            modifier = Modifier.uiName("SourceCheckbox.Checkbox", "androidx.compose.material3.Checkbox", uiInspectionSource, "SourceCheckbox"),
+        )
+        state.source.Icon(Modifier.size(22.dp).clearAndSetSemantics {}
+            .uiName("SourceCheckbox.Icon", "com.maksimowiczm.foodyou.app.ui.food.search.FoodSearchSource.Icon", uiInspectionSource, "SourceCheckbox"))
+        Column(modifier = Modifier.weight(1f).uiName("SourceCheckbox.Details", "androidx.compose.foundation.layout.Column", uiInspectionSource, "SourceCheckbox")) {
+            Text(
+                state.source.shortName(),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (state.selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.clearAndSetSemantics {}.uiName("SourceCheckbox.Label", "androidx.compose.material3.Text", uiInspectionSource, "SourceCheckbox"),
+            )
+            when {
+                failed -> Icon(
+                    Icons.Outlined.Warning, stringResource(Res.string.error_unknown_error),
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(16.dp).uiName("SourceCheckbox.Warning", "androidx.compose.material3.Icon", uiInspectionSource, "SourceCheckbox"),
+                )
+                loading -> CircularProgressIndicator(
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(16.dp).uiName("SourceCheckbox.Loading", "androidx.compose.material3.CircularProgressIndicator", uiInspectionSource, "SourceCheckbox"),
+                )
+                else -> Text(
+                    state.count.toString(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.uiName("SourceCheckbox.Count", "androidx.compose.material3.Text", uiInspectionSource, "SourceCheckbox"),
+                )
+            }
+        }
+    }
+}
 
 private val uiInspectionSource = UiSourceFile(
     "com.maksimowiczm.foodyou.app.ui.food.search",

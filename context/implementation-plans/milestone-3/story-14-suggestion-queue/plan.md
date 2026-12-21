@@ -1,4 +1,25 @@
-# Plan: Suggestion Queue
+# Plan: Outer Circle suggestions
+
+## Current direction — 21 December 2026
+
+[Story 14](../../../milestones/milestone-3.md#story-14) owns status and dependencies.
+Use [Private Multiplayer](../../../design.md#private-multiplayer) and FoodUs-Server's
+`docs/wire-contract-v2.md`. The July draft below is historical evidence. Its
+execution steps, old gates, estimates and unanswered questions are superseded.
+
+Show grey pending content, sender, circle name and picture, Accept and Reject.
+Keep pending items outside logged totals across restarts and historical dates.
+Review each suggestion independently. Accept once via 13 using the original day
+and timestamp. Reject inserts nothing. Persist either resolution against redelivery.
+The server's 30-day sweep cannot expire an already retrieved local suggestion.
+
+Before execution reconcile current source and the released server capabilities.
+Use synthetic regression data, protect existing local records and verify failures
+without exposing personal data. Record evidence and remaining gates here.
+
+## Historical draft and evidence
+
+### Original plan: Suggestion Queue
 
 ## Metadata
 

@@ -62,6 +62,7 @@ class ProductWorkflowTest {
     private lateinit var diary: RoomNutritionalItemDiaryEntryRepository
     private val date = LocalDate(2026, 10, 25)
     private var productId by mutableStateOf<NutritionalItemId.Product?>(null)
+    private var closedSearch: Boolean? = null
     private var selected: NutritionalItemId? = null
     private var selectedMeasurement: Measurement? = null
     private var liquid = false
@@ -133,6 +134,7 @@ class ProductWorkflowTest {
         assertEquals(productId, selected)
         click(Res.string.action_save)
         driver.findText("Synthetic Product hub")
+        assertEquals(false, closedSearch)
         val captured = entries().single()
         assertEquals(80.0, captured.weight!!, 0.000001)
         assertEquals(200.0, captured.nutritionFacts.energy.value)
@@ -164,6 +166,17 @@ class ProductWorkflowTest {
         driver.findText("Synthetic Product hub")
         assertEquals(20.0, entries().single().weight!!, 0.000001)
         assertEquals(50.0, entries().single().nutritionFacts.energy.value)
+    }
+
+    @Test fun saveAndCloseLogsOnceAndRequestsSearchExit() = withFlow {
+        saveCreated()
+        driver.clickText("Search food")
+        driver.clickText(product().headline)
+        setAmount("2")
+        click(Res.string.action_save_and_close)
+        driver.findText("Synthetic Product hub")
+        assertEquals(true, closedSearch)
+        assertEquals(Measurement.Serving(2.0), entries().single().measurement)
     }
 
     @Test fun liquidFractionLogsMillilitersAndUnknownServingFailsWithoutGramFallback() {
@@ -264,7 +277,7 @@ class ProductWorkflowTest {
         val search = RoomNutritionalItemSearchRepository(db.foodSearchDao)
         val prefs = object : UserPreferencesRepository<FoodSearchPreferences> {
             private val value = MutableStateFlow(FoodSearchPreferences(FoodSearchPreferences.OpenFoodFacts(false),
-                FoodSearchPreferences.Usda(false, null), FoodSearchPreferences.AustralianFoodCompositionDatabase(false)))
+                FoodSearchPreferences.Usda(false, null), FoodSearchPreferences.AustralianFoodCompositionDatabase(false), setOf(FoodSearchSource.YourFood)))
             override fun observe() = value
             override suspend fun update(transform: FoodSearchPreferences.() -> FoodSearchPreferences) { value.value = transform(value.value) }
         }
@@ -286,8 +299,7 @@ class ProductWorkflowTest {
             viewModel { (id: NutritionalItemId) -> AddEntryViewModel(unpack, log, observe, history, delete, suggestions, slots, ProductTestClock, events, id) }
             viewModel { (id: com.maksimowiczm.foodyou.fooddiary.domain.entity.NutritionalItemDiaryEntryId) ->
                 UpdateNutritionalItemDiaryEntryViewModel(id, edit, unpack, diary, slots, ProductTestClock) }
-            viewModel { FoodSearchViewModel(null, prefs, RoomNutritionalItemSearchHistoryRepository(db.foodSearchDao), search, searchUseCase, ProductTestClock)
-                .apply { changeSource(FoodFilter.Source.YourFood) } }
+            viewModel { FoodSearchViewModel(null, prefs, RoomNutritionalItemSearchHistoryRepository(db.foodSearchDao), search, searchUseCase, ProductTestClock) }
         }) }
         val automation = instrumentation.uiAutomation
         val originalInfo = automation.serviceInfo
@@ -345,7 +357,7 @@ class ProductWorkflowTest {
             }
             composable("portion") {
                 AddEntryScreen(onBack = { nav.popBackStack("hub", false) }, onEditFood = { nav.navigate("edit") },
-                    onEntryAdded = { nav.popBackStack("hub", false) }, onFoodDeleted = { error("No delete") },
+                    onEntryAdded = { closedSearch = it; nav.popBackStack("hub", false) }, onFoodDeleted = { error("No delete") },
                     onIngredient = { _, _ -> error("Product has no ingredients") }, foodId = requireNotNull(selected),
                     diarySlotId = 2601, date = date, measurement = selectedMeasurement, animatedVisibilityScope = this)
             }

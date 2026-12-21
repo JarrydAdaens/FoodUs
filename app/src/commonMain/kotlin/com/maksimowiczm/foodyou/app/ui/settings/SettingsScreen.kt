@@ -169,11 +169,16 @@ fun SettingsScreen(
                     contentColor = contentColor, modifier = Modifier.uiName("SettingsScreen.AboutSettingsListItem.1", "com.maksimowiczm.foodyou.app.ui.settings.AboutSettingsListItem", uiInspectionSource, "SettingsScreen")
                 )
             }
+            item {
+                McpSettingsItem(modifier = Modifier.uiName("SettingsScreen.McpSettingsItem", "com.maksimowiczm.foodyou.app.ui.settings.McpSettingsItem", uiInspectionSource, "SettingsScreen"))
+            }
             item { UiNameBarSettingsListItem() }
         }
     }
 }
 
+
+@Composable internal expect fun McpSettingsItem(modifier: Modifier)
 
 private val uiInspectionSource = UiSourceFile(
     "com.maksimowiczm.foodyou.app.ui.settings",

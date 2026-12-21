@@ -1,4 +1,30 @@
-# Plan: Groups
+# Plan: Trusted circles
+
+## Current direction — 21 December 2026
+
+[Story 11](../../../milestones/milestone-3.md#story-11) owns status and dependencies.
+Use [Private Multiplayer](../../../design.md#private-multiplayer) and FoodUs-Server's
+`docs/wire-contract-v2.md`. The July draft below is historical evidence. Its
+execution steps, old gates, estimates and unanswered questions are superseded.
+
+Use the Groups surface for named, identified circles. Keep optional description,
+member state and creation/edit metadata. Choose Inner or Outer at creation. Support
+one friend or many, overlapping memberships and multiple circles of either type.
+No None, owner hierarchy, per-member trust or all-pairs friendship requirement.
+
+Invite from friends, show pending members grey and offer Accept or Reject on the
+invitation card. Reject offers reject, block or cancel. Joined members can leave or
+leave and block without dissolving everyone else's membership. Refresh after changes
+and on wake. Emit local events once. Prove pending or departed members confer no
+trust, blocked circles cannot re-invite or notify, and refusals preserve privacy.
+
+Before execution reconcile current source and the released server capabilities.
+Use synthetic regression data, protect existing local records and verify failures
+without exposing personal data. Record evidence and remaining gates here.
+
+## Historical draft and evidence
+
+### Original plan: Groups
 
 ## Metadata
 

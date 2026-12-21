@@ -1,7 +1,12 @@
 package com.maksimowiczm.foodyou.fooddiary
 
+import com.maksimowiczm.foodyou.common.domain.edit.EditSession
+import kotlinx.datetime.LocalTime
+import com.maksimowiczm.foodyou.app.ui.common.utility.LocalWeekLayout
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.os.Bundle
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
@@ -19,6 +24,14 @@ import com.maksimowiczm.foodyou.app.ui.home.goals.GoalsViewModel as HomeSummaryV
 import com.maksimowiczm.foodyou.goals.domain.entity.*
 import com.maksimowiczm.foodyou.goals.domain.repository.GoalsRepository
 import androidx.room.Room
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.maksimowiczm.foodyou.common.compose.utility.DateFormatter
+import com.maksimowiczm.foodyou.common.compose.utility.LocalDateFormatter
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import okio.Path.Companion.toPath
 import androidx.test.core.app.launchActivity
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
@@ -55,6 +68,16 @@ import foodyou.app.generated.resources.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
+import com.maksimowiczm.foodyou.app.ui.home.calendar.mondayOf
+import com.maksimowiczm.foodyou.common.domain.date.DateProvider
+import com.maksimowiczm.foodyou.settings.infrastructure.DataStoreSettingsRepository
+import com.maksimowiczm.foodyou.app.ui.common.utility.LocalGraphStyle
+import com.maksimowiczm.foodyou.app.ui.common.utility.LocalEnergyFormatter
+import com.maksimowiczm.foodyou.app.ui.common.utility.EnergyFormatter
+import com.maksimowiczm.foodyou.app.ui.home.goals.GoalsCardSettings
+import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiaryCalendarRepository
 import org.jetbrains.compose.resources.StringResource
 import org.junit.Assert.*
 import org.junit.Test
@@ -76,6 +99,7 @@ class MealsWorkflowTest {
     private lateinit var manual: RoomManualDiaryEntryRepository
     private lateinit var foods: RoomNutritionalItemDiaryEntryRepository
     private lateinit var date: LocalDate
+    private lateinit var dateFormatter: DateFormatter
     private var editingManual: ManualDiaryEntryId? = null
     private var homeSummary: HomeSummaryViewModel? = null
     private var failSave = false
@@ -87,6 +111,390 @@ class MealsWorkflowTest {
     private val slotName = "Synthetic Meals destination"
     private val originalName = "Synthetic saved Meal"
     private val updatedName = "Synthetic edited Meal"
+
+    private val editSession = EditSession()
+
+    @Test fun homeHistoryButtonsUndoAndRedoSlotEdit() = withFixture(populated = false) {
+        val changed = "Synthetic renamed slot"
+        val edits = RoomDiarySlotEdits(db.diarySlotDao, editSession)
+        assertTrue(runBlocking { edits.update(2401, changed, LocalTime(0, 0), LocalTime(23, 59)) })
+        driver.findText(changed)
+        click(Res.string.action_history_undo)
+        driver.findText(slotName)
+        click(Res.string.action_history_redo)
+        driver.findText(changed)
+    }
+
+    @Test fun oneMoreServingUpdatesProductAndRecipeInPlace() = withFixture(populated = true) {
+        db.history = com.maksimowiczm.foodyou.common.infrastructure.room.RoomEditHistory(db, editSession)
+        fun rows() = runBlocking { foods.observeAll(2401, date).first() }
+        val before = rows()
+        for (name in listOf(foodName, recipeName)) {
+            driver.clickText(name)
+            click(Res.string.action_add_one_serving)
+            driver.await("saved portion increases once") {
+                rows().single { it.name == name }.measurement == Measurement.Serving(3.0)
+            }
+            driver.await("entry sheet dismissed") {
+                instrumentation.uiAutomation.rootInActiveWindow?.let { root ->
+                    driver.descendants(root).any { it.isVisibleToUser && it.text?.toString()?.contains(slotName) == true }
+                } == true
+            }
+        }
+        assertEquals(before.map { it.id }, rows().map { it.id })
+        rows().forEach { row ->
+            val original = before.single { it.id == row.id }
+            assertEquals(original.copy(measurement = Measurement.Serving(3.0), updatedAt = row.updatedAt), row)
+            assertEquals(original.nutritionFacts.energy.value!! * 1.5, row.nutritionFacts.energy.value!!, 0.001)
+        }
+        val quick = entries().single { it.name == quickName }
+        driver.clickText(quickName)
+        click(Res.string.action_add_one_serving)
+        driver.await("quick add scales saved totals in place") {
+            entries().single { it.id == quick.id }.servingCount == quick.servingCount!! + 1.0
+        }
+        val updated = entries().single { it.id == quick.id }
+        val factor = updated.servingCount!! / quick.servingCount!!
+        assertEquals(780.0 * factor, updated.nutritionFacts.energy.value!!, 0.001)
+        assertEquals(quick.weightGrams!! * factor, updated.weightGrams!!, 0.001)
+        val after = rows()
+        click(Res.string.action_history_undo)
+        driver.await("undo Quick Add") { entries().single { it.id == quick.id } == quick }
+        click(Res.string.action_history_undo)
+        driver.await("undo recipe") { rows().single { it.name == recipeName } == before.single { it.name == recipeName } }
+        click(Res.string.action_history_undo)
+        driver.await("undo product") { rows() == before }
+        repeat(3) { click(Res.string.action_history_redo) }
+        driver.await("redo all three portions") { rows() == after && entries().single { it.id == quick.id } == updated }
+    }
+
+    @Test fun oneMoreServingKeepsFastTextUnresolved() = withFixture(populated = false) {
+        val name = "Synthetic placeholder"
+        val zero = NutrientValue.Complete(0.0)
+        val facts = NutritionFacts(energy = zero, proteins = zero, fats = zero, carbohydrates = zero)
+        val id = runBlocking {
+            manual.insert(name, 2401, date, facts, ProductTestClock.now(), isPlaceholder = true)
+        }
+        driver.clickText(name)
+        click(Res.string.action_add_one_serving)
+        driver.await("placeholder quantity increases without adding calories") {
+            val entry = entries().single { it.id == id }
+            entry.isPlaceholder && entry.servingCount == 2.0 && entry.nutritionFacts.energy.value == 0.0
+        }
+    }
+
+    @Test fun oneMoreServingRepeatsTheSameAmountWhenServingSizeIsUnknown() = withFixture(populated = false) {
+        val name = "Synthetic loose food"
+        val food = ProductSnapshot(name, NutritionFacts(energy = NutrientValue.Complete(200.0)),
+            null, null, false, ProductSource(ProductSource.Type.User), null)
+        val original = runBlocking { foods.insert(Measurement.Gram(30.0), 2401, date, food, ProductTestClock.now()) }
+        fun rows() = runBlocking { foods.observeAll(2401, date).first() }
+        driver.clickText(name)
+        click(Res.string.action_add_one_serving)
+        driver.await("one more logged portion") { rows().size == 2 }
+        runBlocking {
+            assertTrue(foods.addServing(original))
+            foods.delete(original)
+        }
+        val remaining = rows()
+        assertEquals(2, remaining.size)
+        assertTrue(remaining.all { it.measurement == Measurement.Gram(30.0) && it.name == name })
+    }
+
+    @Test fun mealsShortcutFollowsSavedCollection() = withFixture(populated = false) {
+        fun shortcut() = driver.control(label(Res.string.action_load_meal))
+        assertFalse(shortcut().isEnabled)
+        val search = driver.control(label(Res.string.action_search))
+        fun bounds(node: AccessibilityNodeInfo) = android.graphics.Rect().also { node.getBoundsInScreen(it) }
+        val disabled = bounds(shortcut())
+        assertEquals(bounds(search).centerY(), disabled.centerY())
+        assertEquals(bounds(search).width(), disabled.width())
+        runBlocking { meals.save(originalName, listOf(MealItem("Synthetic", NutritionFacts()))) }
+        driver.await("saved meal enables shortcut") { shortcut().isEnabled }
+        assertEquals(disabled, bounds(shortcut()))
+        click(Res.string.action_load_meal)
+        driver.findText(originalName)
+    }
+
+    @Test fun goalsPreferencesSurviveReopen() = runBlocking {
+        val file = java.io.File(instrumentation.targetContext.cacheDir,
+            "synthetic-goals-${java.util.UUID.randomUUID()}.preferences_pb")
+        suspend fun session(check: suspend (DataStoreSettingsRepository) -> Unit) {
+            val job = SupervisorJob()
+            try {
+                val store = PreferenceDataStoreFactory.createWithPath(
+                    scope = CoroutineScope(Dispatchers.IO + job), produceFile = { file.absolutePath.toPath() })
+                check(DataStoreSettingsRepository(store))
+            } finally { job.cancelAndJoin() }
+        }
+        try {
+            session { repo ->
+                assertFalse(repo.observe().first().remainingEnergyFirst)
+                repo.update { copy(remainingEnergyFirst = true, expandGoalCard = false) }
+            }
+            session { repo ->
+                val saved = repo.observe().first()
+                assertTrue(saved.remainingEnergyFirst)
+                assertFalse(saved.expandGoalCard)
+            }
+        } finally { file.delete() }
+    }
+
+    @Test fun fixedHeaderAndGoalControls() {
+        for (style in GraphStyle.entries) {
+            withFixture(populated = false, includeSummary = true, calendar = true,
+                graph = style, compact = style == GraphStyle.Pie) {
+                fun bounds(text: String) = android.graphics.Rect().also {
+                    driver.findText(text).getBoundsInScreen(it)
+                }
+                val expand = label(Res.string.action_expand_macros)
+                val collapse = label(Res.string.action_collapse_macros)
+                val today = dateFormatter.formatDate(date)
+                fun scrollTo(text: String, forward: Boolean) {
+                    val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                        else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+                    repeat(48) {
+                        val visible = nodes(driver.findText(homeContext)).filter { it.isVisibleToUser }
+                        if (visible.any { it.text?.toString()?.lines()?.contains(text) == true }) return
+                        val list = visible.lastOrNull { it.isScrollable && it.actionList.any { a -> a.id == action } }
+                        list?.performAction(action)
+                        android.os.SystemClock.sleep(220)
+                    }
+                    error("Could not reach $text in the $style meal viewport")
+                }
+                val start = bounds(slotName).top
+                driver.clickText(expand)
+                driver.findText(collapse)
+                driver.await("macros take space") { bounds(slotName).top > start }
+                runBlocking {
+                    repeat(12) { i ->
+                        manual.insert("Synthetic row %02d".format(i), 2401, date,
+                            NutritionFacts(energy = NutrientValue.Complete(62.5),
+                                proteins = NutrientValue.Complete(4.0), carbohydrates = NutrientValue.Complete(6.0),
+                                fats = NutrientValue.Complete(2.5)), ProductTestClock.now())
+                    }
+                }
+                val consumed = "750 / 2000 " + label(Res.string.unit_kcal)
+                driver.findText(consumed)
+                val day = bounds(today)
+                val card = bounds(collapse)
+                scrollTo("Synthetic row 11", true)
+                assertTrue(homeDiaryRow("Synthetic row 11").isClickable)
+                assertEquals(day, bounds(today))
+                assertEquals(card, bounds(collapse))
+                scrollTo(slotName, false)
+                driver.clickText(collapse)
+                driver.findText(expand)
+                scrollTo("Synthetic row 11", true)
+                assertTrue(homeDiaryRow("Synthetic row 11").isClickable)
+                assertEquals(day, bounds(today))
+                click(Res.string.action_go_to_settings)
+                awaitFixtureRoute("goals")
+                click(Res.string.action_remaining_energy_first)
+                click(Res.string.action_show_details)
+                driver.findText(collapse)
+                instrumentation.runOnMainSync { requireNotNull(fixtureNav).popBackStack() }
+                awaitFixtureRoute("home")
+                driver.findText(consumed)
+                driver.findText(collapse)
+                assertTrue(requireNotNull(homeSummary).remainingFirst.value)
+                val tomorrow = dateFormatter.formatDate(date.plus(1, DateTimeUnit.DAY))
+                driver.clickText(tomorrow)
+                driver.await("summary follows tomorrow") {
+                    homeSummary?.model?.value?.date == date.plus(1, DateTimeUnit.DAY)
+                }
+                driver.findText("0 / 2000 " + label(Res.string.unit_kcal))
+                driver.clickText(today)
+                driver.await("summary follows today") { homeSummary?.model?.value?.date == date }
+                driver.findText(consumed)
+            }
+        }
+    }
+
+    @Test fun goalBalanceReachesAndExceedsInBothUnits() {
+        for (kj in listOf(false, true)) {
+            withFixture(populated = false, includeSummary = true, kilojoules = kj) {
+                fun log(value: Double) = runBlocking {
+                    manual.insert("Synthetic balance", 2401, date,
+                        NutritionFacts(energy = NutrientValue.Complete(value)), ProductTestClock.now())
+                }
+                fun formatted(value: String, resource: StringResource) =
+                    runBlocking { org.jetbrains.compose.resources.getString(resource, value) }
+                val unit = label(if (kj) Res.string.unit_kilojoules else Res.string.unit_kcal)
+                val consumed = (if (kj) "3138 / 8368 " else "750 / 2000 ") + unit
+                val left = formatted((if (kj) "5230 " else "1250 ") + unit, Res.string.goal_energy_left)
+                log(750.0)
+                driver.findText(consumed)
+                driver.findText(left)
+                requireNotNull(homeSummary).setRemainingFirst(true)
+                driver.await("remaining preference") { homeSummary?.remainingFirst?.value == true }
+                driver.findText(left)
+                driver.findText(consumed)
+                log(1250.0)
+                driver.findText(label(Res.string.positive_goal_reached))
+                log(250.0)
+                val over = formatted((if (kj) "1046 " else "250 ") + unit, Res.string.goal_energy_over)
+                driver.findText(over)
+                requireNotNull(homeSummary).setRemainingFirst(false)
+                driver.await("consumed preference") { homeSummary?.remainingFirst?.value == false }
+                driver.findText(over)
+            }
+        }
+    }
+
+    @Test fun calendarMatchesMixedDiary() = withFixture(populated = true) {
+        runBlocking {
+            val totals = RoomDiaryCalendarRepository(db, db.measurementDao)
+            val expected = (foods.observeAll(2401, date).first() + manual.observeAll(2401, date).first())
+                .sumOf { it.nutritionFacts.energy.value ?: 0.0 }
+            assertEquals(expected, totals.observeLoggedDays(date, date).first().getValue(date), 0.001)
+        }
+    }
+
+    @Test fun homeStripMarksAndClearsTheSelectedDayInBothLayouts() {
+        for (layout in WeekLayout.entries) {
+            withFixture(populated = false, calendar = true, weekLayout = layout) {
+                fun dot(): Int? {
+                    val day = driver.control(dateFormatter.formatDate(date))
+                    check(day.packageName == instrumentation.targetContext.packageName)
+                    val box = android.graphics.Rect().also { day.getBoundsInScreen(it) }
+                    val density = instrumentation.targetContext.resources.displayMetrics.density
+                    val frame = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+                    try {
+                        val y = box.bottom - (4 * density).toInt()
+                        return frame.getPixel(box.centerX(), y).takeIf { it != frame.getPixel(box.centerX() + (6 * density).toInt(), y) }
+                    } finally { frame.recycle() }
+                }
+                driver.await("empty selected day in $layout") { dot() == null }
+                val id = runBlocking {
+                    manual.insert("Synthetic portion", 2401, date, NutritionFacts(energy = NutrientValue.Complete(40.0)), ProductTestClock.now())
+                }
+                driver.await("logged day in $layout") { dot() != null }
+                val colors = mutableSetOf(dot())
+                val additions = listOf(1460.0, 500.25, 200.0).map { kcal ->
+                    val addition = runBlocking {
+                        manual.insert("Synthetic change", 2401, date, NutritionFacts(energy = NutrientValue.Complete(kcal)), ProductTestClock.now())
+                    }
+                    driver.await("new calorie band in $layout") { dot()?.let { it !in colors } == true }
+                    colors.add(dot())
+                    addition
+                }
+                runBlocking { additions.forEach { manual.delete(it) } }
+                runBlocking { manual.delete(id) }
+                driver.await("last entry removed in $layout") { dot() == null }
+                val day = driver.control(dateFormatter.formatDate(date))
+                val strip = ancestors(day).first { it.isScrollable }
+                assertTrue(strip.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
+                driver.await("horizontal movement in $layout") {
+                    val current = nodes(driver.findText(homeContext))
+                    current.none { it.isVisibleToUser && it.contentDescription?.toString() == dateFormatter.formatDate(date) }
+                }
+            }
+        }
+    }
+
+    @Test fun calendarMarksSingleDaysAndReactsToCompletingWeek() =
+        withFixture(populated = false, calendar = true) {
+            val firstMonday = mondayOf(LocalDate(date.year, date.month, 7))
+            val monday = if (firstMonday == mondayOf(date)) firstMonday.plus(7, DateTimeUnit.DAY) else firstMonday
+            fun log(offset: Int) = runBlocking {
+                manual.insert("Synthetic day", 2401, monday.plus(offset, DateTimeUnit.DAY),
+                    NutritionFacts(energy = NutrientValue.Complete(100.0)), ProductTestClock.now())
+            }
+            repeat(6) { log(it) }
+            click(Res.string.action_show_calendar)
+            fun day(offset: Int) = driver.control(dateFormatter.formatDate(monday.plus(offset, DateTimeUnit.DAY)))
+            // Sample only the synthetic cells in memory. Use the day bounds to handle device density.
+            fun colors(): List<Pair<Int, Int>> {
+                val cells = (0..6).map { offset ->
+                    val node = day(offset)
+                    check(node.packageName == instrumentation.targetContext.packageName)
+                    android.graphics.Rect().also { node.getBoundsInScreen(it) }
+                }
+                val frame = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+                try {
+                    return cells.map { box ->
+                        val background = frame.getPixel(box.centerX(), box.top + box.height() / 10)
+                        val dot = frame.getPixel(box.centerX(), box.centerY() + box.height() * 13 / 48)
+                        background to dot
+                    }
+                } finally { frame.recycle() }
+            }
+            fun matches(background: Int, complete: Boolean): Boolean {
+                val cells = colors()
+                return cells.all { (bg, _) -> (bg != background) == complete } &&
+                    cells.take(6).all { (bg, dot) -> dot != bg } &&
+                    (cells.last().first != cells.last().second) == complete
+            }
+            driver.await("six rendered dots and an empty Sunday") {
+                val cells = colors()
+                cells.take(6).all { (bg, dot) -> bg != dot } && cells.last().first == cells.last().second
+            }
+            val background = colors().last().first
+            val sunday = log(6)
+            driver.await("seven dots and a full row highlight") { matches(background, true) }
+            runBlocking { manual.delete(sunday) }
+            driver.await("highlight and Sunday dot removed") { matches(background, false) }
+            click(Res.string.action_cancel)
+        }
+
+    @Test fun sourceSelectionsSurviveClosingAndReopeningDataStore() = runBlocking {
+        val file = java.io.File(instrumentation.targetContext.cacheDir,
+            "synthetic-search-${java.util.UUID.randomUUID()}.preferences_pb")
+        suspend fun session(check: suspend (DataStoreFoodSearchPreferencesRepository) -> Unit) {
+            val job = SupervisorJob()
+            try {
+                val store = PreferenceDataStoreFactory.createWithPath(
+                    scope = CoroutineScope(Dispatchers.IO + job), produceFile = { file.absolutePath.toPath() })
+                check(DataStoreFoodSearchPreferencesRepository(store))
+            } finally { job.cancelAndJoin() }
+        }
+        val selected = setOf(FoodSearchSource.YourFood, FoodSearchSource.AustralianFoodCompositionDatabase)
+        try {
+            session { repo ->
+                assertEquals(FoodSearchSource.entries.toSet(), repo.observe().first().selectedSources)
+                (FoodSearchSource.entries - selected).forEach { source -> repo.update { toggle(source) } }
+            }
+            session { repo ->
+                assertEquals(selected, repo.observe().first().selectedSources)
+                selected.forEach { source -> repo.update { toggle(source) } }
+            }
+            session { repo -> assertTrue(repo.observe().first().selectedSources.isEmpty()) }
+        } finally { file.delete() }
+    }
+
+    @Test fun searchCheckboxesCombineSourcesAndSurviveReopening() =
+        withFixture(populated = false, allSources = true) {
+            fun openSearch() {
+                instrumentation.runOnMainSync { requireNotNull(fixtureNav).navigate("filters") }
+                driver.findText(foodName)
+            }
+            openSearch()
+            val mine = label(Res.string.headline_your_food)
+            val swiss = label(Res.string.headline_swiss_food_composition_database)
+            val root = ancestors(driver.findText(mine)).last()
+            val checks = nodes(root).filter { it.isVisibleToUser && it.isCheckable }
+            assertEquals("All six sources visible together", 6, checks.size)
+            assertEquals(1, checks.count { it.isChecked })
+            driver.clickText(swiss)
+            driver.findText("Synthetic SwissFoodCompositionDatabase")
+            assertTrue(driver.control(mine).isChecked)
+            assertTrue(driver.control(swiss).isChecked)
+            driver.clickText(mine)
+            driver.await("only Swiss checked") { !driver.control(mine).isChecked }
+            driver.clickText(swiss)
+            driver.findText(label(Res.string.search_select_source))
+            driver.clickText(mine)
+            driver.findText(foodName)
+            driver.clickText(swiss)
+            driver.findText("Synthetic SwissFoodCompositionDatabase")
+            instrumentation.runOnMainSync { requireNotNull(fixtureNav).popBackStack() }
+            driver.findText(slotName)
+            openSearch()
+            assertTrue(driver.control(mine).isChecked)
+            assertTrue(driver.control(swiss).isChecked)
+            driver.findText("Synthetic SwissFoodCompositionDatabase")
+        }
 
     @Test fun visibleSaveLibraryEditCancelFailureLoadAndDeleteUseOneCollection() = withFixture(populated = true) {
         val sourceFoods = runBlocking { foods.observeAll(2401, date).first() }
@@ -360,19 +768,20 @@ class MealsWorkflowTest {
         override suspend fun update(transform: T.() -> T) { state.value = transform(state.value) }
     }
 
-    private fun withFixture(populated: Boolean, precise: Boolean = false, includeSummary: Boolean = false, checkFlow: () -> Unit) {
+    private fun withFixture(populated: Boolean, precise: Boolean = false, includeSummary: Boolean = false,
+        calendar: Boolean = false, kilojoules: Boolean = false, graph: GraphStyle = GraphStyle.DEFAULT, compact: Boolean = false, allSources: Boolean = false, weekLayout: WeekLayout = WeekLayout.DEFAULT, checkFlow: () -> Unit) {
         date = LocalDate.now()
         failSave = false; failLoad = false; loadInserts = 0; editingManual = null; fixtureNav = null
         db = Room.inMemoryDatabaseBuilder(instrumentation.targetContext, FoodYouDatabase::class.java).build()
         meals = RoomMealRepository(db, db.mealDao)
-        manual = RoomManualDiaryEntryRepository(db.manualDiaryEntryDao)
+        manual = RoomManualDiaryEntryRepository(db.manualDiaryEntryDao, db)
         foods = RoomNutritionalItemDiaryEntryRepository(db, db.measurementDao)
         val slots = RoomDiarySlotRepository(db.diarySlotDao)
         val products = RoomProductRepository(db.productDao)
         val recipes = RoomRecipeRepository(db.recipeDao, products)
         val observe = ObserveNutritionalItemUseCase(products, recipes)
         val suggestions = ObserveMeasurementSuggestionsUseCase(observe, RoomNutritionalItemMeasurementSuggestionRepository(db.measurementSuggestionDao))
-        val prefs = Prefs(FoodSearchPreferences(FoodSearchPreferences.OpenFoodFacts(false), FoodSearchPreferences.Usda(false, null), FoodSearchPreferences.AustralianFoodCompositionDatabase(false)))
+        val prefs = Prefs(FoodSearchPreferences(FoodSearchPreferences.OpenFoodFacts(false), FoodSearchPreferences.Usda(false, null), FoodSearchPreferences.AustralianFoodCompositionDatabase(allSources), setOf(FoodSearchSource.YourFood)))
         val events = object : EventBus {
             override val events: Flow<IntegrationEvent> = emptyFlow()
             override fun publish(integrationEvent: IntegrationEvent) = Unit
@@ -384,7 +793,7 @@ class MealsWorkflowTest {
         val search = RoomNutritionalItemSearchRepository(db.foodSearchDao)
         val searchUseCase = NutritionalItemSearchUseCase(search, prefs, remote, events, ProductTestClock)
         val slotPrefs = Prefs(DiarySlotsPreferences(DiarySlotsCardsLayout.Vertical, false, false))
-        val settings = Prefs(Settings(null, false, false, NutrientsOrder.entries, false, if (includeSummary) listOf(HomeCard.Goals, HomeCard.DiarySlots) else listOf(HomeCard.DiarySlots),
+        val settings = Prefs(Settings(null, false, false, NutrientsOrder.entries, false, if (calendar && includeSummary) HomeCard.entries.toList() else if (calendar) listOf(HomeCard.Calendar, HomeCard.DiarySlots) else if (includeSummary) listOf(HomeCard.Goals, HomeCard.DiarySlots) else listOf(HomeCard.DiarySlots),
             false, true, EnergyFormat.entries.first(), GraphStyle.entries.first(), WeekLayout.entries.first(), AppLaunchInfo(null, null, 0)))
         val pollPrefs = Prefs(PollPreferences(emptySet()))
         val pollRepo = object : PollRepository { override fun observeActivePolls(): Flow<List<Poll>> = flowOf(emptyList()) }
@@ -410,6 +819,9 @@ class MealsWorkflowTest {
                 carbohydrates = NutrientValue.Complete(20.0), fats = NutrientValue.Complete(4.0))
             val foodId = products.insertProduct(foodName, null, null, null, false, 100.0, 40.0, ProductSource(ProductSource.Type.User), facts)
             val product = products.observeProduct(foodId).first()!!
+            if (allSources) ProductSource.Type.entries.filter { it != ProductSource.Type.User }.forEach { type ->
+                products.insertProduct("Synthetic $type", null, null, null, false, 100.0, 40.0, ProductSource(type), facts)
+            }
             val recipeId = recipes.insertRecipe(recipeName, 3, null, false,
                 listOf(RecipeIngredient(product, Measurement.Gram(300.0))))
             if (populated) {
@@ -429,16 +841,23 @@ class MealsWorkflowTest {
         }
         homeSummary = if (includeSummary) HomeSummaryViewModel(settings, observation, goals) else null
         val isolated = koinApplication { modules(module {
+            single { editSession }
             single { observe }
-            viewModel { requireNotNull(homeSummary) }
+            single<DateProvider> { ProductTestClock }
+            single<GoalsRepository> { goals }
+            single<DiaryCalendarRepository> { RoomDiaryCalendarRepository(db, db.measurementDao) }
+            // Navigation owns a separate preview VM. Popping Settings must not clear Home.
+            viewModel {
+                if (fixtureNav?.currentDestination?.route == "goals") HomeSummaryViewModel(settings, observation, goals)
+                else requireNotNull(homeSummary)
+            }
             viewModel { HomeViewModel(settings) }
             viewModel { PollsViewModel(ObserveActivePollUseCase(settings, pollPrefs, pollRepo, ProductTestClock), pollPrefs) }
             viewModel { DiarySlotsCardsViewModel(observation, foods, manual, save, apply, meals, slotPrefs, RoomDiaryBulkRepository(db, db.measurementDao, db.manualDiaryEntryDao, db.diarySlotDao)) }
             viewModel { MealsViewModel(meals, UpdateMealUseCase(saving), apply, slots, observe) }
             viewModel { (id: ManualDiaryEntryId) -> UpdateQuickAddViewModel(id, manual, ProductTestClock) }
             viewModel { (id: NutritionalItemId) -> MeasureIngredientViewModel(id, observe, suggestions) }
-            viewModel { FoodSearchViewModel(null, prefs, RoomNutritionalItemSearchHistoryRepository(db.foodSearchDao), search, searchUseCase, ProductTestClock)
-                .apply { changeSource(FoodFilter.Source.YourFood) } }
+            viewModel { FoodSearchViewModel(null, prefs, RoomNutritionalItemSearchHistoryRepository(db.foodSearchDao), search, searchUseCase, ProductTestClock) }
         }) }
         val automation = instrumentation.uiAutomation
         val originalInfo = automation.serviceInfo
@@ -449,7 +868,24 @@ class MealsWorkflowTest {
                 scenario.onActivity { activity ->
                     decor = activity.window.decorView
                     activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                    activity.setContent { KoinIsolatedContext(context = isolated) { MaterialTheme { Fixture() } } }
+                    activity.setContent {
+                        KoinIsolatedContext(context = isolated) {
+                            MaterialTheme(colorScheme = if (compact) androidx.compose.material3.darkColorScheme()
+                                else androidx.compose.material3.lightColorScheme()) {
+                                val density = androidx.compose.ui.platform.LocalDensity.current
+                                CompositionLocalProvider(
+                                    LocalWeekLayout provides weekLayout,
+                                    LocalGraphStyle provides graph,
+                                    LocalEnergyFormatter provides if (kilojoules) EnergyFormatter.kilojoules else EnergyFormatter.kilocalories,
+                                    androidx.compose.ui.platform.LocalDensity provides
+                                        if (compact) androidx.compose.ui.unit.Density(density.density, 1.3f) else density,
+                                ) {
+                                    if (compact) androidx.compose.foundation.layout.Box(Modifier.size(320.dp, 488.dp)) { Fixture() }
+                                    else Fixture()
+                                }
+                            }
+                        }
+                    }
                 }
                 instrumentation.waitForIdleSync()
                 driver.findText(slotName)
@@ -463,12 +899,16 @@ class MealsWorkflowTest {
 
     @Composable private fun Fixture() {
         val nav = rememberNavController()
-        SideEffect { fixtureNav = nav }
+        val formatter = LocalDateFormatter.current
+        SideEffect { fixtureNav = nav; dateFormatter = formatter }
         NavHost(nav, startDestination = "home") {
+            composable("filters") {
+                FoodSearchApp(onFoodClick = { _, _ -> }, onUpdateUsdaApiKey = {}, onUpdateOpenFoodFactsCredentials = {})
+            }
             composable("home") {
                 HomeScreen(
                     modifier = Modifier.semantics { contentDescription = homeContext },
-                    onSettings = { nav.navigate("meals") }, onTitle = {},
+                    onSettings = { nav.navigate(if (homeSummary != null) "goals" else "meals") }, onTitle = {},
                     onDiarySlotCardLongClick = {}, onDiarySlotCardAddClick = { _, _ -> },
                     onDiarySlotCardQuickAddClick = { _, _ -> }, onDiarySlotCardAiScanClick = { _, _ -> },
                     onDiarySlotCardFastTextClick = { _, _ -> }, onGoalsCardLongClick = {}, onGoalsCardClick = {},
@@ -476,6 +916,9 @@ class MealsWorkflowTest {
                         if (manualId != null) { editingManual = ManualDiaryEntryId(manualId); nav.navigate("manual") }
                     },
                 )
+            }
+            composable("goals") {
+                GoalsCardSettings(onBack = { nav.popBackStack() }, onGoalsSettings = {})
             }
             composable("meals") {
                 MealsApp(viewModel = org.koin.compose.viewmodel.koinViewModel(), onBack = { nav.popBackStack() }, initialDate = date)

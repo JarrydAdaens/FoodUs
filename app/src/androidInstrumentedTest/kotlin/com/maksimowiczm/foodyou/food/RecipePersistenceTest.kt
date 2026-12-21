@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.maksimowiczm.foodyou.app.infrastructure.room.FoodYouDatabase
 import com.maksimowiczm.foodyou.app.infrastructure.room.migration.RecipeSnapshotCalculationMigration
 import com.maksimowiczm.foodyou.app.infrastructure.room.migration.MealPortionMetadataMigration
+import com.maksimowiczm.foodyou.app.infrastructure.room.migration.StructuredLibraryMigration
 import com.maksimowiczm.foodyou.app.ui.food.diary.add.toDiaryFood
 import com.maksimowiczm.foodyou.common.domain.food.*
 import com.maksimowiczm.foodyou.common.domain.measurement.*
@@ -34,7 +35,7 @@ import org.junit.Test
 class RecipePersistenceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
-    private val migrationName = "story27-migration.db"
+    private val migrationName = "story27-migration-${java.util.UUID.randomUUID()}.db"
     @get:Rule val helper = MigrationTestHelper(instrumentation = instrumentation, file = context.getDatabasePath(migrationName), driver = AndroidSQLiteDriver(), databaseClass = FoodYouDatabase::class)
 
     @Test fun schema39MigrationPreservesLegacyCalculationsAndCopyWhileNewCapturesUseCurrentContract() = runBlocking {
@@ -67,7 +68,7 @@ class RecipePersistenceTest {
                 assertTrue(rows.step()); assertEquals(2702L, rows.getLong(0)); assertEquals(0L, rows.getLong(5)); assertFalse(rows.step())
             }
         }
-        var db = Room.databaseBuilder(context, FoodYouDatabase::class.java, migrationName).addMigrations(RecipeSnapshotCalculationMigration, MealPortionMetadataMigration).build()
+        var db = Room.databaseBuilder(context, FoodYouDatabase::class.java, migrationName).addMigrations(RecipeSnapshotCalculationMigration, MealPortionMetadataMigration, StructuredLibraryMigration).build()
         try {
             var entries = RoomNutritionalItemDiaryEntryRepository(db, db.measurementDao)
             val legacy = entries.observe(NutritionalItemDiaryEntryId(2701)).first()!!
@@ -198,8 +199,8 @@ class RecipePersistenceTest {
             suspend fun failUnpack(replace: Boolean, cancel: Boolean = false) {
                 var inserts = 0
                 val failing = object : NutritionalItemDiaryEntryRepository by entries {
-                    override suspend fun insert(measurement: Measurement,diarySlotId: Long,date: LocalDate,food: NutritionalItemSnapshot,createdAt: LocalDateTime): NutritionalItemDiaryEntryId {
-                        val result = entries.insert(measurement,diarySlotId,date,food,createdAt)
+                    override suspend fun insert(measurement: Measurement,diarySlotId: Long,date: LocalDate,food: NutritionalItemSnapshot,createdAt: LocalDateTime,eaten: Boolean?): NutritionalItemDiaryEntryId {
+                        val result = entries.insert(measurement,diarySlotId,date,food,createdAt,eaten)
                         if (++inserts == 2) { if (cancel) throw CancellationException("Synthetic cancel") else error("Synthetic second insert failure") }
                         return result
                     }

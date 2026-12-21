@@ -28,4 +28,5 @@ data class DiaryProductEntity(
     @ColumnInfo(defaultValue = "'METRIC_100'") val factBasis: ProductFactBasis = ProductFactBasis.METRIC_100,
     @ColumnInfo(defaultValue = "NULL") val referencePortion: PortionDescription? = null,
     @ColumnInfo(defaultValue = "NULL") val nutritionMetadata: NutritionMetadata? = null,
+    @ColumnInfo(defaultValue = "NULL") val foodKey: String? = null,
 )

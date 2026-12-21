@@ -34,5 +34,7 @@ interface ManualDiaryEntryRepository {
             entry.description, entry.isPlaceholder, entry.servingCount, entry.weightGrams, entry.capturedPortion)
     }
 
+    suspend fun addServing(id: ManualDiaryEntryId): Boolean
+
     suspend fun delete(id: ManualDiaryEntryId)
 }

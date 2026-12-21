@@ -1,101 +1,100 @@
+<p align="center">
+  <img src="metadata/en-US/images/featureGraphic.png" alt="FoodUs — Your everyday food diary" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/JarrydAdaens/FoodUs/releases/latest"><strong>Download for Android</strong></a>
+  &nbsp; · &nbsp; <a href="#install-and-update">Install and update</a>
+  &nbsp; · &nbsp; <a href="#private-multiplayer">Private multiplayer</a>
+  &nbsp; · &nbsp; <a href="#your-data">Your data</a>
+</p>
+
 # FoodUs
 
-> **FoodUs** is Jarryd Adaens's personal fork of
-> [Food You](https://github.com/maksimowiczm/FoodYou) (GPL-3.0) by Mateusz Maksimowicz. It tailors
-> the app for private household use: recovered historical data, AI-assisted logging, and
-> quality-of-life changes, all as additive overlays that stay mergeable with upstream. Project
-> direction lives in [context/design.md](context/design.md) (with its Milestones Index),
-> [context/milestones/](context/milestones/), and [context/backlog/](context/backlog/); agent
-> workflow rules live in [AGENTS.md](AGENTS.md) and [AGENTIC_RAILS_README.MD](AGENTIC_RAILS_README.MD).
+FoodUs is an Android food diary for the meals you actually eat. Save your usual breakfast once. Take a photo when lunch is harder to describe. At dinner, see how much room you have left in your daily goals without leaving the log.
 
-[![Build](https://github.com/JarrydAdaens/FoodUs/actions/workflows/ci.yml/badge.svg?branch=jarryd%2Fmain)](https://github.com/JarrydAdaens/FoodUs/actions/workflows/ci.yml?query=branch%3Ajarryd%2Fmain)
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/JarrydAdaens/FoodUs?color=black&label=Release&logo=github)](https://github.com/JarrydAdaens/FoodUs/releases/latest/)
-[![GitHub Repo stars](https://img.shields.io/github/stars/JarrydAdaens/FoodUs?style=flat&logo=github&color=%23f8e444)](https://github.com/JarrydAdaens/FoodUs/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/JarrydAdaens/FoodUs?style=flat&logo=github)](https://github.com/JarrydAdaens/FoodUs/forks)
+**Maintenance mode.** The core diary is complete and receives fixes and updates. This page describes the current source. Check the [release notes](https://github.com/JarrydAdaens/FoodUs/releases) for what’s in your APK.
 
-> The Build badge tracks this fork's own CI ([.github/workflows/ci.yml](.github/workflows/ci.yml))
-> on `jarryd/main`, and the Release badge tracks this fork's GitHub releases. They render live
-> results once GitHub Actions is enabled on the fork, the default branch is switched to
-> `jarryd/main`, and a push triggers the first CI run; the Release badge resolves after the first
-> fork release is published.
+## A day in FoodUs
 
-<div align="center">
-    <img src="./metadata/en-US/images/featureGraphic.png" alt="Feature Graphic" />
-</div>
+<table>
+  <tr>
+    <td width="25%"><img src="metadata/en-US/images/phoneScreenshots/1.png" alt="Daily goals above a breakfast of berry granola, yoghurt and a flat white"></td>
+    <td width="25%"><img src="metadata/en-US/images/phoneScreenshots/2.png" alt="AI review of a salmon rice bowl with grilled salmon selected and a portion of 150 g"></td>
+    <td width="25%"><img src="metadata/en-US/images/phoneScreenshots/3.png" alt="Saved meals with their ingredients, portions and actions to edit or load each meal"></td>
+    <td width="25%"><img src="metadata/en-US/images/phoneScreenshots/4.png" alt="Monthly calendar with coloured markers for days with logged food"></td>
+  </tr>
+  <tr align="center">
+    <td><b>Check your goals</b></td>
+    <td><b>Review a photo</b></td>
+    <td><b>Reuse a meal</b></td>
+    <td><b>Look back</b></td>
+  </tr>
+</table>
 
-FoodUs is a free, open-source, and privacy-focused food diary and nutrition tracker built
-using [Material Design](https://m3.material.io/) principles, based on
-[Food You](https://github.com/maksimowiczm/FoodYou).
+<sub>Captured on a Samsung Galaxy A05s with sample diary entries. The AI example uses a generated meal photo and simulated estimates.</sub>
 
-## Installation
+## Features
 
-This fork is not distributed through any public store. It is built locally and side-loaded onto
-the two household devices via adb; a repeatable signing/update mechanism is a Milestone 1 story.
-For the original app, see [Food You on F-Droid](https://f-droid.org/packages/com.maksimowiczm.foodyou)
-or [its GitHub releases](https://github.com/maksimowiczm/FoodYou/releases).
+- **Log at your own pace.** Search by name, scan a barcode or use Quick Add. A short note can hold your place until you know the details.
+- **Keep a personal library.** Find products, recipes and saved meals together. A recipe combines ingredients and calculates nutrition per serving. A saved meal puts several foods back in your diary as separate entries.
+- **Fix mistakes quickly.** Move or copy a meal to another day, change a portion, or undo and redo recent edits during the current session.
+- **Track more than calories.** Set daily goals for protein, fat and carbohydrates, and review vitamins and minerals when the food data includes them. Calendar dots show which days you logged and how they compare with your calorie goal.
 
-## ✨ Features
+### AI and nutrition labels
 
-<br>
+Describe lunch in a sentence or take a photo. For a salmon bowl, you can keep the fish and rice, deselect the salad you didn’t eat and correct each portion before saving. You can also scan a nutrition label and review the numbers against the packaging.
 
-<div align="center">
-  <img src="metadata/en-US/images/phoneScreenshots/1.png" width="23%" alt="Modular Home Screen"/>
-  <img src="metadata/en-US/images/phoneScreenshots/2.png" width="23%" alt="Comprehensive Food Databases"/>
-  <img src="metadata/en-US/images/phoneScreenshots/3.png" width="23%" alt="Full Nutrition Tracking"/>
-  <img src="metadata/en-US/images/phoneScreenshots/4.png" width="23%" alt="Recipe Creation"/>
-</div>
+AI is optional. Choose a provider and model in Settings, enter your own key and adjust the instructions if you like. Treat the results as estimates. **[IN PROGRESS]** Work continues on the OCR.space integration and on comparing estimates across providers.
 
-<br>
+## Private multiplayer
 
-- 🔒 **Privacy First** – No account required, all data stored locally on your device
-- 🧩 **Modular Home Screen** – Customize your home view with functional cards that suit your habits
-- 📚 **Comprehensive Food Databases** – Seamlessly integrates Open Food Facts, USDA FoodData Central,
-  and Swiss Food Composition Database
-- 🧪 **Full Nutrition Tracking** – Set and track personalized nutrition targets, monitoring not only
-  calories and macros but also vitamins, minerals, and other essential nutrients
-- 🍲 **Recipe Creation** – Create custom recipes by combining foods, with nutrition calculated
-  instantly
-- 🎨 **Material You Design** – Adaptive theming and modern UI
+**[IN PROGRESS]** The goal is to log a shared dinner once. Profiles and the notification centre are in place. Work continues on connecting to a private household service. Sharing between phones is still unavailable.
 
-Planned fork additions (see [context/design.md](context/design.md)): recovered MyFitnessPal /
-Lose It history via an owner-controlled master data format, AI-assisted logging, and
-lower-friction logging ergonomics.
+| Status | How sharing will work |
+| --- | --- |
+| **[PLANNED]** Friends and circles | Exchange friend codes and choose who belongs to each circle. |
+| **[PLANNED]** Share a meal | Choose which entries to send. Each person gets an independent copy and can change their own portion. |
+| **[PLANNED]** Inner Circle | Meals shared by trusted people go straight into the diary on the original day. |
+| **[PLANNED]** Outer Circle | Review a suggestion before it counts towards your totals. Accept it or dismiss it. |
 
-## 🤝 Contributing
+The [household sharing design](context/milestones/milestone-3.md) covers individual entries. Friends won’t be able to browse your diary.
 
-This is a personal fork maintained for private household use, and it is not seeking code
-contributions. Issues and ideas for the fork are tracked in
-[this repository's issues](https://github.com/JarrydAdaens/FoodUs/issues) and the project's
-[context tiers](context/design.md).
+**[PLANNED] FoodUs Wrapped** will look back at your own log. The [reflection roadmap](context/milestones/milestone-4.md) also covers ratings for how filling and convenient you find different meals.
 
-To contribute to the original app — translations, feature requests, or bug reports — please go
-[upstream to Food You](https://github.com/maksimowiczm/FoodYou#-contributing).
+## Install and update
 
-## 💡 Credits
+1. Download the signed APK from the [latest FoodUs release](https://github.com/JarrydAdaens/FoodUs/releases/latest) on Android 9 or later. Open the APK and follow Android’s installation prompts.
+2. For update notifications through Obtainium, add `https://github.com/JarrydAdaens/FoodUs` as a GitHub source.
+3. Back up your diary before updating. Install the new APK over the existing release. If Android rejects the update, check the app and signing identity before uninstalling anything.
 
-- [Food You](https://github.com/maksimowiczm/FoodYou) by Mateusz Maksimowicz — the upstream
-  project this fork is built on. If you find this useful, support the original author on
-  [Ko-fi](https://ko-fi.com/maksimowiczm).
-- [ReadYou](https://github.com/Ashinch/ReadYou) — upstream's acknowledged inspiration 🙃
-- [Icons8](https://icons8.com) — sushi icon 🍣
+FoodUs, FoodUs Dev and the original Food You have separate app storage. Installing one won’t transfer a diary from another.
 
-## ✉️ Contact
+## Your data
 
-- **Fork:** Jarryd Adaens — [jarryd.adaens@outlook.com.au](mailto:jarryd.adaens@outlook.com.au)
-- **Upstream:** [maksimowicz.dev@gmail.com](mailto:maksimowicz.dev@gmail.com?subject=Food%20You) ·
-  [Discord](https://discord.gg/MuF6VZjufn)
+You can use the diary without an account. FoodUs stores your log on the phone and never copies it to Google cloud backup.
 
-## 📜 License
+If you set up a new phone with Android's device transfer, your diary comes across, but your settings do not: daily goals, preferences and any AI or OCR keys must be entered again. On Android 11 and older, nothing is backed up or transferred at all, because that Android version cannot tell a cloud backup apart from a direct transfer. Use the app's own export and import to move data in those cases. Protect exported files and database copies.
 
-This fork remains under the GNU General Public License v3.0, as required by the upstream license.
+Food searches can send queries to online databases. AI and online label recognition can send text or photos to your chosen provider. Check its terms and charges before use.
 
-```
-Copyright (C) 2024-2026 Mateusz Maksimowicz
-Modifications Copyright (C) 2026 Jarryd Adaens
+> [!WARNING]
+> **Experimental MCP server · [IN PROGRESS]**
+>
+> This optional developer tool connects clients such as Codex to FoodUs. It’s separate from household sharing and off by default. There’s **no sign-in, client permission check or encryption**. Anyone who can reach the running server can read, change or delete data, change settings and download backups. Others on the network may see the traffic.
+>
+> Use it at your own risk, with test data on a trusted private network. Never expose it to the internet. Allowing online providers for a session lets clients submit data at your expense. Stop the server when you’re done.
 
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+## Project and credits
 
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+Jarryd Adaens maintains FoodUs as a personal fork of [Food You](https://github.com/maksimowiczm/FoodYou) by Mateusz Maksimowicz. [Report an issue](https://github.com/JarrydAdaens/FoodUs/issues) or [contact the maintainer](mailto:jarryd.adaens@outlook.com.au). Please leave diary data, backups and API keys out of public reports.
 
-You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
-```
+See the [roadmap](context/design.md#milestones-index) and [build workflow](.github/workflows/ci.yml). The project isn’t currently seeking code contributions.
+
+Thanks to [Mateusz Maksimowicz](https://ko-fi.com/maksimowiczm) for the original app, [ReadYou](https://github.com/Ashinch/ReadYou) for design inspiration and [Icons8](https://icons8.com) for the original sushi artwork.
+
+## License
+
+Copyright © 2024–2026 Mateusz Maksimowicz. Modifications © 2026 Jarryd Adaens.
+
+You may redistribute and modify FoodUs under the [GNU General Public License](LICENSE), version 3 or any later version. FoodUs comes without warranty.

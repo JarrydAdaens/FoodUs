@@ -26,7 +26,7 @@ import org.junit.Test
 class MealMigrationTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
-    private val filename = "story24-migration.db"
+    private val filename = "story24-migration-${java.util.UUID.randomUUID()}.db"
     @get:Rule val helper = MigrationTestHelper(
         instrumentation = instrumentation, file = context.getDatabasePath(filename),
         driver = AndroidSQLiteDriver(), databaseClass = FoodYouDatabase::class,
@@ -75,7 +75,9 @@ class MealMigrationTest {
                 assertTrue(it.moveToFirst()); assertEquals(0, it.getInt(0))
             }
         }
-        var db = Room.databaseBuilder(context, FoodYouDatabase::class.java, filename).build()
+        var db = Room.databaseBuilder(context, FoodYouDatabase::class.java, filename)
+            .addMigrations(StructuredLibraryMigration)
+            .build()
         var capturedId: MealId? = null
         var sourceBefore = emptyList<NutritionalItemDiaryEntry>()
         try {

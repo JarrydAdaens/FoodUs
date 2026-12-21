@@ -13,6 +13,39 @@ class DiaryBulkControllerTest {
     private val target = DiaryEndpoint(LocalDate(2030, 4, 5), 2)
     private object Version : DiaryBulkVersion
 
+    @Test fun moveShortcutsUseTodayAcrossYearBoundaryAndKeepHistoricalDates() {
+        val today = LocalDate(2027, 1, 1)
+        val yesterday = LocalDate(2026, 12, 31)
+        val tomorrow = LocalDate(2027, 1, 2)
+        val session = DiaryBulkSession(1, DiaryBulkIntent.MoveTo, source, target)
+        val picker = ChipsDatePickerState(today, session.dateOptions(today), target.date)
+        assertEquals(listOf(source.date, yesterday, today, tomorrow, target.date), picker.dates)
+        for (date in listOf(yesterday, tomorrow)) {
+            picker.selectDate(date)
+            assertEquals(date, picker.selectedDate)
+        }
+        assertEquals(target.date, session.destination.date)
+        assertEquals(listOf(source.date, target.date, today), session.copy(intent = DiaryBulkIntent.CopyFrom).dateOptions(today))
+    }
+
+    @Test fun copyToShortcutsStayInOrderEvenWithACustomDestination() {
+        val today = LocalDate(2026, 12, 31)
+        val session = DiaryBulkSession(1, DiaryBulkIntent.CopyTo, source, target)
+        assertEquals(
+            listOf(LocalDate(2026, 12, 30), today, LocalDate(2027, 1, 1)),
+            session.dateOptions(today),
+        )
+        assertEquals(target, session.destination)
+    }
+
+    @Test fun moveShortcutsDoNotRepeatSourceOrDestinationOnLeapDay() {
+        val today = LocalDate(2024, 2, 29)
+        val current = source.copy(date = LocalDate(2024, 2, 28))
+        val other = target.copy(date = LocalDate(2024, 3, 1))
+        val session = DiaryBulkSession(1, DiaryBulkIntent.MoveTo, current, other)
+        assertEquals(listOf(current.date, today, other.date), session.dateOptions(today).sorted())
+    }
+
     @Test fun legacyEqualNamesUseTypedIdsAndExplicitOrderSurvivesRenaming() {
         val time = kotlinx.datetime.LocalDateTime(2020, 2, 3, 4, 5)
         val manual = com.maksimowiczm.foodyou.fooddiary.domain.entity.ManualDiaryEntry(

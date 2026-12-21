@@ -30,6 +30,7 @@ internal fun DiarySlotsCards(
 ) {
     val viewModel: DiarySlotsCardsViewModel = koinViewModel()
     val diarySlotEntries = viewModel.diarySlotEntries.collectAsStateWithLifecycle().value
+        ?.takeIf { it.date == homeState.selectedDate }?.slots
     val layout by viewModel.layout.collectAsStateWithLifecycle()
     val meals by viewModel.meals.collectAsStateWithLifecycle()
     val readFailed by viewModel.readFailed.collectAsStateWithLifecycle()
@@ -70,6 +71,7 @@ internal fun DiarySlotsCards(
                     )
                 },
                 onDeleteEntry = viewModel::onDeleteEntry,
+                onAddServing = viewModel::addServing,
                 onLongClick = onLongClick,
                 onBulk = { slot, intent -> viewModel.bulk.open(intent,
                     com.maksimowiczm.foodyou.fooddiary.domain.repository.DiaryEndpoint(homeState.selectedDate, slot)) },
@@ -99,6 +101,7 @@ internal fun DiarySlotsCards(
                     )
                 },
                 onDeleteEntry = viewModel::onDeleteEntry,
+                onAddServing = viewModel::addServing,
                 onLongClick = onLongClick,
                 onBulk = { slot, intent -> viewModel.bulk.open(intent,
                     com.maksimowiczm.foodyou.fooddiary.domain.repository.DiaryEndpoint(homeState.selectedDate, slot)) },

@@ -9,18 +9,24 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CallSplit
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -32,20 +38,24 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maksimowiczm.foodyou.app.ui.common.component.ArrowBackIconButton
+import com.maksimowiczm.foodyou.app.ui.common.utility.LocalEnergyFormatter
+import com.maksimowiczm.foodyou.app.ui.common.utility.stringResource
+import com.maksimowiczm.foodyou.app.ui.common.utility.stringResourceWithWeight
+import com.maksimowiczm.foodyou.common.compose.utility.LocalDateFormatter
+import com.maksimowiczm.foodyou.common.domain.food.ReportedBasis
 import com.maksimowiczm.foodyou.app.ui.food.component.MeasurementPicker
 import com.maksimowiczm.foodyou.app.ui.food.component.CapturedReferenceText
 import com.maksimowiczm.foodyou.app.ui.food.component.CapturedMetadataView
@@ -67,6 +77,7 @@ import com.maksimowiczm.foodyou.food.domain.entity.NutritionalItemId
 import foodyou.app.generated.resources.*
 import kotlin.time.Duration.Companion.days
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -75,7 +86,7 @@ import org.koin.core.parameter.parametersOf
 fun AddEntryScreen(
     onBack: () -> Unit,
     onEditFood: (NutritionalItemId) -> Unit,
-    onEntryAdded: () -> Unit,
+    onEntryAdded: (closeSearch: Boolean) -> Unit,
     onFoodDeleted: () -> Unit,
     onIngredient: (NutritionalItemId, Measurement) -> Unit,
     foodId: NutritionalItemId,
@@ -92,7 +103,7 @@ fun AddEntryScreen(
     LaunchedCollectWithLifecycle(viewModel.uiEvents) {
         when (it) {
             is AddEntryEvent.FoodDeleted -> onFoodDeleted()
-            is AddEntryEvent.EntryAdded -> onEntryAdded()
+            is AddEntryEvent.EntryAdded -> onEntryAdded(it.closeSearch)
             AddEntryEvent.SaveFailed -> saveFailed = true
         }
     }
@@ -143,7 +154,7 @@ fun AddEntryScreen(
 
         UiSourceScope(uiInspectionSource.element("AddEntryScreen.AddEntryScreen.1", "com.maksimowiczm.foodyou.app.ui.food.diary.add.AddEntryScreen", "AddEntryScreen")) { AddEntryScreen(
             onBack = onBack,
-            onAdd = {
+            onAdd = { closeSearch ->
                 val selectedDiarySlotId =
                     state.diarySlotsState.selectedDiarySlot?.let { diarySlotName ->
                         diarySlots.firstOrNull { it.name == diarySlotName }?.id
@@ -154,6 +165,7 @@ fun AddEntryScreen(
                         measurement = state.measurementState.measurement,
                         diarySlotId = selectedDiarySlotId,
                         date = state.dateState.selectedDate,
+                        closeSearch = closeSearch,
                     )
                 }
             },
@@ -186,7 +198,7 @@ fun AddEntryScreen(
 @Composable
 private fun AddEntryScreen(
     onBack: () -> Unit,
-    onAdd: () -> Unit,
+    onAdd: (closeSearch: Boolean) -> Unit,
     onUnpack: () -> Unit,
     onEditFood: (NutritionalItemId) -> Unit,
     onDelete: () -> Unit,
@@ -197,18 +209,25 @@ private fun AddEntryScreen(
     animatedVisibilityScope: AnimatedVisibilityScope,
     modifier: Modifier = Modifier,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    var showDetails by rememberSaveable(food.foodId) { mutableStateOf(false) }
+    val amount = state.measurementState.measurement
+    val facts = food.nutritionFor(amount)
+    val reported = (food as? RecipeModel)?.reportedNutrition
 
     val topBar =
         @Composable {
-            MediumTopAppBar(
-                title = { Text(food.name, modifier = Modifier.uiName("AddEntryScreen.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen")) },
+            TopAppBar(
+                title = { Text(food.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.uiName("AddEntryScreen.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen")) },
                 navigationIcon = { ArrowBackIconButton(onBack, modifier = Modifier.uiName("AddEntryScreen.ArrowBackIconButton.1", "com.maksimowiczm.foodyou.app.ui.common.component.ArrowBackIconButton", uiInspectionSource, "AddEntryScreen")) },
                 actions = { Menu(onEdit = { onEditFood(food.foodId) }, onDelete = onDelete, modifier = Modifier.uiName("AddEntryScreen.Menu.1", "com.maksimowiczm.foodyou.app.ui.food.diary.add.Menu", uiInspectionSource, "AddEntryScreen")) },
-                scrollBehavior = scrollBehavior, modifier = Modifier.uiName("AddEntryScreen.MediumTopAppBar.1", "androidx.compose.material3.MediumTopAppBar", uiInspectionSource, "AddEntryScreen")
+                modifier = Modifier.uiName("AddEntryScreen.TopAppBar.1", "androidx.compose.material3.TopAppBar", uiInspectionSource, "AddEntryScreen")
             )
         }
 
+    val smallActionHeight = 48.dp
+    val saveHeight = smallActionHeight * 2
+    val actionGap = 8.dp
+    val smallAction = Modifier.fillMaxWidth().height(smallActionHeight)
     val fab =
         @Composable {
             Column(
@@ -217,13 +236,12 @@ private fun AddEntryScreen(
                         visible =
                             !animatedVisibilityScope.transition.isRunning &&
                                 state.isValid &&
-                                (food.nutritionFor(state.measurementState.measurement)!=null ||
+                                (facts != null ||
                                     food is ProductModel && food.factBasis==com.maksimowiczm.foodyou.common.domain.food.ProductFactBasis.METRIC_100) &&
                                 (food !is RecipeModel || food.isValid),
                         alignment = Alignment.BottomEnd,
-                    )).uiName("AddEntryScreen.Column.1", "androidx.compose.foundation.layout.Column", uiInspectionSource, "AddEntryScreen"),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                    )).width(IntrinsicSize.Max).uiName("AddEntryScreen.Column.1", "androidx.compose.foundation.layout.Column", uiInspectionSource, "AddEntryScreen"),
+                verticalArrangement = Arrangement.spacedBy(actionGap),
             ) {
                 if (food.canUnpack) {
                     ExtendedFloatingActionButton(
@@ -240,23 +258,36 @@ private fun AddEntryScreen(
                         },
                         text = { Text(stringResource(Res.string.action_unpack), modifier = Modifier.uiName("AddEntryScreen.Text.2", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen")) },
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.uiName("AddEntryScreen.ExtendedFloatingActionButton.1", "androidx.compose.material3.ExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen")
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer, modifier = smallAction.uiName("AddEntryScreen.ExtendedFloatingActionButton.1", "androidx.compose.material3.ExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen")
                     )
                 }
-                LargeExtendedFloatingActionButton(
-                    onClick = {
-                        if (state.isValid) {
-                            onAdd()
-                        }
-                    },
+                ExtendedFloatingActionButton(
+                    onClick = { if (state.isValid) onAdd(true) },
                     icon = {
                         Icon(
-                            imageVector = Icons.Filled.Edit,
+                            painter = painterResource(Res.drawable.ic_save_checked),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp).uiName("AddEntryScreen.Icon.saveAndClose", "androidx.compose.material3.Icon", uiInspectionSource, "AddEntryScreen"),
+                        )
+                    },
+                    text = {
+                        Text(
+                            stringResource(Res.string.action_save_and_close),
+                            modifier = Modifier.uiName("AddEntryScreen.Text.saveAndClose", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"),
+                        )
+                    },
+                    modifier = smallAction.uiName("AddEntryScreen.ExtendedFloatingActionButton.saveAndClose", "androidx.compose.material3.ExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen"),
+                )
+                LargeExtendedFloatingActionButton(
+                    onClick = { if (state.isValid) onAdd(false) },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Save,
                             contentDescription = stringResource(Res.string.action_save),
                             modifier = (Modifier.size(FloatingActionButtonDefaults.LargeIconSize)).uiName("AddEntryScreen.Icon.2", "androidx.compose.material3.Icon", uiInspectionSource, "AddEntryScreen"),
                         )
                     },
-                    text = { Text(stringResource(Res.string.action_save), modifier = Modifier.uiName("AddEntryScreen.Text.3", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen")) }, modifier = Modifier.uiName("AddEntryScreen.LargeExtendedFloatingActionButton.1", "androidx.compose.material3.LargeExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen")
+                    text = { Text(stringResource(Res.string.action_save), modifier = Modifier.uiName("AddEntryScreen.Text.3", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen")) }, modifier = Modifier.fillMaxWidth().height(saveHeight).uiName("AddEntryScreen.LargeExtendedFloatingActionButton.1", "androidx.compose.material3.LargeExtendedFloatingActionButton", uiInspectionSource, "AddEntryScreen")
                 )
             }
         }
@@ -265,18 +296,86 @@ private fun AddEntryScreen(
         LazyColumn(
             modifier =
                 (Modifier.fillMaxSize()
-                    .imePadding()
-                    .nestedScroll(scrollBehavior.nestedScrollConnection)).uiName("AddEntryScreen.LazyColumn.1", "androidx.compose.foundation.lazy.LazyColumn", uiInspectionSource, "AddEntryScreen"),
+                    .imePadding()).uiName("AddEntryScreen.LazyColumn.1", "androidx.compose.foundation.lazy.LazyColumn", uiInspectionSource, "AddEntryScreen"),
             contentPadding =
-                paddingValues.add(vertical = 8.dp).let {
-                    if (food.canUnpack) {
-                        it.add(bottom = 8.dp + 56.dp + 8.dp + 80.dp + 24.dp) // Double FAB
-                    } else {
-                        it.add(bottom = 80.dp + 24.dp) // FAB
-                    }
-                },
+                paddingValues.add(vertical = 8.dp).add(
+                    bottom = saveHeight + (smallActionHeight + actionGap) * (if (food.canUnpack) 2 else 1) + 24.dp
+                ),
         ) {
-            item { HorizontalDivider((Modifier.padding(horizontal = 8.dp)).uiName("AddEntryScreen.HorizontalDivider.1", "androidx.compose.material3.HorizontalDivider", uiInspectionSource, "AddEntryScreen")) }
+            item {
+                val date = state.dateState.selectedDate
+                val meal = state.diarySlotsState.selectedDiarySlot
+                var picker by rememberSaveable(date, meal) { mutableStateOf<DestinationPicker?>(null) }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).uiName("AddEntryScreen.Row.destination", "androidx.compose.foundation.layout.Row", uiInspectionSource, "AddEntryScreen"),
+                ) {
+                    DestinationButton(
+                        label = meal ?: stringResource(Res.string.food_entry_choose_slot),
+                        expanded = picker == DestinationPicker.Meal,
+                        onClick = { picker = if (picker == DestinationPicker.Meal) null else DestinationPicker.Meal },
+                        modifier = Modifier.weight(0.44f).uiName("AddEntryScreen.DestinationButton.meal", "com.maksimowiczm.foodyou.app.ui.food.diary.add.DestinationButton", uiInspectionSource, "AddEntryScreen"),
+                    )
+                    DestinationButton(
+                        label = LocalDateFormatter.current.formatCompactDate(date),
+                        expanded = picker == DestinationPicker.Date,
+                        onClick = { picker = if (picker == DestinationPicker.Date) null else DestinationPicker.Date },
+                        modifier = Modifier.weight(0.56f).uiName("AddEntryScreen.DestinationButton.date", "com.maksimowiczm.foodyou.app.ui.food.diary.add.DestinationButton", uiInspectionSource, "AddEntryScreen"),
+                    )
+                }
+                when (picker) {
+                    DestinationPicker.Date -> ChipsDatePicker(state = state.dateState, modifier = (Modifier.padding(8.dp)).uiName("AddEntryScreen.ChipsDatePicker.1", "com.maksimowiczm.foodyou.app.ui.food.diary.component.ChipsDatePicker", uiInspectionSource, "AddEntryScreen"))
+                    DestinationPicker.Meal -> ChipsDiarySlotPicker(state = state.diarySlotsState, modifier = (Modifier.padding(8.dp)).uiName("AddEntryScreen.ChipsDiarySlotPicker.1", "com.maksimowiczm.foodyou.app.ui.food.diary.component.ChipsDiarySlotPicker", uiInspectionSource, "AddEntryScreen"))
+                    null -> Unit
+                }
+                HorizontalDivider((Modifier.padding(horizontal = 8.dp)).uiName("AddEntryScreen.HorizontalDivider.3", "androidx.compose.material3.HorizontalDivider", uiInspectionSource, "AddEntryScreen"))
+            }
+            item {
+                Text(stringResource(Res.string.portion_amount_to_log), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 16.dp, top = 12.dp).uiName("AddEntryScreen.Text.13", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
+                MeasurementPicker(state = state.measurementState, modifier = (Modifier.padding(8.dp)).uiName("AddEntryScreen.MeasurementPicker.1", "com.maksimowiczm.foodyou.app.ui.food.component.MeasurementPicker", uiInspectionSource, "AddEntryScreen"))
+                if (reported?.needsReview == true) {
+                    Text(stringResource(Res.string.captured_needs_review), color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = 16.dp).uiName("AddEntryScreen.Text.9", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
+                } else if (reported != null && reported.basis in listOf(ReportedBasis.UNAVAILABLE, ReportedBasis.UNSPECIFIED)) {
+                    Text(reportedBasisLabel(reported.basis), color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = 16.dp).uiName("AddEntryScreen.Text.unavailable", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
+                }
+                if (state.measurementState.inputField.error == null) {
+                    if (facts == null) {
+                        Text(stringResource(Res.string.error_portion_save), color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(horizontal = 16.dp).uiName("AddEntryScreen.Text.invalidPortion", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
+                    } else {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).uiName("AddEntryScreen.Row.portion", "androidx.compose.foundation.layout.Row", uiInspectionSource, "AddEntryScreen"),
+                        ) {
+                            Text(
+                                amount.stringResourceWithWeight(food.totalWeight, food.servingWeight, food.isLiquid) ?: amount.stringResource(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f).uiName("AddEntryScreen.Text.portion", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"),
+                            )
+                            facts.energy.value?.takeIf { facts.energy.isComplete && it.isFinite() }?.let { energy ->
+                                Text(
+                                    LocalEnergyFormatter.current.formatEnergy(energy, "%.1f"),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.uiName("AddEntryScreen.Text.energy", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                TextButton(
+                    onClick = { showDetails = !showDetails },
+                    modifier = Modifier.padding(horizontal = 8.dp).uiName("AddEntryScreen.TextButton.1", "androidx.compose.material3.TextButton", uiInspectionSource, "AddEntryScreen"),
+                ) {
+                    Text(stringResource(if (showDetails) Res.string.action_hide_details else Res.string.action_show_details),
+                        modifier = Modifier.uiName("AddEntryScreen.Text.6", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
+                }
+            }
+            if (!showDetails) return@LazyColumn
 
             if(food is ProductModel && food.factBasis==com.maksimowiczm.foodyou.common.domain.food.ProductFactBasis.REFERENCE_SERVING) {
                 item { Column((Modifier.padding(16.dp)).uiName("AddEntryScreen.Column.2", "androidx.compose.foundation.layout.Column", uiInspectionSource, "AddEntryScreen"),verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -288,34 +387,20 @@ private fun AddEntryScreen(
             if(food is RecipeModel && food.reportedNutrition!=null) {
                 item { Column((Modifier.padding(16.dp)).uiName("AddEntryScreen.Column.3", "androidx.compose.foundation.layout.Column", uiInspectionSource, "AddEntryScreen"),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                     Text(reportedBasisLabel(food.reportedNutrition.basis),style=MaterialTheme.typography.titleMedium, modifier = Modifier.uiName("AddEntryScreen.Text.5", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
-                    var showCapturedFacts by remember(food.foodId) { mutableStateOf(false) }
-                    TextButton(onClick={showCapturedFacts=!showCapturedFacts}, modifier = Modifier.uiName("AddEntryScreen.TextButton.1", "androidx.compose.material3.TextButton", uiInspectionSource, "AddEntryScreen")) {
-                        Text(stringResource(if(showCapturedFacts)Res.string.captured_hide_details else Res.string.captured_show_details), modifier = Modifier.uiName("AddEntryScreen.Text.6", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
-                    }
-                    if(showCapturedFacts)CapturedNutritionSummary(food.reportedNutrition.facts)
+                    CapturedNutritionSummary(food.reportedNutrition.facts)
                     if(food.knownYield==null)Text(stringResource(Res.string.captured_unknown_yield), modifier = Modifier.uiName("AddEntryScreen.Text.7", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
                     else Text(stringResource(Res.string.captured_known_yield,food.knownYield), modifier = Modifier.uiName("AddEntryScreen.Text.8", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
                     CapturedReferenceText(food.reportedNutrition.reference)
-                    if(food.reportedNutrition.needsReview)Text(stringResource(Res.string.captured_needs_review),color=MaterialTheme.colorScheme.error, modifier = Modifier.uiName("AddEntryScreen.Text.9", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
                     Text(stringResource(Res.string.captured_unpack_unavailable), modifier = Modifier.uiName("AddEntryScreen.Text.10", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
                     CapturedMetadataView(food.reportedNutrition.definitionMetadata,true)
                     CapturedMetadataView(food.reportedNutrition.metadata)
-                    Text(stringResource(Res.string.captured_components),style=MaterialTheme.typography.titleMedium, modifier = Modifier.uiName("AddEntryScreen.Text.11", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
+                    if (food.reportedComponents.isNotEmpty()) Text(stringResource(Res.string.captured_components),style=MaterialTheme.typography.titleMedium, modifier = Modifier.uiName("AddEntryScreen.Text.11", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
                     food.reportedComponents.forEach { component ->
                         Text(component.name,style=MaterialTheme.typography.titleSmall, modifier = Modifier.uiName("AddEntryScreen.Text.12", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
                         CapturedReferenceText(component.portion)
                         CapturedMetadataView(component.metadata)
                     }
                 } }
-            }
-
-            item {
-                ChipsDatePicker(state = state.dateState, modifier = (Modifier.padding(8.dp)).uiName("AddEntryScreen.ChipsDatePicker.1", "com.maksimowiczm.foodyou.app.ui.food.diary.component.ChipsDatePicker", uiInspectionSource, "AddEntryScreen"))
-                HorizontalDivider((Modifier.padding(horizontal = 8.dp)).uiName("AddEntryScreen.HorizontalDivider.2", "androidx.compose.material3.HorizontalDivider", uiInspectionSource, "AddEntryScreen"))
-                ChipsDiarySlotPicker(state = state.diarySlotsState, modifier = (Modifier.padding(8.dp)).uiName("AddEntryScreen.ChipsDiarySlotPicker.1", "com.maksimowiczm.foodyou.app.ui.food.diary.component.ChipsDiarySlotPicker", uiInspectionSource, "AddEntryScreen"))
-                HorizontalDivider((Modifier.padding(horizontal = 8.dp)).uiName("AddEntryScreen.HorizontalDivider.3", "androidx.compose.material3.HorizontalDivider", uiInspectionSource, "AddEntryScreen"))
-                Text(stringResource(Res.string.portion_amount_to_log), modifier = (Modifier.padding(8.dp)).uiName("AddEntryScreen.Text.13", "androidx.compose.material3.Text", uiInspectionSource, "AddEntryScreen"))
-                MeasurementPicker(state = state.measurementState, modifier = (Modifier.padding(8.dp)).uiName("AddEntryScreen.MeasurementPicker.1", "com.maksimowiczm.foodyou.app.ui.food.component.MeasurementPicker", uiInspectionSource, "AddEntryScreen"))
             }
 
             if (food is RecipeModel && food.reportedNutrition==null) {
@@ -335,7 +420,7 @@ private fun AddEntryScreen(
                 }
             }
 
-            item {
+            if (facts != null) item {
                 HorizontalDivider((Modifier.padding(horizontal = 8.dp)).uiName("AddEntryScreen.HorizontalDivider.5", "androidx.compose.material3.HorizontalDivider", uiInspectionSource, "AddEntryScreen"))
                 NutrientList(
                     food = food,
@@ -383,6 +468,22 @@ private fun AddEntryScreen(
                 }
             }
         }
+    }
+}
+
+private enum class DestinationPicker { Meal, Date }
+
+@Composable
+private fun DestinationButton(label: String, expanded: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    TextButton(
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 4.dp),
+        modifier = modifier.uiName("DestinationButton.TextButton.1", "androidx.compose.material3.TextButton", uiInspectionSource, "DestinationButton"),
+    ) {
+        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false).uiName("DestinationButton.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "DestinationButton"))
+        Icon(if (expanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown, contentDescription = null,
+            modifier = Modifier.uiName("DestinationButton.Icon.1", "androidx.compose.material3.Icon", uiInspectionSource, "DestinationButton"))
     }
 }
 

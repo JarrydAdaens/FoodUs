@@ -1,6 +1,10 @@
 package com.maksimowiczm.foodyou.app.infrastructure.android
 
 import android.app.Application
+import com.maksimowiczm.foodyou.mcp.McpController
+import com.maksimowiczm.foodyou.mcp.McpArchive
+import com.maksimowiczm.foodyou.mcp.McpRestore
+import com.maksimowiczm.foodyou.app.infrastructure.room.DATABASE_NAME
 import android.content.Intent
 import android.os.Build
 import com.maksimowiczm.foodyou.app.BuildConfig
@@ -17,6 +21,8 @@ import org.koin.android.ext.koin.androidContext
 
 class FoodYouApplication : Application() {
 
+    internal val mcp by lazy { McpController(this) }
+
     private val coroutineScope by lazy {
         CoroutineScope(Dispatchers.Default + SupervisorJob() + CoroutineName("FoodYouApplication"))
     }
@@ -25,6 +31,12 @@ class FoodYouApplication : Application() {
         super.onCreate()
 
         initKoin(coroutineScope) { androidContext(this@FoodYouApplication) }
+        if (java.io.File(noBackupFilesDir, "$DATABASE_NAME.restore").exists()) {
+            kotlinx.coroutines.runBlocking(Dispatchers.IO) {
+                McpRestore.recover(this@FoodYouApplication, McpArchive(org.koin.core.context.GlobalContext.get().get()))
+            }
+        }
+        registerActivityLifecycleCallbacks(mcp)
         publishLaunchEvent()
 
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()

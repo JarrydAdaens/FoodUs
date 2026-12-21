@@ -18,14 +18,14 @@ fun rememberFoodSearchAppState(
     val showBarcodeScanner =
         rememberSaveable(showBarcodeScanner) { mutableStateOf(showBarcodeScanner) }
 
-    val listStates = rememberListStates()
+    val listState = rememberLazyListState()
 
-    return remember(searchBarState, searchTextFieldState, showBarcodeScanner, listStates) {
+    return remember(searchBarState, searchTextFieldState, showBarcodeScanner, listState) {
         FoodSearchAppState(
             searchBarState = searchBarState,
             searchTextFieldState = searchTextFieldState,
             showBarcodeScannerState = showBarcodeScanner,
-            listStates = listStates,
+            listState = listState,
         )
     }
 }
@@ -35,37 +35,7 @@ class FoodSearchAppState(
     val searchBarState: SearchBarState,
     val searchTextFieldState: TextFieldState,
     showBarcodeScannerState: MutableState<Boolean>,
-    val listStates: ListStates,
+    val listState: LazyListState,
 ) {
     var showBarcodeScanner by showBarcodeScannerState
-}
-
-class ListStates(
-    val recent: LazyListState,
-    val yourFood: LazyListState,
-    val openFoodFacts: LazyListState,
-    val usda: LazyListState,
-    val swiss: LazyListState,
-    val australian: LazyListState,
-)
-
-@Composable
-private fun rememberListStates(): ListStates {
-    val recent = rememberLazyListState()
-    val yourFood = rememberLazyListState()
-    val openFoodFacts = rememberLazyListState()
-    val usda = rememberLazyListState()
-    val swiss = rememberLazyListState()
-    val australian = rememberLazyListState()
-
-    return remember(recent, yourFood, openFoodFacts, usda, swiss, australian) {
-        ListStates(
-            recent = recent,
-            yourFood = yourFood,
-            openFoodFacts = openFoodFacts,
-            usda = usda,
-            swiss = swiss,
-            australian = australian,
-        )
-    }
 }

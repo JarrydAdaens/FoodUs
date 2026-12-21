@@ -13,7 +13,6 @@ import kotlinx.serialization.json.Json
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
@@ -538,6 +537,7 @@ fun FoodYouAppNavHost(onDatabaseBackup: () -> Unit, modifier: Modifier = Modifie
                     },
                     initialName = seed.name,
                     initialServings = seed.recipeServings,
+                    editDraft = placeholderViewModel.editDraft,
                     initialNote = seed.description,
                     initialIngredient =
                         NutritionalItemId.Product(id) to Measurement.Gram(seed.recipeIngredientWeightGrams),
@@ -555,11 +555,12 @@ fun FoodYouAppNavHost(onDatabaseBackup: () -> Unit, modifier: Modifier = Modifie
                         is NutritionalItemId.Recipe -> navController.navigateSingleTop(UpdateRecipe(id.id))
                     }
                 },
-                onEntryAdded = {
-                    while (true) {
-                        if (!navController.popBackStackInclusive<FoodDiaryCreateEntry>()) {
-                            break
-                        }
+                onEntryAdded = { closeSearch ->
+                    if (closeSearch) {
+                        navController.popBackStackInclusive<FoodDiarySearch>()
+                    } else {
+                        // A recipe may have opened one or more ingredient details.
+                        while (navController.popBackStackInclusive<FoodDiaryCreateEntry>()) Unit
                     }
                 },
                 onFoodDeleted = { navController.popBackStackInclusive<FoodDiaryCreateEntry>() },
@@ -886,5 +887,13 @@ private val uiInspectionSource = UiSourceFile(
 )
 
 /** Settings owns its descendant flow even while an editor is the visible destination. */
-internal fun androidx.navigation.NavHostController.isInSettingsFlow(): Boolean =
-    currentBackStack.value.any { it.destination.hasRoute<Settings>() }
+internal fun androidx.navigation.NavHostController.isInSettingsFlow(): Boolean {
+    // The shell composes before NavHost installs the graph on a cold start.
+    if (currentBackStackEntry == null) return false
+    return try {
+        getBackStackEntry<Settings>()
+        true
+    } catch (_: IllegalArgumentException) {
+        false
+    }
+}

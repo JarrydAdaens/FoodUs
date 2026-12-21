@@ -243,7 +243,7 @@ private fun General(state: ProductFormState, horizontalPadding: PaddingValues) {
     state.servingWeight.TextField(
         label = stringResource(Res.string.product_reference_serving),
         modifier = (Modifier.padding(horizontalPadding).fillMaxWidth()).uiName("General.TextField.5", "com.maksimowiczm.foodyou.app.ui.food.product.TextField", uiInspectionSource, "General"),
-        required = state.measurement is Measurement.Serving,
+        required = state.measurement is Measurement.Serving && !state.allowUnweighedServing,
         suffix =
             if (state.isLiquid) {
                 stringResource(Res.string.unit_milliliter_short)

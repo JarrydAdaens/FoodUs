@@ -1,6 +1,8 @@
 package com.maksimowiczm.foodyou.app.infrastructure.room
 
 import androidx.room.RoomDatabase
+import com.maksimowiczm.foodyou.common.infrastructure.room.EditableDatabase
+import com.maksimowiczm.foodyou.common.infrastructure.room.RoomEditHistory
 import com.maksimowiczm.foodyou.common.domain.database.TransactionProvider
 import com.maksimowiczm.foodyou.food.infrastructure.room.FoodDatabase
 import com.maksimowiczm.foodyou.food.search.infrastructure.room.FoodSearchDatabase
@@ -21,10 +23,11 @@ private val Scope.database: FoodYouDatabase
     get() = get<FoodYouDatabase>()
 
 fun Module.roomModule() {
-    single<FoodYouDatabase> { database() }
+    single<FoodYouDatabase> { database().also { it.history = RoomEditHistory(it, get()) } }
         .binds(
             arrayOf(
                 RoomDatabase::class,
+                EditableDatabase::class,
                 TransactionProvider::class,
                 FoodDatabase::class,
                 FoodSearchDatabase::class,

@@ -16,12 +16,14 @@ data class MealItem(
     val weightGrams: Double? = null,
     val portionDescription: com.maksimowiczm.foodyou.common.domain.food.PortionDescription? = null,
     val metadata: com.maksimowiczm.foodyou.common.domain.food.NutritionMetadata? = null,
+    val foodKey: String? = null,
 )
 
 /** Flat storage cannot retain partial-value completeness. Only complete new facts become numeric. */
 fun DiaryEntry.toMealItem(): MealItem =
     MealItem(
         name = name,
+        foodKey = identityKey,
         nutritionFacts = nutritionFacts.captureMealNutrition(),
         capturedPortion = when (this) {
             is NutritionalItemDiaryEntry -> measurement

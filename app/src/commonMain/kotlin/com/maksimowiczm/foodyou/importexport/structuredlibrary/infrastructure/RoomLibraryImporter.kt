@@ -76,7 +76,7 @@ internal class RoomLibraryImporter(
                 val key=LibraryKey(DefinitionKind.MEAL,meal.externalId)
                 if(key in ids)continue
                 currentCoroutineContext().ensureActive()
-                val id=meals.save(meal.toMeal(bundle.namespace,clock.now()))
+                val id=meals.save(meal.toMeal(bundle.namespace,clock.now(),ids))
                 remember(key,id.value)
             }
             currentCoroutineContext().ensureActive()
@@ -228,8 +228,9 @@ private fun LibraryProduct.toProduct(namespace:String,id:Long):Product = Product
     (metadata ?: LibraryMetadata()).captured(DefinitionProvenance(DefinitionKind.PRODUCT,namespace,externalId)),
 )
 
-private fun LibraryMeal.toMeal(namespace:String,createdAt:kotlinx.datetime.LocalDateTime)=Meal(MealId(0),name,createdAt,items.map { item ->
+private fun LibraryMeal.toMeal(namespace:String,createdAt:kotlinx.datetime.LocalDateTime,ids:Map<LibraryKey,Long>)=Meal(MealId(0),name,createdAt,items.map { item ->
     MealItem(item.name,item.nutrition.toNutritionFacts(),capturedPortion=item.capturedPortion?.measurement(),servingCount=item.servingCount,
         weightGrams=item.weightGrams,portionDescription=item.portion,
-        metadata=if(item.metadata!=null || item.reference!=null)(item.metadata ?: LibraryMetadata()).captured(item.reference?.captured(namespace))else null)
+        metadata=if(item.metadata!=null || item.reference!=null)(item.metadata ?: LibraryMetadata()).captured(item.reference?.captured(namespace))else null,
+        foodKey=item.reference?.captured(namespace,ids)?.identityKey())
 },reportedPanel?.captured(),metadata?.captured())

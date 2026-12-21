@@ -2,7 +2,7 @@
 name: agents
 description: FoodUs project instructions and task-based context routing.
 metadata:
-  version: "4.1"
+  version: "4.2"
   owner: "Jarryd Adaens"
   repo: "FoodUs (fork of maksimowiczm/FoodYou)"
 ---
@@ -14,7 +14,7 @@ FoodUs is Jarryd Adaens's privacy-first Kotlin Multiplatform food diary fork. Th
 
 - CI builds with JDK 21 using `./gradlew --no-daemon :app:assembleDebug` and runs `./gradlew --no-daemon :app:testDebugUnitTest`. On Windows use `.\gradlew.bat` with the same arguments. Select narrower checks when the change permits.
 - Use only the dedicated physical Samsung Galaxy A05s (SM-A057F, last verified on Android 15/API 35) for local Android runtime testing and app deployment. Do not install, reinstall, create, restore, start, or use an Android emulator or virtual device for FoodUs, including when an older plan names one. Verify the phone's model and explicitly select it for device commands. If it is unavailable or a check cannot safely run on it, record the check as blocked. Device access does not grant authorization to install an APK.
-- Keep credentials, diary data, and the owner's private relay address out of source, logs, context, and public builds. No accounts, tracking, ads, or cloud diary. The user enters AI credentials and the relay URL on-device. The relay must receive sealed messages only; `foodus-relay` owns its wire contract and server implementation. See Design for the full privacy and cross-repository boundaries.
+- Keep credentials, diary data, and the owner's private relay address out of source, logs, context, and public builds. No accounts, tracking, ads, or cloud diary. The user enters AI credentials and the relay URL on-device. Only Milestone 3 Private Multiplayer permits readable new shares on the trusted home service. Never expose it publicly or grant remote diary access. `FoodUs-Server` owns the private wire contract and implementation. See Design for the full privacy and cross-repository boundaries.
 - Keep third-party app studies, screenshots, UI dumps, and extracted reference material outside this public repository, including its ignored folders. Repository specifications contain product-owned requirements and designs expressed using FoodUs's own models and vocabulary.
 - `context/laws.md` remains the binding constitutional authority for code, security, and architecture. A short route here does not weaken it. Read its relevant sections for implementation, security-sensitive work, architectural choices, or a conflict; follow the established patterns and resolve law conflicts before editing.
 - Never run VCS pull or push. Commit only when the user explicitly requests a commit. For a requested commit log or commit, use the installed `commit-log` skill and default to a copyable log in chat unless a commit was requested.

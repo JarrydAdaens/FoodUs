@@ -26,6 +26,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -66,6 +68,7 @@ fun DiarySlotSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         // TODO loading state
     } else {
         UiSourceScope(uiInspectionSource.element("DiarySlotSettingsScreen.DiarySlotSettingsScreen.1", "com.maksimowiczm.foodyou.app.ui.meal.DiarySlotSettingsScreen", "DiarySlotSettingsScreen")) { DiarySlotSettingsScreen(
+            failures = viewModel.failures,
             onBack = onBack,
             onDelete = viewModel::deleteDiarySlot,
             onUpdate = { diarySlotId, state ->
@@ -86,6 +89,7 @@ fun DiarySlotSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 private fun DiarySlotSettingsScreen(
     onBack: () -> Unit,
+    failures: kotlinx.coroutines.flow.Flow<Unit>,
     onDelete: (DiarySlotModel) -> Unit,
     onUpdate: (diarySlotId: Long, DiarySlotCardState) -> Unit,
     onCreate: (DiarySlotCardState) -> Unit,
@@ -109,8 +113,17 @@ private fun DiarySlotSettingsScreen(
             diarySlotsOrder = diarySlotsOrder.toMutableList().apply { add(to.index, removeAt(from.index)) }
         }
 
+    val messages = remember { SnackbarHostState() }
+    val failure = stringResource(Res.string.error_history_edit)
+    LaunchedEffect(failures, diarySlots, failure) {
+        failures.collect {
+            diarySlotsOrder = diarySlots
+            messages.showSnackbar(failure)
+        }
+    }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
+        snackbarHost = { SnackbarHost(messages, modifier = Modifier.uiName("DiarySlotSettingsScreen.SnackbarHost.1", "androidx.compose.material3.SnackbarHost", uiInspectionSource, "DiarySlotSettingsScreen")) },
         modifier = (modifier).uiName("DiarySlotSettingsScreen.Scaffold.1", "androidx.compose.material3.Scaffold", uiInspectionSource, "DiarySlotSettingsScreen"),
         topBar = {
             TopAppBar(

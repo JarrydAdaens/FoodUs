@@ -50,6 +50,7 @@ class DiaryBulkPersistenceTest {
             assertEquals(expected, normalized(db, source))
             assertEquals(prior + expected, normalized(db, target))
             assertEquals(8, rows(db, target).size)
+            assertTrue(db.measurementDao.entries(target.slotId, target.date.toEpochDays()).all { it.eaten == false })
             val cloned = db.measurementDao.entries(target.slotId, target.date.toEpochDays())
             val original = db.measurementDao.entries(source.slotId, source.date.toEpochDays())
             assertTrue(cloned.none { copy -> original.any { it.id == copy.id || it.productId != null && it.productId == copy.productId || it.recipeId != null && it.recipeId == copy.recipeId } })
@@ -197,7 +198,7 @@ class DiaryBulkPersistenceTest {
             sql(db) { rawQuery("PRAGMA foreign_key_check", null).use { assertEquals(0, it.count) } }
             assertEquals("Every original row, column, value and null survives registered migration", originalRows, migrationProjection())
         } finally { db.close() }
-        migration.runMigrationsAndValidate(43, emptyList()).close()
+        migration.runMigrationsAndValidate(FoodYouDatabase.VERSION, emptyList()).close()
         context.deleteDatabase(migrationName)
     }
 
@@ -311,16 +312,16 @@ class DiaryBulkPersistenceTest {
 
     private suspend fun normalized(db: FoodYouDatabase, endpoint: DiaryEndpoint): List<Any> = rows(db, endpoint).map { (key, _) ->
         val id = key.substringAfter(':').toLong()
-        if (key.startsWith("manual")) db.manualDiaryEntryDao.observe(id).first()!!.copy(id = 0, diarySlotId = 0, dateEpochDay = 0, sortOrder = null)
+        if (key.startsWith("manual")) db.manualDiaryEntryDao.observe(id).first()!!.copy(id = 0, diarySlotId = 0, dateEpochDay = 0, sortOrder = null, foodKey = null, eaten = null)
         else {
             val entry = db.measurementDao.observeMeasurementById(id).first()!!
-            listOf(entry.copy(id = 0, diarySlotId = 0, epochDay = 0, productId = null, recipeId = null, sortOrder = null), graph(db, entry.productId, entry.recipeId))
+            listOf(entry.copy(id = 0, diarySlotId = 0, epochDay = 0, productId = null, recipeId = null, sortOrder = null, eaten = null), graph(db, entry.productId, entry.recipeId))
         }
     }
     private suspend fun graph(db: FoodYouDatabase, product: Long?, recipe: Long?): Any {
-        if (product != null) return db.measurementDao.product(product)!!.copy(id = 0)
+        if (product != null) return db.measurementDao.product(product)!!.copy(id = 0, foodKey = null)
         val id = recipe!!
-        return listOf(db.measurementDao.recipe(id)!!.copy(id = 0), db.measurementDao.ingredients(id).map {
+        return listOf(db.measurementDao.recipe(id)!!.copy(id = 0, foodKey = null), db.measurementDao.ingredients(id).map {
             listOf(it.copy(id = 0, recipeId = 0, ingredientProductId = null, ingredientRecipeId = null), graph(db, it.ingredientProductId, it.ingredientRecipeId))
         }, db.measurementDao.components(id).map { it.copy(recipeId = 0) })
     }
@@ -332,7 +333,7 @@ class DiaryBulkPersistenceTest {
             listOf("Measurement", "ManualDiaryEntry", "DiaryProduct", "DiaryRecipe", "DiaryRecipeIngredient", "DiaryReportedRecipeComponent", "Meal", "MealTemplate", "MealTemplateItem", "Product", "Recipe").map { table ->
                 sql.rawQuery("SELECT * FROM $table ORDER BY rowid", null).use { cursor ->
                     val rows = mutableListOf<List<String?>>()
-                    val columns = (0 until cursor.columnCount).filter { cursor.getColumnName(it) != "sortOrder" }
+                    val columns = (0 until cursor.columnCount).filter { cursor.getColumnName(it) !in setOf("sortOrder", "foodKey", "eaten", "savedMealId", "mealOccurrence") }
                     while (cursor.moveToNext()) rows.add(columns.map { if (cursor.isNull(it)) null else cursor.getString(it) })
                     rows
                 }

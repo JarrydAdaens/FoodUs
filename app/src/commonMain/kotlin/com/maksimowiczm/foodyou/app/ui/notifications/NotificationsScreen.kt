@@ -21,6 +21,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -45,8 +50,10 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun NotificationsScreen(modifier: Modifier = Modifier) {
     val viewModel: NotificationsViewModel = koinViewModel()
-    val notifications = viewModel.notifications.collectAsStateWithLifecycle().value
-    val showHistory = viewModel.showHistory.collectAsStateWithLifecycle().value
+    var showHistory by rememberSaveable { mutableStateOf(false) }
+    val notifications by remember(viewModel, showHistory) {
+        viewModel.notifications(includeDismissed = showHistory)
+    }.collectAsStateWithLifecycle(initialValue = emptyList())
 
     Scaffold(
         modifier = (modifier).uiName("NotificationsScreen.Scaffold.1", "androidx.compose.material3.Scaffold", uiInspectionSource, "NotificationsScreen"),
@@ -71,7 +78,7 @@ internal fun NotificationsScreen(modifier: Modifier = Modifier) {
                             else Res.string.action_show_notification_history
                         )
 
-                    IconButton(onClick = viewModel::onToggleHistory, modifier = Modifier.uiName("NotificationsScreen.IconButton.2", "androidx.compose.material3.IconButton", uiInspectionSource, "NotificationsScreen")) {
+                    IconButton(onClick = { showHistory = !showHistory }, modifier = Modifier.uiName("NotificationsScreen.IconButton.2", "androidx.compose.material3.IconButton", uiInspectionSource, "NotificationsScreen")) {
                         Icon(imageVector = Icons.Filled.History, contentDescription = history, modifier = Modifier.uiName("NotificationsScreen.Icon.2", "androidx.compose.material3.Icon", uiInspectionSource, "NotificationsScreen"))
                     }
                 }, modifier = Modifier.uiName("NotificationsScreen.TopAppBar.1", "androidx.compose.material3.TopAppBar", uiInspectionSource, "NotificationsScreen")

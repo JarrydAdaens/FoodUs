@@ -1,5 +1,7 @@
 package com.maksimowiczm.foodyou.app.ui.food.product.create
 
+import com.maksimowiczm.foodyou.common.domain.food.ProductFactBasis
+import com.maksimowiczm.foodyou.common.domain.measurement.Measurement
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maksimowiczm.foodyou.app.ui.food.product.ProductFormState
@@ -31,7 +33,9 @@ internal class CreateProductViewModel(
             return
         }
 
-        val multiplier = ProductNutritionBasis.multiplier(
+        val unweighedServing = form.allowUnweighedServing &&
+            form.measurement is Measurement.Serving && form.servingWeight.value == null
+        val multiplier = if (unweighedServing) 1.0 else ProductNutritionBasis.multiplier(
             form.measurement, form.isLiquid,
             form.packageWeight.value?.toDouble(), form.servingWeight.value?.toDouble(),
         )
@@ -68,6 +72,7 @@ internal class CreateProductViewModel(
                         source = source,
                         nutritionFacts = nutritionFacts,
                         history = history,
+                        factBasis = if (unweighedServing) ProductFactBasis.REFERENCE_SERVING else ProductFactBasis.METRIC_100,
                     )
                     .onSuccess { eventBus.send(CreateProductEvent.Created(it)) }
                     .onError {

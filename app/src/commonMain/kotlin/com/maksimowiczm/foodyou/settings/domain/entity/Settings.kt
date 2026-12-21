@@ -18,4 +18,5 @@ data class Settings(
     val librarySortOrder: LibrarySortOrder = LibrarySortOrder.Alphabetical,
     val uiNameBarEnabled: Boolean = false,
     val uiNameBarIncludeHierarchy: Boolean = false,
+    val remainingEnergyFirst: Boolean = false,
 ) : UserPreferences

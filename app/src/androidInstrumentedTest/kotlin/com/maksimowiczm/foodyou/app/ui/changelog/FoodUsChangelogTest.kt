@@ -61,8 +61,9 @@ class FoodUsChangelogTest {
             driver.clickText(driver.label(Res.string.action_original_creator_on_github))
             assertEquals(listOf("https://github.com/maksimowiczm"), fixture.openedUris)
             openHistory()
-            driver.findText("3.2.41.5")
+            driver.findText("3.2.57.6")
             assertNoInstalledBadge()
+            driver.findText("3.2.41.5")
             driver.findText("3.2.39.4")
             driver.findText("2.23.0")
             assertNoInstalledBadge()
@@ -70,7 +71,7 @@ class FoodUsChangelogTest {
             driver.findText("1.0 announcement")
             dismissWithBack()
             driver.clickText(driver.label(Res.string.headline_changelog))
-            driver.findText("3.2.41.5")
+            driver.findText("3.2.57.6")
             dismissWithBack()
             driver.clickText(driver.label(Res.string.action_go_back))
             driver.findText("Synthetic About back destination")
@@ -80,7 +81,7 @@ class FoodUsChangelogTest {
 
     @Test
     fun fourPartReleasesGetInstalledBadgeAndDismissalRemembersForkInsteadOfUpstream() {
-        listOf("3.2.41.5", "3.2.39.4").forEach { forkVersion ->
+        listOf("3.2.57.6", "3.2.41.5", "3.2.39.4").forEach { forkVersion ->
             val fixture = Fixture(forkVersion, automatic = true)
             withHost(fixture) {
                 driver.findText(driver.label(Res.string.headline_whats_new))
@@ -110,7 +111,7 @@ class FoodUsChangelogTest {
             val fixture = Fixture(forkVersion, automatic = true)
             withHost(fixture) {
                 driver.findText(driver.label(Res.string.headline_whats_new))
-                driver.findText("3.2.41.5")
+                driver.findText("3.2.57.6")
                 assertNoInstalledBadge()
                 assertFalse(visibleText(forkVersion))
                 dismissWithBack()

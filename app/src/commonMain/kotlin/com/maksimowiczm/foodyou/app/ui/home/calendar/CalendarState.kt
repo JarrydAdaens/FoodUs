@@ -115,7 +115,7 @@ internal class CalendarState(
                     } else {
                         firstVisibleDate?.atStartOfDayIn(TimeZone.UTC)?.toEpochMilliseconds()
                     }
-                    ?.takeIf { it >= 0 } ?: 0
+                    ?.takeIf { it >= 0 } ?: initialSelectedDateMillis
             }
 
         return androidx.compose.material3.rememberDatePickerState(

@@ -1,4 +1,29 @@
-# Plan: Configurable Relay URL Setting
+# Plan: Private endpoint and reachability
+
+## Current direction — 21 December 2026
+
+[Story 7](../../../milestones/milestone-3.md#story-7) owns status and dependencies.
+Use [Private Multiplayer](../../../design.md#private-multiplayer) and FoodUs-Server's
+`docs/wire-contract-v2.md`. The July draft below is historical evidence. Its
+execution steps, old gates, estimates and unanswered questions are superseded.
+
+Reuse the settings screen and persistence from `18cf3a89`. Replace the current
+HTTPS-only validator and `PendingContractRelayConnectionChecker` placeholder with a
+real v2 capability check. Permit explicit private HTTP as well as HTTPS, scoped to the
+chosen home service. Explain readable content and unverified identity. Reject malformed
+or credential-bearing URLs, redirects and incompatible probes. Never expose the address.
+
+Test valid, unreachable, stale, changed and cleared settings. Invalidate old responses,
+stop calls and disable affected controls when disconnected. Keep the local diary,
+profile, received entries and inbox intact. Tailscale is managed outside FoodUs.
+
+Before execution reconcile current source and the released server capabilities.
+Use synthetic regression data, protect existing local records and verify failures
+without exposing personal data. Record evidence and remaining gates here.
+
+## Historical draft and evidence
+
+### Original plan: Configurable Relay URL Setting
 
 ## Metadata
 

@@ -38,6 +38,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maksimowiczm.foodyou.app.ui.common.component.ArrowBackIconButton
 import com.maksimowiczm.foodyou.common.compose.extension.LaunchedCollectWithLifecycle
 import foodyou.app.generated.resources.*
+import com.maksimowiczm.foodyou.app.ui.common.utility.stringResource
+import com.maksimowiczm.foodyou.common.domain.measurement.Measurement
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -103,6 +105,13 @@ fun PlaceholderMetaScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(text = state.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.uiName("PlaceholderMetaScreen.Text.4", "androidx.compose.material3.Text", uiInspectionSource, "PlaceholderMetaScreen"))
+                    state.servingCount?.let { count ->
+                        Text(
+                            text = Measurement.Serving(count).stringResource(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.uiName("PlaceholderMetaScreen.Text.servings", "androidx.compose.material3.Text", uiInspectionSource, "PlaceholderMetaScreen"),
+                        )
+                    }
                     state.description?.let {
                         Text(text = it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.uiName("PlaceholderMetaScreen.Text.5", "androidx.compose.material3.Text", uiInspectionSource, "PlaceholderMetaScreen"))
                     }

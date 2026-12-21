@@ -10,7 +10,9 @@ import org.junit.Test
 
 class UnlinkDiaryMigrationTest : AbstractUnlinkDiaryMigrationTest() {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val file = instrumentation.targetContext.getDatabasePath("UnlinkDiaryMigrationTest.db")
+    private val file = instrumentation.targetContext.getDatabasePath(
+        "UnlinkDiaryMigrationTest-${java.util.UUID.randomUUID()}.db"
+    )
     private val driver: SQLiteDriver = AndroidSQLiteDriver()
 
     @get:Rule
@@ -26,6 +28,10 @@ class UnlinkDiaryMigrationTest : AbstractUnlinkDiaryMigrationTest() {
 
     @Test
     override fun migrate() {
-        super.migrate()
+        try {
+            super.migrate()
+        } finally {
+            instrumentation.targetContext.deleteDatabase(file.name)
+        }
     }
 }

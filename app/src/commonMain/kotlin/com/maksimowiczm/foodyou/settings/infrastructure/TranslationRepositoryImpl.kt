@@ -1,9 +1,14 @@
 package com.maksimowiczm.foodyou.settings.infrastructure
 
-import com.maksimowiczm.foodyou.common.domain.userpreferences.UserPreferencesRepository
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import com.maksimowiczm.foodyou.common.domain.edit.EditSession
+import com.maksimowiczm.foodyou.common.domain.edit.ReversibleEdit
+import com.maksimowiczm.foodyou.common.infrastructure.datastore.HistoryPreferences
+import kotlinx.coroutines.flow.first
 import com.maksimowiczm.foodyou.common.system.SystemDetails
 import com.maksimowiczm.foodyou.settings.domain.entity.Author
-import com.maksimowiczm.foodyou.settings.domain.entity.Settings
 import com.maksimowiczm.foodyou.settings.domain.entity.Translation
 import com.maksimowiczm.foodyou.settings.domain.repository.TranslationRepository
 import kotlinx.coroutines.flow.Flow
@@ -12,8 +17,13 @@ import kotlinx.coroutines.flow.map
 
 internal class TranslationRepositoryImpl(
     private val systemDetails: SystemDetails,
-    private val settingsRepository: UserPreferencesRepository<Settings>,
+    preferences: DataStore<Preferences>,
+    private val session: EditSession,
 ) : TranslationRepository {
+    // The locale and its warning form one command. Do not enqueue a second preference edit.
+    private val storage = (preferences as? HistoryPreferences)?.storage ?: preferences
+    private val warning = SettingsPreferencesKeys.showTranslationWarning
+
     override fun observe(): Flow<List<Translation>> = flowOf(languages)
 
     override fun observeCurrent(): Flow<Translation> =
@@ -22,13 +32,36 @@ internal class TranslationRepositoryImpl(
         }
 
     override suspend fun setTranslation(translation: Translation?) {
-        if (translation == null) {
-            systemDetails.setSystemLanguage()
-        } else {
-            systemDetails.setLanguage(translation.languageTag)
+        session.perform {
+            val before = Language(systemDetails.applicationLanguageTags, storage.data.first()[warning])
+            val after = Language(translation?.languageTag.orEmpty(), true)
+            if (before.tags == after.tags && before.warn != false) return@perform null
+            replace(before, after)
+            object : ReversibleEdit {
+                override suspend fun undo() = replace(after, before)
+                override suspend fun redo() = replace(before, after)
+            }
         }
+    }
 
-        settingsRepository.update { copy(showTranslationWarning = true) }
+    private data class Language(val tags: String, val warn: Boolean?)
+
+    private fun select(tags: String) {
+        if (tags.isEmpty()) systemDetails.setSystemLanguage() else systemDetails.setLanguage(tags)
+    }
+
+    private suspend fun replace(from: Language, to: Language) {
+        check(systemDetails.applicationLanguageTags == from.tags)
+        select(to.tags)
+        try {
+            storage.edit {
+                check(it[warning] == from.warn)
+                if (to.warn == null) it.remove(warning) else it[warning] = to.warn
+            }
+        } catch (failure: Exception) {
+            select(from.tags)
+            throw failure
+        }
     }
 }
 

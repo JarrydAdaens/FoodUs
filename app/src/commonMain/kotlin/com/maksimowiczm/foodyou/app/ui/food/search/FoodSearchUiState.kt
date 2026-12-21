@@ -2,50 +2,41 @@ package com.maksimowiczm.foodyou.app.ui.food.search
 
 import androidx.compose.runtime.*
 import androidx.paging.PagingData
-import androidx.paging.compose.collectAsLazyPagingItems
+import com.maksimowiczm.foodyou.food.domain.entity.NutritionalItemId
+import com.maksimowiczm.foodyou.food.search.domain.FoodSearchSource
 import com.maksimowiczm.foodyou.food.search.domain.NutritionalItemSearch
 import kotlinx.coroutines.flow.Flow
 
 @Immutable
 internal data class FoodSearchUiState(
-    val sources: Map<FoodFilter.Source, FoodSourceUiState>,
-    val filter: FoodFilter,
-    val recentSearches: List<String>,
-) {
-    val currentSourceState: FoodSourceUiState?
-        get() = sources[filter.source]
+    val sources: List<FoodSourceUiState> = emptyList(),
+    val recentSearches: List<String> = emptyList(),
+    val saveFailed: Boolean = false,
+)
 
-    val currentSourceCount: Int?
-        get() = currentSourceState?.count
-}
-
-internal enum class RemoteStatus {
-    Enabled,
-    Disabled,
-    LocalOnly;
-
-    companion object {
-        fun Boolean.toRemoteStatus() = if (this) Enabled else Disabled
-    }
-}
-
-/**
- * @param remoteEnabled Indicates whether the source is enabled for remote search.
- * @param pages Flow of paginated food search results.
- * @param count The number of total items available in the database.
- * @param alwaysShowFilter If true, the filter button will always be shown regardless of the count
- *   or remote status. If false, the filter button will only be shown if there are items to filter
- *   or if remote search is enabled.
- */
 @Immutable
 internal data class FoodSourceUiState(
-    val remoteEnabled: RemoteStatus,
+    val source: FoodSearchSource,
+    val selected: Boolean,
     val pages: Flow<PagingData<NutritionalItemSearch>>,
     val count: Int,
-    private val alwaysShowFilter: Boolean = false,
-) {
-    val shouldShowFilter: Boolean
-        @Composable get() = alwaysShowFilter || count > 0 || remoteEnabled == RemoteStatus.Enabled
+)
 
-    @Composable fun collectAsLazyPagingItems() = pages.collectAsLazyPagingItems()
+internal data class SearchMatch(val source: FoodSearchSource, val index: Int)
+
+/** Interleave providers by rank. Keep every paging position for foods also found in Recent. */
+internal fun mergeMatches(
+    items: Map<FoodSearchSource, List<NutritionalItemSearch>>
+): List<List<SearchMatch>> {
+    val matches = linkedMapOf<NutritionalItemId, MutableList<SearchMatch>>()
+    repeat(items.values.maxOfOrNull { it.size } ?: 0) { index ->
+        for ((source, results) in items) {
+            val food = results.getOrNull(index) ?: continue
+            val positions = matches.getOrPut(food.id) { mutableListOf() }
+            val match = SearchMatch(source, index)
+            // Keep the first rank, but prefer the portion the user actually logged.
+            if (source == FoodSearchSource.Recent) positions.add(0, match) else positions.add(match)
+        }
+    }
+    return matches.values.toList()
 }

@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TonalToggleButton
+import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,24 +33,24 @@ internal fun ThemePicker(
                 Alignment.CenterHorizontally,
             ),
     ) {
-        TonalToggleButton(
+        FilledTonalToggleButton(
             checked = themeOption == ThemeOption.System,
             onCheckedChange = { onThemeOptionChange(ThemeOption.System) },
-            modifier = (Modifier.semantics { role = Role.RadioButton }).uiName("ThemePicker.TonalToggleButton.1", "androidx.compose.material3.TonalToggleButton", uiInspectionSource, "ThemePicker"),
+            modifier = (Modifier.semantics { role = Role.RadioButton }).uiName("ThemePicker.FilledTonalToggleButton.1", "androidx.compose.material3.FilledTonalToggleButton", uiInspectionSource, "ThemePicker"),
             shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
             content = { Text(stringResource(Res.string.headline_system), modifier = Modifier.uiName("ThemePicker.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "ThemePicker")) },
         )
-        TonalToggleButton(
+        FilledTonalToggleButton(
             checked = themeOption == ThemeOption.Light,
             onCheckedChange = { onThemeOptionChange(ThemeOption.Light) },
-            modifier = (Modifier.semantics { role = Role.RadioButton }).uiName("ThemePicker.TonalToggleButton.2", "androidx.compose.material3.TonalToggleButton", uiInspectionSource, "ThemePicker"),
+            modifier = (Modifier.semantics { role = Role.RadioButton }).uiName("ThemePicker.FilledTonalToggleButton.2", "androidx.compose.material3.FilledTonalToggleButton", uiInspectionSource, "ThemePicker"),
             shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
             content = { Text(stringResource(Res.string.headline_light), modifier = Modifier.uiName("ThemePicker.Text.2", "androidx.compose.material3.Text", uiInspectionSource, "ThemePicker")) },
         )
-        TonalToggleButton(
+        FilledTonalToggleButton(
             checked = themeOption == ThemeOption.Dark,
             onCheckedChange = { onThemeOptionChange(ThemeOption.Dark) },
-            modifier = (Modifier.semantics { role = Role.RadioButton }).uiName("ThemePicker.TonalToggleButton.3", "androidx.compose.material3.TonalToggleButton", uiInspectionSource, "ThemePicker"),
+            modifier = (Modifier.semantics { role = Role.RadioButton }).uiName("ThemePicker.FilledTonalToggleButton.3", "androidx.compose.material3.FilledTonalToggleButton", uiInspectionSource, "ThemePicker"),
             shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
             content = { Text(stringResource(Res.string.headline_dark), modifier = Modifier.uiName("ThemePicker.Text.3", "androidx.compose.material3.Text", uiInspectionSource, "ThemePicker")) },
         )

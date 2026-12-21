@@ -1,5 +1,7 @@
 package com.maksimowiczm.foodyou.notification.infrastructure
 
+import com.maksimowiczm.foodyou.common.infrastructure.room.EditableDatabase
+import com.maksimowiczm.foodyou.common.infrastructure.room.changing
 import com.maksimowiczm.foodyou.notification.domain.AppNotification
 import com.maksimowiczm.foodyou.notification.domain.AppNotificationRepository
 import com.maksimowiczm.foodyou.notification.infrastructure.room.NotificationDao
@@ -9,7 +11,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-internal class RoomAppNotificationRepository(private val dao: NotificationDao) :
+internal class RoomAppNotificationRepository(private val dao: NotificationDao, private val database: EditableDatabase? = null) :
     AppNotificationRepository {
 
     override fun observe(includeDismissed: Boolean): Flow<List<AppNotification>> =
@@ -22,11 +24,11 @@ internal class RoomAppNotificationRepository(private val dao: NotificationDao) :
     }
 
     override suspend fun dismiss(id: Long) {
-        dao.dismiss(id)
+        database.changing { dao.dismiss(id) }
     }
 
     override suspend fun dismissAll() {
-        dao.dismissAll()
+        database.changing { dao.dismissAll() }
     }
 
     override suspend fun deleteDismissedOlderThan(cutoffEpochSeconds: Long) {

@@ -41,13 +41,18 @@ kotlin {
 
             // Zxing
             implementation(libs.zxing.android.embedded)
+            implementation(libs.zxing.core)
         }
     }
 }
 
 android {
     namespace = "com.maksimowiczm.foodyou.barcodescanner"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig { minSdk = libs.versions.android.minSdk.get().toInt() }
 

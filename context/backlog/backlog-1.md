@@ -34,16 +34,18 @@ issues encountered while extracting the owner's food data into `jarryd/working-d
 | 7 | [Recalculate nutrition when "values per" changes in the food editor](#story-7) | Bug | Medium | — | — | — | *unscheduled* | Backlog |
 | 8 | [Fix wedged in-app back navigation from Settings](#story-8) | Bug | Medium | — | — | — | *unscheduled* | Backlog |
 | 9 | [Make food search match word substrings, not just prefixes](#story-9) | Bug | Medium | — | — | — | *unscheduled* | Backlog |
-| 10 | [N-person groups (beyond the two-member cap)](#story-10) | Feature | Low | — | — | — | *unscheduled* | Backlog |
+| 10 | [Multi-person circles](#story-10) | Feature | Low | — | — | — | [3](../milestones/milestone-3.md#story-11) | Promoted |
 | 11 | [Safety-number key verification](#story-11) | Feature | Low | — | — | — | *unscheduled* | Backlog |
 | 12 | [Friend bios in the expanded friend row](#story-12) | Feature | Low | — | — | — | *unscheduled* | Backlog |
 | 13 | [Push transport for the relay](#story-13) | Feature | Low | — | — | — | *unscheduled* | Backlog |
+| 14 | [Australian supermarket food provider](#story-14) | Feature | High | — | — | — | *unscheduled* | Backlog |
+| 15 | [Minimum satiety filter](#story-15) | Feature | Low | — | — | — | *unscheduled* | Backlog |
+| 16 | [Investigate meal alternative preview](#story-16) | Research | Low | — | — | — | *unscheduled* | Backlog |
 
 Stories 5-9 were adopted on 2026-07-25 by the Milestone 2 Story 12 upstream issue triage
 (see the [Upstream Issue Triage](#upstream-issue-triage-2026-07-25) section below).
-Stories 10-13 are multiplayer stretch items deliberately deferred from
-[Milestone 3](../milestones/milestone-3.md) during the 2026-07-27 dictation (its Part C);
-none are Milestone 3 scope.
+The 21 December revision promotes multi-person circles from Story 10.
+Stories 11–13 remain outside Private Multiplayer.
 
 ---
 
@@ -309,35 +311,12 @@ result ranking.
 
 <a id="story-10"></a>
 
-### Story: N-person groups (beyond the two-member cap)
+### Story: Multi-person circles
 
-**Type:** Feature
-
-**Summary:** Milestone 3 deliberately caps groups at two members. This story lifts the cap:
-groups of more than two, with invite dynamics, live member-list updates ("group swells from 2 to
-8"), and member add/remove flows. It carries three facets the 2026-07-27 dictation explicitly
-tied to N-person scope: the **all-pairs friendship rule** (every member must already be friends
-with a new addition — known costs: quadratic pair requirements (4 people → 6 pairs, 8 → 28) and
-the server exposing third-party friendship data, a privacy decision that must be made
-consciously); **per-member trust levels** within a group (deferred as "too complicated too soon",
-moot under the cap); and the **group-block notice wording/anonymity** question (the dictated
-notice reveals the blocker's identity to the adder — resolve before N-person groups).
-
-**Why / value:** Generalizes multiplayer beyond the household pair once Milestone 3's two-person
-foundation is proven. Deferred because the two-member cap eliminates an entire class of privacy
-problems; lifting it must confront them deliberately.
-
-**Rough scope:** Group membership model, invite lifecycle, server friendship-lookup API surface,
-trust model, and blocklist messaging — all downstream of Milestone 3's Stories 9 and 5.
-Reclassification check: this bundles group mechanics, a privacy policy decision, trust semantics,
-and notice wording; if CER scoring at planning exposes it as epic-sized, promote it to its own
-milestone and split rather than forcing it through as one story.
-
-**Scores (filled at planning):**
-
-- Complexity: —
-- Effort: —
-- Risk: —
+**Promoted 21 December 2026.** [Milestone 3 Story 11](../milestones/milestone-3.md#story-11)
+owns membership and [Story 12](../milestones/milestone-3.md#story-12) owns sharing.
+The original all-pairs friendship proposal and per-member trust remain unselected.
+Use a generic refusal for blocked invitations.
 
 ---
 
@@ -347,9 +326,8 @@ milestone and split rather than forcing it through as one story.
 
 **Type:** Feature
 
-**Summary:** Close the known, accepted MITM hole in Milestone 3's key distribution: the relay
-hands out public keys, so a malicious server could substitute its own. Add Signal/WhatsApp-style
-safety numbers verified out-of-band so two friends can confirm they hold each other's real keys.
+**Summary:** Consider out-of-band safety numbers with the verified key design in
+[Public Multiplayer](../design.md#public-multiplayer). The private path has no key exchange.
 
 **Why / value:** Theoretical risk for a self-hosted household relay (the operator is the owner),
 but the established fix matters if the app is ever handed to friends on someone else's server.
@@ -411,6 +389,88 @@ privacy decision about the push provider.
 
 ---
 
+<a id="story-14"></a>
+
+### Story: Australian supermarket food provider
+
+**Type:** Feature
+
+**Summary:** FoodUs's food database is thin for Australian groceries, which makes logging a real
+shop slow and pushes the owner toward manual entry. An offline pipeline in
+`D:/forked-projects/food-us-tooling` now builds an Australian supermarket food database and emits
+it in the format the app's CSV product import already accepts. This story covers bringing that
+data into the app as a first-class provider.
+
+**Why / value:** Directly addresses the fork's reason for existing — reduce logging friction.
+A barcode scan or a search for a product actually on an Australian shelf should resolve, rather
+than falling through to manual entry.
+
+**Pipeline status (built and run 2026-12-19, outside this repository):**
+
+| Stage | Outcome |
+| --- | --- |
+| Acquire | 48,867 Coles/Woolworths listings → 46,722 barcoded, all passing the GS1 check digit |
+| Refine | 36,620 distinct packs; 11,596 non-food dropped |
+| Enrich | 77.4% of food packs matched in Open Food Facts; 14,529 usable panels |
+| Export | **12,616 products** ready for import; 357 rejected as implausible |
+
+Open Food Facts alone covered more than three quarters of the catalogue, so no paid scraping was
+needed. Data and tooling live outside this public repository, per the repository's rule on
+third-party extracted material.
+
+**Rough scope:**
+
+1. **Validate via the existing CSV import first.** `ImportCsvProductUseCase` already accepts a
+   `ProductSource.Type`, and the export matches `ProductField.csvHeader()` exactly. A sample file
+   (`Foodus-Supermarket-01-sample.csv`, 200 rows) exists for an on-device trial before committing
+   to the full set. This proves the normalization end to end with no app changes.
+2. **Add a `ProductSource.Type` for the provider.** Not `User`: `deleteProductsBySource` rejects
+   `User`, so piling the set into the personal library would make clean re-import impossible and
+   stale rows permanent. It would also bury the owner's own foods among ~12.6k supermarket items
+   in search, which the existing source filter in `FoodSearchDao` is what prevents.
+3. **Mirror the AFCD provider path** (Milestone 2, Story 15) — the established pattern for a
+   downloadable provider: validate and parse fully before any database mutation, then one
+   transactional replace, then `ProviderMetadata`. Roughly 23 files, all precedented.
+4. **Decide dataset delivery.** The AFCD provider downloads from a public URL; this dataset has no
+   public home. Bundling as a Compose resource (as the Swiss CSV does) is the simplest option.
+
+**Open questions:**
+
+- Delivery mechanism for a dataset with no public URL (bundled resource vs sideloaded file).
+- Whether the 4,824 unmatched food packs — mostly Coles and Woolworths own-brand lines — are worth
+  a second source, or whether the AI/OCR nutrition capture already built in Milestone 2 covers
+  them adequately on demand.
+
+**Scores (filled at planning):**
+
+- Complexity: —
+- Effort: —
+- Risk: —
+
+---
+
+<a id="story-15"></a>
+
+### Story: Minimum satiety filter
+
+After [Reflection sorting](../milestones/milestone-4.md#story-8), optionally narrow results
+to a minimum effective star rating. A three-star filter should retain personal threes and
+exclude calculated threes overridden to zero, including when browsing without a query.
+Low priority per the [addendum, §14.1](../dictations-tier-0/2026-12-20_addendum_reflection.md).
+
+---
+
+<a id="story-16"></a>
+
+### Story: Investigate meal alternative preview
+
+If [direct replacement and Undo](../milestones/milestone-4.md#story-15) prove insufficient
+in use, identify where users need more information before applying a swap and recommend
+whether a preview would help. Record the evidence and trade-off before changing the flow.
+Low priority per the [addendum, §14.1](../dictations-tier-0/2026-12-20_addendum_reflection.md).
+
+---
+
 ## Expected Inflows
 
 - **Adopted upstream bugs** from Milestone 2's upstream issue triage story — one story per adopted
@@ -458,8 +518,8 @@ are **not** adopted. Genuine, applicable **bugs** are adopted as Stories 5-9 abo
   fuzz-inducing scope and are intentionally left upstream. *(Superseded note, 2026-07-27: the
   rejection of upstream multi-user #67 — multiple user accounts sharing one phone — still
   stands, but the fork now builds its own multiplayer in
-  [Milestone 3](../milestones/milestone-3.md): separate devices and databases connected by an
-  encrypted relay, designed under the fork's privacy rules rather than adopted from upstream.)*
+  [Milestone 3](../milestones/milestone-3.md): separate devices and local databases connected
+  through a private home service under the December revision.)*
 - **3 unlabeled non-bugs** — #413 (availability on the Accrescent app store — distribution
   request), #329 (monthly/weekly report — enhancement), #254 (new carbohydrates hierarchy —
   data-model enhancement/discussion). None are defects; not adopted.

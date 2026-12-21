@@ -196,12 +196,15 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_go_to_settings">Go to settings</string>
     <string name="action_save">Save</string>
+    <string name="action_save_and_close">Save and Close</string>
     <string name="action_delete">Delete</string>
     <string name="action_confirm">Confirm</string>
     <string name="action_add_diary_slot">Add diary slot</string>
     <string name="action_edit">Edit</string>
     <string name="action_insert_suggested_search">Insert suggested search</string>
     <string name="action_edit_entry">Edit entry</string>
+    <string name="action_add_one_serving">1 more serving</string>
+    <string name="error_add_one_serving">Couldn’t add a serving. Try again or edit the entry.</string>
     <string name="action_delete_entry">Delete entry</string>
     <string name="action_close">Close</string>
     <string name="action_discard">Discard</string>
@@ -212,6 +215,10 @@
     <string name="action_go_to_today">Go to today</string>
     <string name="action_feature_request_on_github">Feature request on GitHub</string>
     <string name="action_show_calendar">Show calendar</string>
+    <string name="calendar_logged">Food logged</string>
+    <string name="calendar_week_logged">Food logged every day this week</string>
+    <string name="calendar_select_year">Select year</string>
+    <string name="calendar_select_month">Show month</string>
     <string name="action_reorder">Reorder</string>
     <string name="action_move_up" description="reorder list item up">Move up</string>
     <string name="action_move_down" description="reorder list item down">Move down</string>
@@ -229,6 +236,7 @@
     <string name="action_copy_and_open_bug_report">Copy and open bug report</string>
     <string name="action_copy_and_report" description="Copy bug report and report a bug">Copy &amp; report</string>
     <string name="action_show_details">Show details</string>
+    <string name="action_hide_details">Hide details</string>
     <string name="action_browse_usda">Browse FoodData Central (USDA)</string>
     <string name="action_set_key">Set key</string>
     <string name="action_obtain_key">Obtain key</string>
@@ -415,6 +423,10 @@
 
     <string name="headline_your_food">Your food</string>
 
+    <string name="search_source_mine">Mine</string>
+    <string name="search_source_swiss">Swiss</string>
+    <string name="search_select_source">Select a source to see results</string>
+    <string name="search_filter_save_failed">Could not save filters. Try again.</string>
     <string name="headline_filters">Filters</string>
 
     <string name="headline_choose_ingredient" description="Choose ingredient for the recipe">Choose ingredient</string>
@@ -595,7 +607,9 @@
     <string name="headline_delete_profile">Delete profile</string>
     <string name="description_delete_profile">This profile will be permanently deleted. All data associated with it will be lost forever.</string>
 
+    <string name="action_yesterday">Yesterday</string>
     <string name="action_today" description="Set date to today">Today</string>
+    <string name="action_tomorrow">Tomorrow</string>
 
     <string name="action_fill_in_details">Fill in details</string>
     <string name="action_skip_for_now">Skip for now</string>
@@ -869,4 +883,9 @@
     <string name="action_save_selected_foods">Save Selected Foods</string>
     <string name="food_entry_date_time">Logging date and time</string>
     <string name="quick_add_page">Food %1$d of %2$d</string>
+    <string name="action_remaining_energy_first">Show remaining calories first</string>
+    <string name="action_expand_macros">Expand macronutrients</string>
+    <string name="action_collapse_macros">Collapse macronutrients</string>
+    <string name="goal_energy_left">%1$s left</string>
+    <string name="goal_energy_over">%1$s over</string>
 </resources>

@@ -2,7 +2,7 @@
 name: design
 description: Design specification for FoodUs - a personal, privacy-first fork of the Food You KMP/Compose food diary - covering architecture, principles, constraints, the context tier system, and the embedded milestones index.
 metadata:
-  version: "3.7"
+  version: "3.9"
   agentic_rails_source_version: "3.0"
   owner: "Jarryd Adaens"
   repo: "FoodYou (fork of maksimowiczm/FoodYou)"
@@ -87,21 +87,23 @@ The backlog (`backlog/`) is not a numbered tier. It is a staging pool — inform
 
 ## Milestones Index
 
-> This index is the table of contents for the project's milestones. It lives inside Design because a standalone milestones table is the same tier as Design. Each entry links down to a separate Milestone document under `milestones/`, which directly contains that milestone's story list.
+> Each delivery milestone owns its Story Index. X holds ideas until explicitly selected.
 
 | Milestone | Document | Status | Why it matters | What it unlocks |
 | --- | --- | --- | --- | --- |
 | Milestone 1: Initialization | [milestones/milestone-1.md](milestones/milestone-1.md) | Complete | Gets the fork built, deployed, populated with the owner's recovered historical data, and in daily use, with a repeatable two-device update mechanism | A live, data-complete daily driver that Milestone 2 can safely customize |
-| Milestone 2: Customisation | [milestones/milestone-2.md](milestones/milestone-2.md) | In Progress (reopened 2026-07-26) | FoodUs identity, AI-assisted logging, OCR-assisted nutrition labels and evaluation, a unified personal library in Settings, diary-slot bulk actions, phone-review refinements, ergonomics, adopted fixes, and a developer UI name bar | Faster logging with faithful label capture, reusable food management, measurable AI/OCR quality, and source-oriented UI identification |
-| Milestone 3: Multiplayer | [milestones/milestone-3.md](milestones/milestone-3.md) | In Progress (started 2026-07-28) | Cross-diary logging for the household pair — log a shared meal once and it lands in both diaries — via profiles, friends, two-person trusted groups, and a dumb encrypted relay | A multi-user FoodUs that stays local-first: the island broken in exactly one controlled place |
-| Milestone B: Bugs (supplementary) | [milestones/milestone-b.md](milestones/milestone-b.md) | Complete (2026-10-25) | Ten reported bugs and UX improvements covering onboarding, AI scanning, Quick Add, release history, and API-key masking | A dependable scan-to-diary workflow and clearer daily-use controls; closed B Stories add to the current numbered milestone's version count |
+| Milestone 2: Customisation | [milestones/milestone-2.md](milestones/milestone-2.md) | In Progress (reopened 2026-07-26) | FoodUs identity, AI-assisted logging, OCR-assisted nutrition labels and evaluation, a unified personal library in Settings, diary-slot bulk actions, phone-review refinements, ergonomics, adopted fixes, a developer UI name bar and an embedded Android MCP server | Faster logging, faithful label capture, reusable food management, measurable AI/OCR quality, source-oriented UI identification and Windows agent access to FoodUs workflows |
+| Milestone 3: Private Multiplayer | [milestones/milestone-3.md](milestones/milestone-3.md) | In Progress (revised 2026-12-21) | Fill missing diary entries by sharing a meal once through a private home service | Automatic Inner Circle entries and reviewable Outer Circle suggestions across independent local diaries |
+| Milestone 4: Reflection | [milestones/milestone-4.md](milestones/milestone-4.md) | In Progress | Use the diary to choose satisfying alternatives and understand changes over time | Personal ratings, reversible meal planning, weekly and monthly FoodUs Wrapped with weight and activity context |
+| Milestone B: Bugs (supplementary) | [milestones/milestone-b.md](milestones/milestone-b.md) | Open (2026-12-21) | Onboarding, AI scanning, Quick Add, release history, API-key masking, daily diary controls and [navigation transitions](milestones/milestone-b.md#foodus-016) | A dependable scan-to-diary workflow and clearer daily-use controls; closed B Stories add to the current numbered milestone's version count |
+| Milestone X: Future Ideas | [milestones/milestone-x.md](milestones/milestone-x.md) | Open-ended | Remember possibilities without scheduling them | Explicit promotion to backlog or delivery when selected |
 
 Keep this index in sync as milestones are added, completed, reordered, or reclassified. When a backlog Story is too large for one coherent work unit, promote it into this index as a new milestone.
 
 ### Product generation and delivery milestone
 
 The owner's 2026-10-25 versioning decision identifies original Food You as Generation 1,
-this FoodUs fork as Generation 2, and the multiplayer FoodUs direction with foodus-relay
+this FoodUs fork as Generation 2, and the multiplayer FoodUs direction with FoodUs-Server
 as Generation 3. Current development advances to Generation 3 now; this does not assert
 that multiplayer is complete or the relay is deployed. Those Milestone 3 gates remain open.
 
@@ -129,15 +131,11 @@ and the transition from historical three-part releases; upstream versioning rema
 **Who it is for.** People who want to log what they eat and track calories, macros, and
 micronutrients without accounts, ads, subscriptions, or upsells.
 
-**What it does (owner's field assessment, 2026-07-24).** Fast, minimal calorie tracking with no
-bullshit. No social features, no login, no sharing beyond CSV import/export. (Milestone 3
-deliberately revises the first of these: FoodUs adds its own household multiplayer — cross-diary
-logging over an encrypted relay — while keeping no-login and local-first intact; see "The
-Multiplayer Exception" under Security and Privacy.) Easy to use; it
-deliberately does not do exercise tracking, water tracking, or other adjacent concerns. It has
+**What it does.** Fast calorie tracking with local diary ownership and CSV import/export.
+Milestone 3 adds opt-in [Private Multiplayer](#private-multiplayer). The diary has
 camera barcode scanning, optional open-data remote food databases (Open Food Facts, USDA FoodData
 Central, Swiss Food Composition Database), recipe creation, personalized nutrition goals, and a
-modular Material You home screen. All data stays on-device.
+modular Material You home screen. The diary stays on-device subject to the explicit sharing boundaries below.
 
 **Why this architecture is appropriate.** A single Kotlin Multiplatform codebase with Compose
 Multiplatform UI keeps nearly all logic and UI in `commonMain`, with thin platform layers for
@@ -150,17 +148,44 @@ approachable despite living mostly in one Gradle module.
   principle — see "Why This Fork Exists".)
 - **Privacy-first, local-first.** No account, no telemetry; all diary data lives in a local Room
   (SQLite) database. Remote food databases are opt-in and read-only.
-- **Minimal scope.** Food logging done well. Adjacent trackers (exercise, water, shopping
-  lists) are intentionally out of scope — upstream enhancement requests that make the app fuzzy
-  are not adopted. Social scope is the one deliberate expansion: Milestone 3's own multiplayer
-  (cross-diary logging), designed under this fork's privacy rules rather than adopted from
-  upstream requests.
+- **Focused scope.** Fast food logging, trusted-circle sharing and personal
+  [Reflection](#reflection). Read existing activity and weight for reviews only.
+  Standalone exercise, water and shopping trackers remain outside the product.
 - **Mergeable by design.** Fork changes are additive overlays that reapply cleanly over upstream
   updates (see "Fork philosophy").
 - **Two-device reality.** Everything must work on both household phones, and updates must never
   lose local data.
 - **Common code first.** Logic and UI live in `commonMain`; platform-specific code is a thin
   `expect`/`actual` and infrastructure layer.
+
+### Reflection
+
+The [20 December addendum](dictations-tier-0/2026-12-20_addendum_reflection.md)
+extends the diary in two directions. Before eating, ask for a more satisfying or
+lower-calorie option that still fits the occasion. Afterwards, use weekly and monthly
+FoodUs Wrapped reviews to see what changed, what helped and what to try next.
+[Milestone 4](milestones/milestone-4.md) owns acceptance and outstanding decisions.
+
+- Keep each person's latest ratings in a local overlay keyed by identity. Show current
+  ratings even on past entries while preserving their original quantities and nutrition.
+  Personal values including zero always win. Satiety uses 0–3 stars independent of
+  serving size, with red personal values directly after kcal. Convenience uses 0–3
+  bolts with green personal values in editors and suggestions only. Preserve origins
+  internally without repetitive warnings. Neither metric grades health.
+- Ordinary logging stays quiet. **Find alternatives** favours familiar choices and
+  respects the occasion. Compare calories and satiety separately. Over-target options
+  remain selectable. Apply directly. Separately, three weekly cheat-meal tokens refresh
+  on Monday without rollover and mark deliberate exceptions without changing intake.
+- Global Undo and Redo cover every user edit for the current session. Undo restores
+  a complete action, including bulk assignments. Reset clears one selected override.
+  Closing the app drops both stacks and retains saved edits.
+- Wrapped explains changes against prior periods and configured goals. Use observed
+  scale changes and imported activity as context. Exercise never increases the food
+  allowance or reduces reported intake anywhere. Missing observations stay missing.
+  Ground commentary in verified figures and distinguish plausible explanations from facts.
+- FoodUs owns rating resolution, token balances, calorie calculations and edits. If AI
+  helps select alternatives or explain findings, validate its references and numbers.
+  It cannot substitute its own ratings or change personal values.
 
 ### Domain Model (shared vocabulary)
 
@@ -418,15 +443,9 @@ Kotlin targets: `androidTarget` (JVM 21), `iosArm64`, `iosSimulatorArm64`.
   It receives label images only after the configured vision model routes them to OCR.
   The same existing AI endpoint/model subsequently parses recognised text; no classifier-model
   setting or second generic AI configuration is introduced. See the OCR pipeline below.
-- FoodUs relay (Milestone 3, planned) — a self-hosted, deliberately dumb store-and-forward
-  message relay ("post office") that ferries sealed, end-to-end-encrypted envelopes between
-  household devices for cross-diary logging. It holds only GUIDs, public keys, friend codes,
-  block relationships, and per-GUID queues of ciphertext (swept after 30 days) — no accounts,
-  no login, no diary data in the clear. The relay lives in its own repository,
-  **foodus-relay** (ASP.NET minimal API + SQLite behind Caddy TLS on a self-hosted droplet),
-  which owns the wire contract this app conforms to. The relay endpoint URL is user-entered in
-  settings and never ships in code or repo. See "The Multiplayer Exception" under Security and
-  Privacy.
+- [Private Multiplayer](#private-multiplayer) uses FoodUs-Server, a home-hosted
+  ASP.NET/SQLite service for profiles, circles and transient delivery of new entries.
+  The owner configures the address on-device. No server-hosted diary.
 - No other backends. No analytics, crash reporting, or account services.
 
 ### Repository Structure
@@ -640,17 +659,51 @@ interfaces.
 ### Platform (`androidMain` / `iosMain`)
 
 Activity/entry points, permissions, camera/barcode integration, platform SQLite driver
-(requery sqlite-android), share/file APIs.
+(Osmerion SQLite on Android 9–13, system SQLite from Android 14), share/file APIs.
 
 ---
 
 ## Security and Privacy
 
-- All user data is stored locally in Room (SQLite) and DataStore on the device. No account, no
-  cloud sync, no telemetry, no ads. (Once Milestone 3 lands, the relay additionally holds
-  profile metadata — GUIDs, usernames, public keys, friend codes, block relationships — and
-  transient sealed ciphertext; never diary data in the clear. See "The Multiplayer Exception"
-  below.)
+**Planned Android MCP server ([Milestone 2 Stories 41–47](milestones/milestone-2.md#story-41)).**
+The user starts an off-by-default listener on the phone's selected LAN interface. Windows
+Codex sessions connect directly over Streamable HTTP at `/mcp`. The adapter uses
+the same application services and local stores as the UI. No relay, tunnel or hosted
+agent is involved. Scope includes deletion, restore and streaming entire database copies.
+
+**Owner-approved development exception, 19 December 2026.** The owner explicitly deferred
+caller authentication, authorization and transport encryption for this iteration under
+the acknowledged-exception rule in Laws §8. Use direct HTTP without a token or pairing.
+Any reachable client can read, change, delete or download all exposed data. Traffic is
+visible on the network. Make the risk visible before local Start. Use a trusted private
+network with isolated test data. Preserve explicit Stop, validation, transaction safety
+and existing consent for external processing. Never expose credentials, private keys,
+private relay settings or raw preference stores. Use explicit backup allowlists.
+Revisit authentication and transport protection before wider distribution. Codex is
+the sole Windows client. Test concurrency with independent Codex sessions.
+
+**Release review, 21 December 2026.** The owner chose to retain MCP as an experimental,
+opt-in feature for the release candidate. Settings identifies it as experimental.
+Before Start, the MCP page must explain the lack of sign-in, client permissions and
+encryption, the consequences for diary and backup access, and use at the user's own
+risk. This is an acknowledged exception to caller verification and protected
+transport for this feature. The warning provides disclosure only. Keep the listener
+off by default and retain the private network, test data, Stop and consent limits
+above. This decision does not extend to the relay or permit public network exposure.
+
+### Existing data boundaries
+
+- **Reflection (planned).** Prefer local, permissioned app reads. Keep ratings, location,
+  diary and health records private. The scan, OCR and relay permissions below do not
+  authorize disclosure to a map service or remote model. Resolve any proposed outgoing
+  fields, recipient, user action and protection before enabling such a path. No new
+  cloud diary or health relay. Keep competitor evidence, local-data HTML and private
+  annotations outside this checkout, including ignored directories. Only FoodUs-owned
+  decisions and safe, synthetic regression cases belong here.
+
+- Each diary belongs to its local Room database. Settings stay in DataStore.
+  No accounts, cloud sync, telemetry or ads. Only explicitly shared food and
+  the routing data described below go to the home service.
 - Remote food databases are opt-in, disclosed at onboarding with their own terms, and used
   read-only over HTTPS.
 - Secrets include the optional USDA API key, user-entered AI endpoint key, and selected optional
@@ -664,8 +717,7 @@ Activity/entry points, permissions, camera/barcode integration, platform SQLite 
   optional per-scan hint. This is a deliberate, owner-chosen exception to the local-only stance,
   acceptable because the key is the user's own and both users are informed household members. No
   other data leaves the device through that feature, and nothing is sent without an explicit user action (Ask AI /
-  AI search / Submit). (Milestone 3 adds a second explicit-action send path: Save to Group
-  transmits sealed food entries via the relay — see "The Multiplayer Exception" below.)
+  AI search / Submit).
 - **OCR boundary (Milestone 2, selected).** Enabling/configuring OCR discloses that a submitted
   label image goes to the chosen OCR provider after AI classification; recognised text then
   goes to the configured AI endpoint. This is a second recipient within the explicit Submit
@@ -678,66 +730,52 @@ Activity/entry points, permissions, camera/barcode integration, platform SQLite 
   uploaded API documents are removed after processing and access IPs are retained for a
   month. Treat these as provider statements, not FoodUs guarantees; disclose the external
   boundary and link current terms. No searchable-PDF output or FoodUs-hosted backend is selected.
-- **The Multiplayer Exception (Milestone 3).** The app's "island" stance — fully local, no
-  external services of its own — is broken in exactly one controlled place: a self-hosted,
-  deliberately dumb **store-and-forward relay** that ferries messages between household devices
-  so a trusted pair can log into each other's diaries. The durable decisions
-  (2026-07-27 dictation):
-  - **Relay, not cloud.** Each person's Room database stays the sole source of truth on their
-    device. The server is a transmission vector between databases — a post office parking sealed
-    envelopes addressed to a GUID until the recipient collects them. No accounts, no login, no
-    server-side backup, no web/companion clients. Undelivered messages sweep after 30 days.
-  - **End-to-end encryption.** Every profile generates an asymmetric key pair; senders encrypt
-    each packet with the recipient's public key before it leaves the device. The server stores
-    only ciphertext it cannot read (a breach yields ciphertext, usernames, and GUIDs). Key
-    distribution rides the friend-code lookup: becoming friends *is* the key exchange. Known,
-    accepted weakness: a malicious server could substitute public keys (MITM) — theoretical for
-    a self-hosted household relay; Signal-style safety numbers are a backlog stretch item.
-  - **Private keys in the Android Keystore** — hardware-backed, never in the Room database,
-    DataStore, any file, or any backup. Database backups stay fully portable; the private key
-    deliberately is not.
-  - **Keys live and die with the device.** On device loss, restore the database backup (keeping
-    GUID and social graph), generate a fresh key pair, and re-announce it; friends' devices pick
-    up the new key on next poll. In-flight messages to the old key are unopenable and lost —
-    acceptable by design for throwaway diet packets under the 30-day sweep. The security model
-    is never weakened to protect data already judged disposable.
-  - **Poll on app wake, no push.** No background polling service, no Firebase Cloud Messaging —
-    Google stays out of the privacy story. Latency (you see the shared meal next time you open
-    the app) is acceptable for non-time-critical diet data.
-  - **Separate repo owns the contract (2026-07-27 relay seed dictation).** The relay is built
-    in its own repository, **foodus-relay** — ASP.NET (C#) minimal API + SQLite behind a Caddy
-    TLS front door on a self-hosted DigitalOcean droplet (Sydney). That repo owns the wire
-    contract as a written specification (envelope shape, endpoints, auth scheme); this app is a
-    client that conforms. App-side envelope data classes are hand-written to match the spec —
-    no submodules, no shared schema machinery. When the contract changes, both sides change in
-    the same sitting.
-  - **User-entered relay URL.** The relay endpoint is configured by the user in a settings
-    surface (same spirit as the AI endpoint settings) and the owner's instance address stays
-    private — never in code, repo, or docs. Strangers running the published app stand up their
-    own relay.
-  - **Versioned, tolerant wire protocol.** Every packet carries an envelope version stamp; the
-    app refuses an unknown version loudly (a Notification Center event, never a silent drop).
-    Deserialisation ignores unknown fields and treats absent fields as "not provided", so the
-    contract can evolve additively without breaking un-updated phones. The relay exposes a
-    version/capability endpoint; the app hides or greys relay-backed features the connected
-    relay doesn't report — a phone that updates before the server deploys waits gracefully.
-  - **HTTPS only, server leads.** The app talks to the relay exclusively over HTTPS via its
-    existing Ktor client stack. Deployment ordering is constitutional: the relay deploys first,
-    the app follows — new server capability sits dormant until the app consumes it.
-  - **Two rooted agents, owner as human relay.** Each repo has its own agent rooted in its own
-    laws and context. Agents read across the repo boundary freely but edit only at home;
-    contract changes are proposed via reports, adjudicated and carried across by the owner, who
-    also enforces deployment sequencing. Cross-repo features are paired stories sharing a
-    common slug, with a one-way versioned dependency note pointing app → server.
-  - **Open question (owned by foodus-relay):** relay endpoint authentication — "no accounts"
-    still requires proof of GUID ownership (likely request signing with the device key pair,
-    plus replay protection) so a known GUID cannot be drained, re-keyed, or impersonated. Once
-    open in app Story 3.3 (relay architecture decisions; Story 3.4 before the 2026-07-29
-    re-enumeration), this now resolves in the foodus-relay repo's first milestone, along
-    with friend-code minting authority, the friend-code charset, and the exact wire contract.
-    Stack and hosting, formerly part of the same open set, were resolved 2026-07-27.
-- These properties are constitutional for this fork: changes that add tracking, accounts, or
-  nagging violate its founding purpose.
+
+### Private Multiplayer
+
+[Milestone 3](milestones/milestone-3.md) adopts the
+[21 December addendum](dictations-tier-0/2026-12-21_private-multiplayer.md).
+The product goal is to fill gaps when one person has already logged what others ate.
+Keep local backups, stable profile GUIDs, cosmetic names, revocable friend codes,
+friendship, invitations, departure, blocking and Notification Center. No public roster.
+
+- **Private boundary.** FoodUs-Server owns `docs/wire-contract-v2.md`. The app uses
+  Ktor and checks actual private capabilities before enabling actions. The owner
+  controls the home network and optional Tailscale access externally. Permit the
+  explicitly configured private HTTP or HTTPS endpoint only. No global relaxation for
+  AI, OCR or public providers. Never expose the private protocol on the internet.
+- **Trust limits.** The service and peers on an unprotected connection can read shared
+  content. GUIDs route traffic without authenticating the sender. A reachable peer
+  could impersonate someone or retrieve their mail. Require a trusted, isolated
+  network, communicate this limitation and keep addresses and content out of logs.
+  Never grant privileged device operations through this protocol.
+- **Audience and trust.** Select one or more named circles. Each supports one or
+  many other participants and one type. The service takes the union of selected
+  joined memberships, excluding sender and blocked relationships. For each recipient
+  any shared Inner Circle wins, even unselected. Otherwise send one Outer suggestion.
+  Unselected circles never add people. Neither a global person setting nor a third
+  circle type exists.
+- **Save and receive.** Save locally once. Share only while reachable. No outbox,
+  reconnect replay, push or background polling. A failed send leaves the log intact.
+  A submitted share can wait in the mailbox for 30 days. On wake, durably record
+  each delivery before acknowledgement. Preserve deduplication through resolution.
+  Identical content in distinct shares remains independent.
+- **Placement.** Preserve the intended diary date and original entry timestamp for
+  every item, including text without nutrition. Resolve the local DiarySlot by name,
+  then original time against configured windows, then first slot. Inner inserts
+  automatically. Outer remains outside totals until accepted, with no inherited
+  mailbox expiry. Receipt and acceptance times never change placement.
+- **Ownership.** Only new entries cross diaries. Recipients may correct their own
+  copies. No remote reads, reconciliation, edits, deletion, recall or meal-plan
+  maintenance, even under Inner trust. Undo of a local change cannot recall a share.
+
+### Public Multiplayer
+
+Unnumbered follow-up for authenticated profile ownership, signing, replay protection,
+encryption, key verification, re-key and loss recovery, public hosting, TLS and
+security acceptance. Resolve recovery when the original signing key is lost.
+The old signed contract remains historical. Remote diary management is excluded
+from both directions. No change to the selected delivery milestone.
 
 ---
 
@@ -746,7 +784,7 @@ Activity/entry points, permissions, camera/barcode integration, platform SQLite 
 No analytics or crash reporting by design. Debugging is standard Android tooling: logcat, Compose
 UI tooling in debug builds, and adb against the dedicated physical test phone. The only FoodUs-owned server-side component is
 the planned Milestone 3 relay; its operational needs (health checks, sweep verification,
-monitoring) are owned by the foodus-relay repository.
+monitoring) are owned by the FoodUs-Server repository.
 
 The selected OCR pipeline adds local, content-free per-step measurements: step/provider/model,
 start timestamp, duration, success/failure stage, available prompt/completion/total tokens,

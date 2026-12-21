@@ -68,7 +68,7 @@ internal class OpenFoodFactsRemoteMediator<K : Any, T : Any>(
                         val product = response.toDomainProduct()
 
                         if (product != null) {
-                            transactionProvider.withTransaction { product.insert() }
+                            transactionProvider.withCacheTransaction { product.insert() }
                         } else {
                             logger.d(TAG) {
                                 "Failed to convert product: (name=${response.name}, code=${response.barcode})"
@@ -129,7 +129,7 @@ internal class OpenFoodFactsRemoteMediator<K : Any, T : Any>(
                 }
 
             val now = dateProvider.nowInstant()
-            transactionProvider.withTransaction {
+            transactionProvider.withCacheTransaction {
                 products.filterNotNull().forEach { product -> product.insert(now) }
             }
 

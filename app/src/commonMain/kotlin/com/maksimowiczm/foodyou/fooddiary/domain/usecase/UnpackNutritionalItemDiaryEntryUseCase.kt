@@ -50,8 +50,10 @@ class UnpackNutritionalItemDiaryEntryUseCase(
                 return@withTransaction Err(UnpackNutritionalItemDiaryEntryError.DiarySlotNotFound)
             // No expected validation failures remain after the first write. Any exception/cancellation rolls back all writes.
             val createdAt = original?.createdAt ?: dateProvider.now()
+            // Unknown consumption on an existing entry must survive replacement.
+            val eaten = if (original == null) date <= createdAt.date else original.eaten
             constituents.forEach {
-                entryRepository.insert(it.measurement, diarySlotId, date, it.food, createdAt)
+                entryRepository.insert(it.measurement, diarySlotId, date, it.food, createdAt, eaten)
             }
             // Keep the original ordering anchor until all replacements have appended.
             if (id != null) entryRepository.delete(id)

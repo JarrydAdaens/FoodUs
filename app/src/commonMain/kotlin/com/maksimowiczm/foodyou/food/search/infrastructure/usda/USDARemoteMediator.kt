@@ -85,7 +85,7 @@ internal class USDARemoteMediator<K : Any, T : Any>(
                     }
                 }
 
-            transactionProvider.withTransaction {
+            transactionProvider.withCacheTransaction {
                 products.filterNotNull().forEach { product -> product.insert() }
             }
 

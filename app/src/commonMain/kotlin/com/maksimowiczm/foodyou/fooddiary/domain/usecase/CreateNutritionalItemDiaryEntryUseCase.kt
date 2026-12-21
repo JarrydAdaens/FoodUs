@@ -13,6 +13,8 @@ import com.maksimowiczm.foodyou.fooddiary.domain.entity.NutritionalItemSnapshot
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.NutritionalItemDiaryEntryId
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiarySlotRepository
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.NutritionalItemDiaryEntryRepository
+import com.maksimowiczm.foodyou.food.domain.entity.NutritionalItemId
+import com.maksimowiczm.foodyou.food.domain.repository.NutritionalItemMeasurementSuggestionRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 
@@ -28,12 +30,14 @@ class CreateNutritionalItemDiaryEntryUseCase(
     private val transactionProvider: TransactionProvider,
     private val dateProvider: DateProvider,
     private val logger: Logger,
+    private val suggestions: NutritionalItemMeasurementSuggestionRepository? = null,
 ) {
     suspend fun createDiaryEntry(
         measurement: Measurement,
         diarySlotId: Long,
         date: LocalDate,
         food: NutritionalItemSnapshot,
+        source: NutritionalItemId? = null,
     ): Result<NutritionalItemDiaryEntryId, CreateNutritionalItemDiaryEntryError> {
         if (food.nutritionFor(measurement) == null) {
             return logger.logAndReturnFailure(
@@ -65,6 +69,7 @@ class CreateNutritionalItemDiaryEntryUseCase(
                     createdAt = now,
                 )
 
+            if (source != null) suggestions?.insert(source, measurement)
             Ok(entryId)
         }
     }

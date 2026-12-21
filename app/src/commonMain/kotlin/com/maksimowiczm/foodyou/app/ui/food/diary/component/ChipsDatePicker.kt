@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
@@ -35,41 +36,57 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun ChipsDatePickerDialog(
+    onSelect: (LocalDate) -> Unit,
+    onDismiss: () -> Unit,
+    initialDate: LocalDate? = null,
+) {
+    // The diary can extend beyond the default picker years.
+    val years = DatePickerDefaults.YearRange
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = initialDate?.atStartOfDayIn(TimeZone.UTC)?.toEpochMilliseconds(),
+        yearRange = if (initialDate == null) years else
+            minOf(years.first, initialDate.year)..maxOf(years.last, initialDate.year),
+    )
+
+    UiSourceScope(uiInspectionSource.element("ChipsDatePicker.DatePickerDialog.1", "androidx.compose.material3.DatePickerDialog", "ChipsDatePickerDialog")) { DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    datePickerState.selectedDateMillis
+                        ?.let(Instant::fromEpochMilliseconds)
+                        ?.toLocalDateTime(TimeZone.UTC)
+                        ?.date
+                        ?.let(onSelect)
+
+                    onDismiss()
+                }, modifier = Modifier.uiName("ChipsDatePicker.TextButton.1", "androidx.compose.material3.TextButton", uiInspectionSource, "ChipsDatePickerDialog")
+            ) {
+                Text(stringResource(Res.string.positive_ok), modifier = Modifier.uiName("ChipsDatePicker.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "ChipsDatePickerDialog"))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.uiName("ChipsDatePicker.TextButton.2", "androidx.compose.material3.TextButton", uiInspectionSource, "ChipsDatePickerDialog")) {
+                Text(stringResource(Res.string.action_cancel), modifier = Modifier.uiName("ChipsDatePicker.Text.2", "androidx.compose.material3.Text", uiInspectionSource, "ChipsDatePickerDialog"))
+            }
+        }, modifier = Modifier.uiName("ChipsDatePicker.DatePickerDialog.1.root", "androidx.compose.material3.DatePickerDialog", uiInspectionSource, "ChipsDatePickerDialog")
+    ) {
+        DatePicker(state = datePickerState, modifier = Modifier.uiName("ChipsDatePicker.DatePicker.1", "androidx.compose.material3.DatePicker", uiInspectionSource, "ChipsDatePickerDialog"))
+    } }
+}
 
 @Composable
 fun ChipsDatePicker(state: ChipsDatePickerState, modifier: Modifier = Modifier) {
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
 
     if (showDatePicker) {
-        val datePickerState = rememberDatePickerState()
-
-        UiSourceScope(uiInspectionSource.element("ChipsDatePicker.DatePickerDialog.1", "androidx.compose.material3.DatePickerDialog", "ChipsDatePicker")) { DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        datePickerState.selectedDateMillis
-                            ?.let(Instant::fromEpochMilliseconds)
-                            ?.toLocalDateTime(TimeZone.UTC)
-                            ?.date
-                            ?.let(state::addAndSelect)
-
-                        showDatePicker = false
-                    }, modifier = Modifier.uiName("ChipsDatePicker.TextButton.1", "androidx.compose.material3.TextButton", uiInspectionSource, "ChipsDatePicker")
-                ) {
-                    Text(stringResource(Res.string.positive_ok), modifier = Modifier.uiName("ChipsDatePicker.Text.1", "androidx.compose.material3.Text", uiInspectionSource, "ChipsDatePicker"))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }, modifier = Modifier.uiName("ChipsDatePicker.TextButton.2", "androidx.compose.material3.TextButton", uiInspectionSource, "ChipsDatePicker")) {
-                    Text(stringResource(Res.string.action_cancel), modifier = Modifier.uiName("ChipsDatePicker.Text.2", "androidx.compose.material3.Text", uiInspectionSource, "ChipsDatePicker"))
-                }
-            }, modifier = Modifier.uiName("ChipsDatePicker.DatePickerDialog.1.root", "androidx.compose.material3.DatePickerDialog", uiInspectionSource, "ChipsDatePicker")
-        ) {
-            DatePicker(state = datePickerState, modifier = Modifier.uiName("ChipsDatePicker.DatePicker.1", "androidx.compose.material3.DatePicker", uiInspectionSource, "ChipsDatePicker"))
-        } }
+        ChipsDatePickerDialog(onSelect = state::addAndSelect, onDismiss = { showDatePicker = false })
     }
 
     Row((modifier).uiName("ChipsDatePicker.Row.1", "androidx.compose.foundation.layout.Row", uiInspectionSource, "ChipsDatePicker")) {

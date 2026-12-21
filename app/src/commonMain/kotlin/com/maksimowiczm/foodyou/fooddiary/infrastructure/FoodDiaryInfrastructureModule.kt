@@ -1,5 +1,8 @@
 package com.maksimowiczm.foodyou.fooddiary.infrastructure
 
+import com.maksimowiczm.foodyou.common.domain.edit.EditSession
+import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiarySlotEdits
+import com.maksimowiczm.foodyou.fooddiary.infrastructure.repository.RoomDiarySlotEdits
 import com.maksimowiczm.foodyou.common.infrastructure.koin.userPreferencesRepositoryOf
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiarySlotRepository
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.NutritionalItemDiaryEntryRepository
@@ -20,6 +23,8 @@ import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.scope.Scope
 import org.koin.dsl.bind
+import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiaryCalendarRepository
+import com.maksimowiczm.foodyou.fooddiary.infrastructure.repository.RoomDiaryCalendarRepository
 
 internal fun Module.foodDiaryInfrastructureModule() {
     factoryOf(::ComposeLocalizedDiarySlotsProvider).bind<LocalizedDiarySlotsProvider>()
@@ -27,6 +32,8 @@ internal fun Module.foodDiaryInfrastructureModule() {
     userPreferencesRepositoryOf(::DataStoreDiarySlotsPreferencesRepository)
     factoryOf(::RoomNutritionalItemDiaryEntryRepository).bind<NutritionalItemDiaryEntryRepository>()
     factoryOf(::RoomManualDiaryEntryRepository).bind<ManualDiaryEntryRepository>()
+    single { EditSession() }
+    factoryOf(::RoomDiarySlotEdits).bind<DiarySlotEdits>()
     factoryOf(::RoomDiarySlotRepository).bind<DiarySlotRepository>()
     factoryOf(::RoomDiaryBulkRepository).bind<DiaryBulkRepository>()
     factoryOf(::RoomMealRepository).bind<MealRepository>()
@@ -36,6 +43,7 @@ internal fun Module.foodDiaryInfrastructureModule() {
     factory { database.diarySlotDao }
     factory { database.manualDiaryEntryDao }
     factory { database.measurementDao }
+    factoryOf(::RoomDiaryCalendarRepository).bind<DiaryCalendarRepository>()
     factory { database.mealDao }
 }
 

@@ -21,6 +21,13 @@ import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiarySlotRepository
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.NutritionalItemDiaryEntryRepository
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.ManualDiaryEntryRepository
 import com.maksimowiczm.foodyou.fooddiary.domain.repository.MealRepository
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.mealAddress
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.identityKey
+import com.maksimowiczm.foodyou.common.domain.food.ProductSource
+import com.maksimowiczm.foodyou.common.log.Logger
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.ProductSnapshot
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.RecipeIngredientSnapshot
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.RecipeSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -43,6 +50,57 @@ import kotlinx.datetime.TimeZone
  * take.
  */
 class MealUseCasesTest {
+    @Test
+    fun unpackRetainsConsumptionEvenForUnknownHistoryAndSameDayPlans() = runBlocking {
+        val food = ProductSnapshot("Food", nutrition(100.0, 5.0), null, null, false,
+            ProductSource(ProductSource.Type.User), null, foodKey = "product:7")
+        val ingredient = RecipeIngredientSnapshot(food, Measurement.Gram(50.0))
+        val recipe = RecipeSnapshot("Recipe", 1, listOf(ingredient, ingredient), false, null)
+        val serving = Measurement.Serving(1.0)
+        val id = NutritionalItemDiaryEntryId(1)
+        val logger = object : Logger {
+            override fun d(tag: String, throwable: Throwable?, message: () -> String) = Unit
+            override fun i(tag: String, throwable: Throwable?, message: () -> String) = Unit
+            override fun w(tag: String, throwable: Throwable?, message: () -> String) = Unit
+            override fun e(tag: String, throwable: Throwable?, message: () -> String) = Unit
+        }
+        for (state in listOf(false, null, true)) {
+            val entries = FakeFoodDiaryEntryRepository()
+            entries.original = NutritionalItemDiaryEntry(id, 1, EPOCH.date, serving, recipe, EPOCH, EPOCH, eaten = state)
+            val unpack = UnpackNutritionalItemDiaryEntryUseCase(entries, FakeDiarySlotRepository(1),
+                ImmediateTransactionProvider, FixedDateProvider, logger)
+            assertTrue(unpack.unpack(id, serving, 1, EPOCH.date).isSuccess())
+            assertEquals(listOf(state, state), entries.consumption)
+            assertTrue(unpack.append(recipe, serving, 1, LocalDate(2030, 1, 1)).isSuccess())
+            assertEquals(listOf(false, false), entries.consumption.takeLast(2))
+        }
+    }
+
+    @Test
+    fun sameDayCanContainPlansAndCompletedMealsWithSeparateAddresses() = runBlocking {
+        val entries = FakeManualDiaryEntryRepository()
+        val meals = FakeMealRepository()
+        val items = listOf("product:1", "recipe:1").map {
+            MealItem("Same", nutrition(125.0, 4.0), foodKey = it)
+        }
+        val meal = meals.save("Saved", items)
+        val apply = ApplyMealUseCase(meals, entries, FakeDiarySlotRepository(1),
+            ImmediateTransactionProvider, FixedDateProvider)
+        val day = LocalDate(2025, 1, 1)
+        repeat(2) { assertTrue(apply.apply(meal, 1, LocalDate(2027, 1, 1)).isSuccess()) }
+        val plans = entries.entries.map { it.copy(date = day) }
+        assertTrue(apply.apply(meal, 1, day).isSuccess())
+        val eaten = entries.entries.takeLast(2)
+        assertTrue(plans.all { it.eaten == false })
+        assertTrue(eaten.all { it.eaten == true })
+        val groups = (plans + eaten).groupBy { it.mealAddress }
+        assertEquals(3, groups.size)
+        groups.values.forEach { group ->
+            assertTrue(group.all { it.savedMealId == meal })
+            assertEquals(items.map { it.identityKey }, group.map { it.identityKey })
+        }
+    }
+
 
     @Test
     fun mealAndSlotWithSameNumericIdRemainIndependentAndRepeatedLoadsAppend() = runBlocking {
@@ -213,6 +271,12 @@ private fun manualEntry(
 private class FakeManualDiaryEntryRepository : ManualDiaryEntryRepository {
     val entries = mutableListOf<ManualDiaryEntry>()
 
+    override suspend fun insert(entry: ManualDiaryEntry): ManualDiaryEntryId {
+        val id = ManualDiaryEntryId((entries.size + 1).toLong())
+        entries += entry.copy(id = id)
+        return id
+    }
+
     override fun observe(id: ManualDiaryEntryId): Flow<ManualDiaryEntry?> =
         flowOf(entries.firstOrNull { it.id == id })
 
@@ -252,13 +316,17 @@ private class FakeManualDiaryEntryRepository : ManualDiaryEntryRepository {
 
     override suspend fun update(entry: ManualDiaryEntry) = Unit
 
+    override suspend fun addServing(id: ManualDiaryEntryId): Boolean = error("Unexpected serving change")
     override suspend fun delete(id: ManualDiaryEntryId) {
         entries.removeAll { it.id == id }
     }
 }
 
 private class FakeFoodDiaryEntryRepository : NutritionalItemDiaryEntryRepository {
-    override fun observe(id: NutritionalItemDiaryEntryId): Flow<NutritionalItemDiaryEntry?> = flowOf(null)
+    var original: NutritionalItemDiaryEntry? = null
+    val consumption = mutableListOf<Boolean?>()
+
+    override fun observe(id: NutritionalItemDiaryEntryId): Flow<NutritionalItemDiaryEntry?> = flowOf(original)
 
     override fun observeAll(diarySlotId: Long, date: LocalDate): Flow<List<NutritionalItemDiaryEntry>> =
         flowOf(emptyList())
@@ -269,9 +337,15 @@ private class FakeFoodDiaryEntryRepository : NutritionalItemDiaryEntryRepository
         date: LocalDate,
         food: NutritionalItemSnapshot,
         createdAt: LocalDateTime,
-    ): NutritionalItemDiaryEntryId = NutritionalItemDiaryEntryId(0)
+        eaten: Boolean?,
+    ): NutritionalItemDiaryEntryId {
+        consumption += eaten
+        return NutritionalItemDiaryEntryId(consumption.size + 1L)
+    }
 
     override suspend fun update(entry: NutritionalItemDiaryEntry) = Unit
+
+    override suspend fun addServing(id: NutritionalItemDiaryEntryId): Boolean = error("Unexpected serving change")
 
     override suspend fun delete(id: NutritionalItemDiaryEntryId) = Unit
 }

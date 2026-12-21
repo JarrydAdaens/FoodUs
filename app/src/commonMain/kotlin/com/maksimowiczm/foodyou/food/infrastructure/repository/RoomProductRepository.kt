@@ -122,6 +122,7 @@ private fun ProductEntity.toModel(): Product =
         factBasis = this.factBasis,
         referencePortion = this.referencePortion,
         nutritionMetadata = this.nutritionMetadata,
+        sourceRecordId = sourceRecordId,
     )
 
 private fun ProductEntity.toNutritionFacts(): NutritionFacts =
@@ -147,5 +148,6 @@ private fun Product.toEntity(validateNutrition: Boolean = false): ProductEntity 
         factBasis = factBasis,
         referencePortion = referencePortion,
         nutritionMetadata = nutritionMetadata,
+        sourceRecordId = sourceRecordId,
     )
 }

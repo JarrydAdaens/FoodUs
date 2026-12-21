@@ -65,6 +65,7 @@ class CapturedLibraryWorkflowTest {
     private lateinit var recipeId:NutritionalItemId.Recipe
     private lateinit var unavailableId:NutritionalItemId.Recipe
     private val date=LocalDate(2026,10,26)
+    private lateinit var dateLabel: String
     private var pickerHasMass by mutableStateOf(true)
     private var pickerRevision by mutableStateOf(0)
     private val pickerValue=java.util.concurrent.atomic.AtomicReference<Measurement>()
@@ -117,20 +118,50 @@ class CapturedLibraryWorkflowTest {
         assertEquals(snapshots,entries())
     }
 
+    @Test fun reportedRecipeOpensOnPortionAndKeepsAmountWhenDetailsClose() = withFlow(loggable = true) {
+        driver.clickText("View reported Recipe")
+        val root = ancestors(driver.findText(label(Res.string.portion_amount_to_log))).last()
+        val components = label(Res.string.captured_components)
+        val amount = label(Res.string.measurement_amount)
+        assertTrue(driver.descendants(root).any {
+            it.isVisibleToUser && (it.contentDescription?.toString() == amount || it.text?.toString() == amount)
+        })
+        assertTrue(driver.descendants(root).none { it.isVisibleToUser && it.text?.toString() == components })
+        setAmount("2")
+        val energy = "690 " + label(Res.string.unit_kcal)
+        driver.findText(energy)
+        driver.clickText(dateLabel)
+        driver.findText(label(Res.string.action_choose_other_date))
+        driver.clickText("Synthetic captured slot")
+        driver.clickText("Second slot")
+        click(Res.string.action_show_details)
+        driver.findText("Synthetic component")
+        click(Res.string.action_hide_details)
+        driver.findText(energy)
+        click(Res.string.action_save)
+        driver.findText("Synthetic captured library hub")
+        val saved = runBlocking { diary.observeAll(2804, date).first().single() }
+        assertEquals(Measurement.Serving(2.0), saved.measurement)
+    }
+
     @Test fun unavailableReportedDetailKeepsFactsReadableAndSaveUnavailable()=withFlow {
         val snapshots=entries()
         driver.clickText("View unavailable Recipe")
+        val form = ancestors(driver.findText(label(Res.string.portion_amount_to_log))).last()
+        val components = label(Res.string.captured_components)
+        assertTrue(driver.descendants(form).none { it.isVisibleToUser && it.text?.toString() == components })
         driver.findText(label(Res.string.captured_unavailable))
-        click(Res.string.captured_show_details)
+        driver.findText(label(Res.string.error_portion_save))
+        click(Res.string.action_show_details)
         driver.findText(label(Res.string.unit_energy)+": 345.0 "+label(Res.string.unit_kcal))
         driver.findText(label(Res.string.vitamin_b12)+": 4.0 "+label(Res.string.unit_microgram_short))
         driver.findText(label(Res.string.error_portion_save))
         assertEquals(snapshots,entries())
         val node=driver.findText(label(Res.string.portion_amount_to_log))
         val root=ancestors(node).last()
-        val save=label(Res.string.action_save)
+        val saves = setOf(label(Res.string.action_save), label(Res.string.action_save_and_close))
         assertTrue(driver.descendants(root).none { it.isVisibleToUser && it.isEnabled && it.isClickable &&
-            (it.contentDescription?.toString()==save || it.text?.toString()?.lines()?.contains(save)==true) })
+            (it.contentDescription?.toString() in saves || it.text?.toString()?.lines()?.any { line -> line in saves } == true) })
     }
 
     @Test fun pickerReplacesRemovedMetricTypeAndPreservesSupportedUserEdits()=withFlow {
@@ -225,7 +256,7 @@ class CapturedLibraryWorkflowTest {
         driver.await("synthetic portion text updated"){amountField().text?.toString()==value}
     }
 
-    private fun withFlow(checkFlow:()->Unit) {
+    private fun withFlow(loggable: Boolean = false, checkFlow:()->Unit) {
         pickerHasMass=true;pickerRevision=0;pickerValue.set(null)
         db=Room.inMemoryDatabaseBuilder(instrumentation.targetContext,FoodYouDatabase::class.java).build()
         products=RoomProductRepository(db.productDao);recipes=RoomRecipeRepository(db.recipeDao,products)
@@ -241,6 +272,7 @@ class CapturedLibraryWorkflowTest {
         val events=object:EventBus {override val events:Flow<IntegrationEvent> = emptyFlow();override fun publish(integrationEvent:IntegrationEvent)=Unit}
         runBlocking {
             db.diarySlotDao.insertWithLastRank(DiarySlotEntity(2803,"Synthetic captured slot",0,0,23,59))
+            if (loggable) db.diarySlotDao.insertWithLastRank(DiarySlotEntity(2804,"Second slot",0,0,23,59))
             var facts=NutritionFacts()
             NutritionFactsField.entries.forEachIndexed { index,field -> facts=facts.withMealNutrient(field,if(index%3==0)0.0 else if(index%3==1)null else(index+1)*0.000001) }
             facts=facts.copy(energy=NutrientValue.Complete(345.0),vitaminB12=NutrientValue.Complete(0.000004))
@@ -269,7 +301,7 @@ class CapturedLibraryWorkflowTest {
                 scenario.onActivity { activity ->
                     decor=activity.window.decorView
                     activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                    activity.setContent { KoinIsolatedContext(context=isolated){MaterialTheme { Fixture() }} }
+                    activity.setContent { KoinIsolatedContext(context=isolated){MaterialTheme { Fixture(loggable) }} }
                 }
                 instrumentation.waitForIdleSync()
                 driver.findText("Synthetic captured library hub")
@@ -278,14 +310,16 @@ class CapturedLibraryWorkflowTest {
         } finally {isolated.close();db.close();decor=null;automation.serviceInfo=originalInfo.apply {this.flags=flags} }
     }
 
-    @Composable private fun Fixture() {
+    @Composable private fun Fixture(loggable: Boolean) {
+        val formattedDate = com.maksimowiczm.foodyou.common.compose.utility.LocalDateFormatter.current.formatCompactDate(date)
+        androidx.compose.runtime.SideEffect { dateLabel = formattedDate }
         val nav=rememberNavController()
         NavHost(nav,startDestination="hub") {
             composable("hub") { Column(Modifier.fillMaxSize().safeDrawingPadding()) {
                 Text("Synthetic captured library hub")
                 Button(onClick={nav.navigate("food")}){Text("Edit captured Food")}
                 Button(onClick={nav.navigate("recipe")}){Text("Edit captured Recipe")}
-                Button(onClick={nav.navigate("detail")}){Text("View unavailable Recipe")}
+                Button(onClick={nav.navigate("detail")}){Text(if (loggable) "View reported Recipe" else "View unavailable Recipe")}
                 Button(onClick={nav.navigate("picker")}){Text("Picker transition")}
                 Button(onClick={nav.navigate("picker-initial")}){Text("Picker initial unsupported")}
                 Button(onClick={nav.navigate("partial")}){Text("Partial Meal panel")}
@@ -294,7 +328,7 @@ class CapturedLibraryWorkflowTest {
             } }
             composable("food") { UpdateProductScreen({nav.popBackStack()},{nav.popBackStack()},productId) }
             composable("recipe") { UpdateRecipeScreen({nav.popBackStack()},{error("Synthetic unavailable action")},{nav.popBackStack()},{error("Offline")},{error("Offline")},recipeId) }
-            composable("detail") { AddEntryScreen({nav.popBackStack()},{error("Synthetic unavailable action")},{error("Unavailable nutrition must not log")},{error("Synthetic unavailable action")},{_,_->error("Synthetic unavailable action")},unavailableId,2803,date,null,this) }
+            composable("detail") { AddEntryScreen({nav.popBackStack()},{error("Synthetic unavailable action")},{check(loggable); nav.popBackStack()},{error("Synthetic unavailable action")},{_,_->error("Synthetic unavailable action")},if (loggable) recipeId else unavailableId,2803,date,Measurement.Serving(1.0),this) }
             composable("history") {
                 val items by diary.observeAll(2803,date).collectAsState(emptyList())
                 if(items.isNotEmpty())UpdateEntryScreen(items.single().id.value,{nav.popBackStack()},{nav.popBackStack()},this)

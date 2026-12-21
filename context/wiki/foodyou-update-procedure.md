@@ -105,6 +105,13 @@ notes as the release ledger. Never rewrite an existing tag or release to migrate
 
 ### Source branch and release tag
 
+**Rehearsal plan, 21 December 2026.** The unpublished What's New entry uses the
+development build identity and a provisional date for local testing. At release
+freeze, update that same entry and the history tests to the final catalog version
+and planned UTC date. Recheck the date at publication. Do not retain a separate
+entry for the rehearsal. Verify the schema 43 upgrade on the chosen release
+revision and check signing continuity before distributing an update.
+
 Before every release tag creation or authorized move, update the app's What's New
 highlights under the [changelog rules](changelog.md), even when the owner did not
 ask separately. Include missing published releases and the candidate entry, run

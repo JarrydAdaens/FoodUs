@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maksimowiczm.foodyou.common.domain.userpreferences.UserPreferencesRepository
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.DiaryEntry
+import com.maksimowiczm.foodyou.common.domain.measurement.Measurement
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.RecipeSnapshot
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.ProductSnapshot
 import com.maksimowiczm.foodyou.common.domain.food.ProductFactBasis
@@ -49,13 +50,15 @@ internal class DiarySlotsCardsViewModel(
     val readFailed = MutableStateFlow(false)
     fun retryRead() { readFailed.value = false; refresh.value++ }
 
-    val diarySlotEntries: StateFlow<List<DiarySlotModel>?> =
+    data class Day(val date: LocalDate, val slots: List<DiarySlotModel>)
+
+    val diarySlotEntries: StateFlow<Day?> =
         dateState
             .filterNotNull()
             .flatMapLatest { date ->
                 refresh.flatMapLatest {
                     observeDiarySlotEntriesUseCase.observe(date)
-                        .map<List<DiarySlotEntries>, List<DiarySlotModel>?> { list -> list.map { it.toDiarySlotModel() } }
+                        .map<List<DiarySlotEntries>, Day?> { list -> Day(date, list.map { it.toDiarySlotModel() }) }
                         .catch { readFailed.value = true; emit(null) }
                 }
             }
@@ -122,6 +125,22 @@ internal class DiarySlotsCardsViewModel(
         }
     }
 
+    fun addServing(model: DiarySlotEntryModel, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val saved = try {
+                when (model) {
+                    is FoodDiarySlotEntryModel -> foodEntryRepository.addServing(model.id)
+                    is ManualDiarySlotEntryModel -> manualEntryRepository.addServing(model.id)
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            }
+            onResult(saved)
+        }
+    }
+
     fun onDeleteEntry(model: DiarySlotEntryModel) {
         viewModelScope.launch {
             when (model) {
@@ -184,7 +203,7 @@ internal fun DiaryEntry.toDiarySlotEntryModel(): DiarySlotEntryModel =
                 carbohydrates = nutritionFacts.carbohydrates.value,
                 fats = nutritionFacts.fats.value,
                 isPlaceholder = isPlaceholder,
-                capturedPortion = capturedPortion,
+                capturedPortion = capturedPortion ?: servingCount?.let { Measurement.Serving(it) },
                 capturedFacts = nutritionFacts.takeIf { !isPlaceholder && (portionDescription != null || nutritionMetadata != null) },
                 portionDescription = portionDescription,
             )

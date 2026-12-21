@@ -69,11 +69,15 @@ settings and existing review/diary semantics. Ordinary food photos remain one AI
 approximately ten-case corpus, config/WinForms runner, independent grading, stability metrics
 and offline comparisons must make accuracy, cost and latency measurable without exposing keys.
 
+Stories 41–47 add an opt-in Android Model Context Protocol (MCP) server for Windows
+Codex. The owner removed Claude Code on 19 December 2026. Completion requires full workflow parity, reliable Stop controls
+and verified backup and database downloads under the [security boundary](../design.md#security-and-privacy).
+
 ## Status
 
 In Progress — reopened 2026-07-26 by the
 [owner's addendum](../dictations-tier-0/2026-07-26_addendum_ai-settings-branding-foodus.md) after
-daily use. **36 of 40 Stories Complete, 1 Blocked, 3 In Progress, and 0 Not Started.** All addendum
+daily use. **42 of 47 Stories Complete, 1 Blocked, 4 In Progress, and 0 Not Started.** All addendum
 Stories 21–23 landed 2026-07-27. Story 16 (FoodSwitch) remains blocked on an external
 data licence. Stories 25 (domain separation), 26 (Product terminology/portions), and 27 (Recipe
 composition/portions) passed acceptance under the [serial run](../_boss-runs/milestone-2-domain-meals-sequential/briefing.md). Story 24 (Meals library/editor) also passed acceptance.
@@ -163,6 +167,13 @@ Definition of Done. Story 16 can resume only after its licence gate is released.
 | 38 | Complete | [Recipes, Meals & Products library in Settings](#story-38) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-38-recipes-meals-products-library/plan.md) |
 | 39 | Complete | [Diary-slot bulk delete, move and copy actions](#story-39) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-39-diary-slot-bulk-actions/plan.md) |
 | 40 | Complete | [Phone review refinements for food entry and Log](#story-40) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-40-phone-review-refinements/plan.md) |
+| 41 | Complete | [MCP workflow inventory and Windows compatibility proof](#story-41) | Spike | — | — | — | [plan](../implementation-plans/milestone-2/story-41-mcp/plan.md) |
+| 42 | Complete | [MCP settings, listener and foreground service](#story-42) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-42-mcp/plan.md) |
+| 43 | Complete | [MCP tool contracts, transactions and retry safety](#story-43) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-43-mcp/plan.md) |
+| 44 | Complete | [MCP diary, library and nutrition tools](#story-44) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-44-mcp/plan.md) |
+| 45 | Complete | [MCP settings, file inputs and remaining workflows](#story-45) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-45-mcp/plan.md) |
+| 46 | Complete | [MCP full backups and database downloads](#story-46) | Feature | — | — | — | [plan](../implementation-plans/milestone-2/story-46-mcp/plan.md) |
+| 47 | In Progress | [MCP parity and reliability acceptance](#story-47) | Testing | — | — | — | [plan](../implementation-plans/milestone-2/story-47-mcp/plan.md) |
 
 ---
 
@@ -1774,7 +1785,165 @@ Acceptance includes real navigation/date destination checks, queue progress and 
 
 ---
 
+<a id="story-41"></a>
+
+### Story 41: MCP workflow inventory and Windows compatibility proof
+
+**Type:** Spike
+**Status:** Complete
+**Depends on:** None
+**Acceptance:** AC-01, AC-02, AC-18 (initial evidence)
+
+Map each implemented workflow to its UI entry point, shared service, proposed tool,
+input/output contract and parity test. Identify UI-only logic, Room and DataStore boundaries,
+backup contents, private fields and OS interactions. Record the security decision needed
+before exposing any privileged operation under [Design](../design.md#security-and-privacy).
+
+Prove direct Streamable HTTP at `/mcp` on the dedicated Samsung using only a synthetic
+tool. Two concurrent Windows Codex sessions must discover, invoke and reconnect concurrently. Record SDK,
+engine, size, streaming and cancellation findings, protocol revisions, target SDK, service
+type and applicable LAN and notification permissions. Keep the proof isolated from user data.
+
+---
+
+<a id="story-42"></a>
+
+### Story 42: MCP settings, listener and foreground service
+
+**Type:** Feature
+**Status:** Complete
+**Depends on:** 41
+**Acceptance:** AC-01, AC-03–09, AC-17
+
+Add Settings → MCP Server, initially off. Persist background preference and validated
+non-privileged port (editable only while stopped). Proposed defaults are background on
+and port 8080. Show actual state, last error and bound LAN URL. Generate copy actions for
+the URL and the Windows Codex registration command only with a current endpoint.
+
+Start from the visible app. An application-scoped controller coordinates the listener,
+foreground service and dedicated ongoing notification. Tap opens settings. Test both Stop
+actions, repeated stops, notification denial and dismissal, foreground-only pause/resume,
+screen lock, port conflict, permission failure, Wi-Fi loss and address changes. Rebind
+and refresh all displays on network recovery only while enabled. No idle timeout.
+
+Disable first, reject new work, settle transactions, cancel safe work, close connections
+and downloads, then remove service and notification. Verify failed starts clean up and
+process death, system Stop and reboot leave no false Running state.
+
+---
+
+<a id="story-43"></a>
+
+### Story 43: MCP tool contracts, transactions and retry safety
+
+**Type:** Feature
+**Status:** Complete
+**Depends on:** 42 and the Design security decision
+**Acceptance:** AC-11–13
+
+Adapt shared application services off the UI thread. Define typed schemas, structured
+and text results, stable IDs, bounded paging, explicit dates, time zones, units and
+nutrition bases. Distinguish domain errors from transport failure. Support independent
+concurrent requests, cancellation and status retrieval for long work.
+
+Exercise concurrent UI and two-client edits, stale IDs, observer updates, compound rollback
+and dropped replies. Atomically retain mutation operation ID, argument fingerprint and
+committed outcome. Identical retries return that outcome once per operation, changed
+arguments conflict. Document bounded retention and reconciliation after expiry. Prove
+shutdown cannot turn a committed change into a duplicate.
+
+---
+
+<a id="story-44"></a>
+
+### Story 44: MCP diary, library and nutrition tools
+
+**Type:** Feature
+**Status:** Complete
+**Depends on:** 43
+**Acceptance:** AC-10–12, AC-18
+
+Expose app context, date and units, diary reads and mutations for every supported entry
+form, Product, Recipe and Meal library search and management, and daily and range nutrition.
+Return distinguishable search matches and committed IDs, dates, quantities and totals.
+
+Create a Product, compose a reusable Meal from existing Products with explicit quantities,
+then separately log a serving to a chosen date and slot. Edit and delete entries. Compare
+both directions with the UI, including conversions, duplicates, reference constraints,
+historical snapshots and failures without partial writes.
+
+---
+
+<a id="story-45"></a>
+
+### Story 45: MCP settings, file inputs and remaining workflows
+
+**Type:** Feature
+**Status:** Complete
+**Depends on:** 43
+**Acceptance:** AC-11, AC-18
+
+Cover targets, preferences, server status, permitted configuration and remote stop.
+Acknowledge before intentional disconnect where possible. Start stays local. Preserve
+on-device secret entry and existing consent boundaries for external processing.
+
+Exercise computer-supplied files and images through validated, bounded transfer and shared
+scan, AI/OCR, import and restore paths on synthetic fixtures. Cover remaining inventory
+items outside Stories 44 and 46. For each OS prompt or physical step, document the user
+action and test the supported alternative. Verify malformed input and cancellation.
+
+---
+
+<a id="story-46"></a>
+
+### Story 46: MCP full backups and database downloads
+
+**Type:** Feature
+**Status:** Complete
+**Depends on:** 43
+**Acceptance:** AC-14–16, AC-06
+
+Offer two distinct results. Produce a native full backup with a documented store inventory
+and a consistent entire native-schema database snapshot including committed WAL changes.
+Reuse or complete shared backup services. Resolve sensitive contents before transfer.
+Generate privately and publish only completed immutable files on a separate streaming route.
+
+Return export ID, filename, type, size, creation and expiry times, checksum and refreshed
+download URL after rebinding. Bound storage and retention, protect active transfers from
+expiry and close access on Stop. Test low storage, cancellation, expiry and interrupted
+download/retry. Verify size and checksum on Windows, open a snapshot taken during writes
+independently and restore-test native backups on isolated synthetic data. Verify source
+data remains intact.
+
+---
+
+<a id="story-47"></a>
+
+### Story 47: MCP parity and reliability acceptance
+
+**Type:** Testing
+**Status:** In Progress
+**Depends on:** 44–46
+**Acceptance:** AC-01–18
+
+Reconcile the inventory against the current app. Require a tested equivalent for every
+workflow or a documented platform limitation with a tested alternative. Run two Windows Codex
+clients against the dedicated Samsung, including concurrent writes, retry, export and
+shutdown. Recheck the approved access boundary and review data exposure independently.
+
+Record each acceptance result, phone model, Android and target SDK, battery settings,
+client versions and protocol revisions. Separate foreground, background, screen-off and
+Doze findings. Document setup, address updates, recovery and observed limits. Leave
+unverified criteria open.
+
+---
+
 ## Interdependency Order
+
+MCP starts with 41 → 42 using synthetic tools. Resolve the access decision before 43.
+Stories 44, 45 and 46 can then proceed independently. Story 47 verifies all three together.
+Acceptance IDs refer to section 13 of the [MCP design](../dictations-tier-0/2026-12-18_milestone-2_android-mcp-server.md#13-acceptance-criteria).
+This work has no dependency on the multiplayer relay.
 
 1. Story 5 (four-button rework) hosts Stories 6 and 8; build the button surface first or alongside.
 2. Story 6 (AI scanning) precedes Story 7 (gallery source).
@@ -1850,6 +2019,8 @@ own the authorized implementation run and acceptance; no publication is authoriz
 ---
 
 ## Backlog Sources
+
+- Stories 41–47 come from the [18 December 2026 Android MCP design](../dictations-tier-0/2026-12-18_milestone-2_android-mcp-server.md).
 
 - Stories 1-13 were mapped directly from the 2026-07-24 initial project seed. Story 12 feeds new
   bug stories into [../backlog/](../backlog/).

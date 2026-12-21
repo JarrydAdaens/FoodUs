@@ -42,4 +42,5 @@ data class MealItemEntity(
     @ColumnInfo(defaultValue = "NULL") val weightGrams: Double? = null,
     @ColumnInfo(defaultValue = "NULL") val portionDescription: com.maksimowiczm.foodyou.common.domain.food.PortionDescription? = null,
     @ColumnInfo(defaultValue = "NULL") val metadata: com.maksimowiczm.foodyou.common.domain.food.NutritionMetadata? = null,
+    @ColumnInfo(defaultValue = "NULL") val foodKey: String? = null,
 )

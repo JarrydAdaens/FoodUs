@@ -1,6 +1,7 @@
 package com.maksimowiczm.foodyou.fooddiary.infrastructure.repository
 
 import androidx.room.RoomDatabase
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.recordKey
 import com.maksimowiczm.foodyou.common.domain.food.ProductSource
 import com.maksimowiczm.foodyou.common.domain.measurement.Measurement
 import com.maksimowiczm.foodyou.common.domain.measurement.from
@@ -14,6 +15,8 @@ import com.maksimowiczm.foodyou.common.infrastructure.room.toEntityNutrients
 import com.maksimowiczm.foodyou.common.infrastructure.room.toValidatedEntityNutrients
 import com.maksimowiczm.foodyou.common.infrastructure.room.toNutritionFacts
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.NutritionalItemSnapshot
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.canRepeatPortion
+import com.maksimowiczm.foodyou.fooddiary.domain.entity.withOneMoreServing
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.ProductSnapshot
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.RecipeSnapshot
 import com.maksimowiczm.foodyou.fooddiary.domain.entity.RecipeIngredientSnapshot
@@ -27,6 +30,7 @@ import com.maksimowiczm.foodyou.fooddiary.infrastructure.room.DiaryReportedRecip
 import com.maksimowiczm.foodyou.fooddiary.infrastructure.room.MeasurementDao
 import com.maksimowiczm.foodyou.fooddiary.infrastructure.room.MeasurementEntity
 import kotlin.time.Instant
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
@@ -57,7 +61,7 @@ internal class RoomNutritionalItemDiaryEntryRepository(
 
                 NutritionalItemDiaryEntry(
                     id = entity.id.toFoodDiaryEntryId(),
-                    sortOrder = entity.sortOrder,
+                    sortOrder = entity.sortOrder, eaten = entity.eaten,
                     diarySlotId = entity.diarySlotId,
                     date = LocalDate.fromEpochDays(entity.epochDay),
                     measurement = Measurement.from(entity.measurement, entity.quantity),
@@ -89,7 +93,7 @@ internal class RoomNutritionalItemDiaryEntryRepository(
                         foodFlow.map {
                             NutritionalItemDiaryEntry(
                                 id = entity.id.toFoodDiaryEntryId(),
-                    sortOrder = entity.sortOrder,
+                                sortOrder = entity.sortOrder, eaten = entity.eaten,
                                 diarySlotId = entity.diarySlotId,
                                 date = LocalDate.fromEpochDays(entity.epochDay),
                                 measurement = Measurement.from(entity.measurement, entity.quantity),
@@ -109,6 +113,7 @@ internal class RoomNutritionalItemDiaryEntryRepository(
         date: LocalDate,
         food: NutritionalItemSnapshot,
         createdAt: LocalDateTime,
+        eaten: Boolean?,
     ): NutritionalItemDiaryEntryId =
         database.immediateTransaction {
             val recipeId = run {
@@ -143,6 +148,7 @@ internal class RoomNutritionalItemDiaryEntryRepository(
                     quantity = measurement.rawValue,
                     createdAt = createdAt,
                     updatedAt = createdAt,
+                    eaten = eaten,
                 )
 
             dao.insertMeasurement(entity).toFoodDiaryEntryId()
@@ -186,6 +192,7 @@ internal class RoomNutritionalItemDiaryEntryRepository(
             val updatedEntity =
                 entity.copy(
                     diarySlotId = entry.diarySlotId,
+                    eaten = entry.eaten,
                     epochDay = entry.date.toEpochDays(),
                     sortOrder = if (entity.diarySlotId == entry.diarySlotId && entity.epochDay == entry.date.toEpochDays())
                         entity.sortOrder else dao.nextOrder(entry.diarySlotId, entry.date.toEpochDays()),
@@ -200,7 +207,60 @@ internal class RoomNutritionalItemDiaryEntryRepository(
             dao.updateMeasurement(updatedEntity)
         }
 
-    override suspend fun delete(id: NutritionalItemDiaryEntryId) = dao.deleteMeasurement(id.value)
+    override suspend fun addServing(id: NutritionalItemDiaryEntryId): Boolean =
+        database.immediateTransaction {
+            val row = dao.observeMeasurementById(id.value).firstOrNull() ?: return@immediateTransaction false
+            val food = readSnapshot(row.productId, row.recipeId) ?: return@immediateTransaction false
+            val current = Measurement.from(row.measurement, row.quantity)
+            val next = food.withOneMoreServing(current)
+            val now = Clock.System.now().epochSeconds
+            if (next != null) {
+                dao.updateMeasurement(row.copy(quantity = next.rawValue, updatedAt = now))
+            } else {
+                if (!food.canRepeatPortion(current)) return@immediateTransaction false
+                // Each row owns its snapshot. Keep the original amount stable for subsequent taps.
+                val key = food.foodKey ?: "measurement:${row.id}"
+                dao.insertMeasurement(row.copy(
+                    id = 0,
+                    productId = (food as? ProductSnapshot)?.let { insertProduct(it.copy(foodKey = key)) },
+                    recipeId = (food as? RecipeSnapshot)?.let { insertRecipe(it.copy(foodKey = key)) },
+                    createdAt = now,
+                    updatedAt = now,
+                    sortOrder = null,
+                ))
+            }
+            true
+        }
+
+    // A writer must never wait for a missing snapshot to appear on an observation flow.
+    internal suspend fun readSnapshot(
+        productId: Long?,
+        recipeId: Long?,
+        ancestors: Set<Long> = emptySet(),
+    ): NutritionalItemSnapshot? {
+        if (productId != null) return if (recipeId == null) dao.product(productId)?.toModel() else null
+        if (recipeId == null || recipeId in ancestors || ancestors.size >= 100) return null
+        val recipe = dao.recipe(recipeId) ?: return null
+        val ingredients = if (recipe.calculationVersion == 2) emptyList() else dao.ingredients(recipeId).map {
+            val food = readSnapshot(it.ingredientProductId, it.ingredientRecipeId, ancestors + recipeId)
+                ?: return null
+            RecipeIngredientSnapshot(food = food, measurement = Measurement.from(it.measurement, it.quantity))
+        }
+        return RecipeSnapshot(
+            name = recipe.name, foodKey = recipe.foodKey,
+            servings = recipe.servings,
+            ingredients = ingredients,
+            isLiquid = recipe.isLiquid,
+            note = recipe.note,
+            calculationVersion = recipe.calculationVersion,
+            reportedNutrition = recipe.reportedNutrition,
+            reportedComponents = if (recipe.calculationVersion == 2)
+                dao.components(recipeId).map { it.component.captured() } else emptyList(),
+        )
+    }
+
+    override suspend fun delete(id: NutritionalItemDiaryEntryId) =
+        database.immediateTransaction { dao.deleteMeasurement(id.value) }
 
     private fun observeFood(measurementEntity: MeasurementEntity): Flow<NutritionalItemSnapshot> =
         measurementEntity.productId?.let { productId -> observeProduct(productId) }
@@ -215,7 +275,7 @@ internal class RoomNutritionalItemDiaryEntryRepository(
             .filterNotNull()
             .map { entity ->
                 if (entity.calculationVersion == 2) return@map dao.observeReportedComponents(entity.id).map { components ->
-                    RecipeSnapshot(name = entity.name, servings = entity.servings, ingredients = emptyList(),
+                    RecipeSnapshot(name = entity.name, foodKey = entity.foodKey, servings = entity.servings, ingredients = emptyList(),
                         isLiquid = entity.isLiquid, note = entity.note, calculationVersion = 2,
                         reportedNutrition = entity.reportedNutrition, reportedComponents = components.map { it.component.captured() })
                 }
@@ -255,7 +315,7 @@ internal class RoomNutritionalItemDiaryEntryRepository(
 
                 ingredients.map { ingredients ->
                     RecipeSnapshot(
-                        name = entity.name,
+                        name = entity.name, foodKey = entity.foodKey,
                         servings = entity.servings,
                         calculationVersion = entity.calculationVersion,
                         ingredients = ingredients,
@@ -275,7 +335,7 @@ internal class RoomNutritionalItemDiaryEntryRepository(
 
         val recipe =
             DiaryRecipeEntity(
-                name = diaryRecipe.name,
+                name = diaryRecipe.name, foodKey = diaryRecipe.foodKey,
                 servings = diaryRecipe.servings,
                 calculationVersion = diaryRecipe.calculationVersion,
                 isLiquid = diaryRecipe.isLiquid,
@@ -334,7 +394,7 @@ private fun ProductSnapshot.toEntity(): DiaryProductEntity {
     val (nutrients, vitamins, minerals) = toValidatedEntityNutrients(nutritionFacts)
 
     return DiaryProductEntity(
-        name = name,
+        name = name, foodKey = foodKey,
         nutrients = nutrients,
         vitamins = vitamins,
         minerals = minerals,
@@ -352,7 +412,7 @@ private fun ProductSnapshot.toEntity(): DiaryProductEntity {
 
 private fun DiaryProductEntity.toModel(): ProductSnapshot =
     ProductSnapshot(
-        name = name,
+        name = name, foodKey = foodKey ?: ProductSource(sourceType.toDomain(), sourceUrl).recordKey(),
         nutritionFacts = toNutritionFacts(nutrients, vitamins, minerals),
         servingWeight = servingWeight,
         totalWeight = packageWeight,

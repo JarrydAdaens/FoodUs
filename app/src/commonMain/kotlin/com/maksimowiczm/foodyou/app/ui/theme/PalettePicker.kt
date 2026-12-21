@@ -123,7 +123,7 @@ private fun PalettePickerItem(
         modifier = (modifier.size(56.dp).semantics { role = Role.RadioButton }).uiName("PalettePickerItem.ToggleButton.1", "androidx.compose.material3.ToggleButton", uiInspectionSource, "PalettePickerItem"),
         shapes = ToggleButtonDefaults.shapesFor(56.dp),
         colors =
-            ToggleButtonDefaults.toggleButtonColors(
+            ToggleButtonDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 checkedContainerColor = MaterialTheme.colorScheme.inversePrimary,
                 checkedContentColor = MaterialTheme.colorScheme.primary,
@@ -153,7 +153,7 @@ private fun PalettePickerItem(
         modifier = (modifier.size(56.dp).semantics { role = Role.RadioButton }).uiName("PalettePickerItem.ToggleButton.2", "androidx.compose.material3.ToggleButton", uiInspectionSource, "PalettePickerItem"),
         shapes = ToggleButtonDefaults.shapesFor(56.dp),
         colors =
-            ToggleButtonDefaults.toggleButtonColors(
+            ToggleButtonDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 checkedContainerColor = MaterialTheme.colorScheme.inversePrimary,
             ),

@@ -10,7 +10,6 @@ import com.maksimowiczm.foodyou.goals.domain.entity.WeeklyGoals
 import com.maksimowiczm.foodyou.goals.domain.repository.GoalsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -34,17 +33,7 @@ internal class DataStoreGoalsRepository(private val dataStore: DataStore<Prefere
         }
 
     override fun observeDailyGoals(date: LocalDate): Flow<DailyGoal> =
-        observeWeeklyGoals().map {
-            when (date.dayOfWeek) {
-                DayOfWeek.MONDAY -> it.monday
-                DayOfWeek.TUESDAY -> it.tuesday
-                DayOfWeek.WEDNESDAY -> it.wednesday
-                DayOfWeek.THURSDAY -> it.thursday
-                DayOfWeek.FRIDAY -> it.friday
-                DayOfWeek.SATURDAY -> it.saturday
-                DayOfWeek.SUNDAY -> it.sunday
-            }
-        }
+        observeWeeklyGoals().map { it[date] }
 }
 
 private object GoalsDataStoreKeys {

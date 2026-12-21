@@ -56,11 +56,6 @@ buildConfig {
 }
 
 kotlin {
-    sourceSets.all {
-        languageSettings.enableLanguageFeature("ExpectActualClasses")
-        languageSettings.enableLanguageFeature("ContextParameters")
-    }
-
     compilerOptions {
         optIn.add("androidx.compose.ui.ExperimentalComposeUiApi")
         optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
@@ -138,6 +133,7 @@ kotlin {
             implementation(libs.androidx.appcompat)
             implementation(libs.koin.android)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.ktor.server.cio)
             implementation(libs.sqlite.android)
         }
 
@@ -145,6 +141,7 @@ kotlin {
             implementation(libs.androidx.testCore)
             implementation(libs.androidx.testCore.ktx)
             implementation(libs.androidx.testRunner)
+            implementation(libs.zxing.core)
             implementation(libs.androidx.testExt.junit)
         }
 
@@ -158,7 +155,11 @@ android {
         require(it == "debug" || it == "miniDevRelease") { "Unsupported inspection test build type" }
     }
     namespace = "com.maksimowiczm.foodyou"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         // FoodUs fork identity. Namespace stays com.maksimowiczm.foodyou so the fork's
@@ -186,14 +187,15 @@ android {
         testProguardFiles("src/androidInstrumentedTest/proguard-rules.pro")
     }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
+    val isolatedTest = providers.gradleProperty("foodus.isolatedTest").orNull == "true"
     buildTypes {
         getByName("debug") {
             // Local sandbox identity: debug builds install side-by-side with the release-signed
             // Obtainium app instead of colliding with its package. Distinct id, label, icon, and
             // versionName suffix keep the two visually and technically separate on one device.
-            applicationIdSuffix = ".dev"
+            applicationIdSuffix = if (isolatedTest) ".mcptest" else ".dev"
             versionNameSuffix = "-dev"
-            manifestPlaceholders["applicationLabel"] = "FoodUs Dev"
+            manifestPlaceholders["applicationLabel"] = if (isolatedTest) "FoodUs MCP Test" else "FoodUs Dev"
             manifestPlaceholders["applicationIcon"] = "@mipmap/ic_launcher_preview"
             manifestPlaceholders["applicationRoundIcon"] = "@mipmap/ic_launcher_round_preview"
         }
@@ -232,7 +234,7 @@ android {
     applicationVariants.all {
         val fileVersion = libs.versions.fork.version.name.get().replace('.', '_')
         val channel = when (buildType.name) {
-            "debug" -> "-dev"
+            "debug" -> if (isolatedTest) "-mcptest" else "-dev"
             "release" -> ""
             else -> "-${buildType.name.lowercase()}"
         }

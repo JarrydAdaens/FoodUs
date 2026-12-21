@@ -2,7 +2,7 @@
 name: agenticworkflow
 description: FoodUs context ownership, conditional routing, and delivery continuity.
 metadata:
-  version: "4.0"
+  version: "4.1"
   owner: "Jarryd Adaens"
   repo: "FoodUs (fork of maksimowiczm/FoodYou)"
 ---
@@ -27,6 +27,12 @@ The backlog is an unscheduled Story pool, informally Milestone -1, rather than a
 
 ## Work routing
 
+[Milestone X](milestones/milestone-x.md) holds ideas worth remembering without a
+delivery decision. Add a short entry with the next stable X ID. Only explicit selection
+moves an idea to the [backlog](backlog/backlog-1.md) as unscheduled work or to a
+delivery milestone as a Story. Retain the original ID and link to its new owner.
+X has no delivery queue, completion target or version contribution.
+
 | Work | Read and update |
 | --- | --- |
 | Bounded correction | Affected files, relevant laws, and the applicable check. Update a Story only if its acceptance or status changes. |
@@ -43,7 +49,7 @@ The milestone contains the authoritative Story status. A plan carries its own ex
 
 Use one current `plan.md` for a Story that needs durable acceptance, dependencies, verification, or continuation. Keep objective, scope, decisions, concrete checks, blockers, and the next step together. Phase only when a safe sequential split helps execution; a handover belongs beside the plan when a later session needs one. Record completed work and unresolved checks before stopping an interrupted phase. Extra logs, reviews, scratchpads, and other sidecars are optional unless an active plan, user request, or actual consequence requires them.
 
-The project may use shared planning and execution skills, but installation does not make their entire process mandatory. The owner and current project records decide scope. Resolve dependencies before executing dependent work. For the multiplayer work, `foodus-relay` owns the contract and deploys first; the FoodUs app conforms after the owner releases the documented gate. Never invent a server endpoint to bypass that dependency.
+The project may use shared planning and execution skills, but installation does not make their entire process mandatory. The owner and current project records decide scope. Resolve dependencies before executing dependent work. For [Private Multiplayer](milestones/milestone-3.md), `FoodUs-Server` owns `docs/wire-contract-v2.md` and deploys first. The owner releases each working capability for app integration. Historical v1 and public deployment plans do not release a private gate. Never invent a server endpoint to bypass that dependency.
 
 ## Scoring model: Complexity, Effort, Risk
 

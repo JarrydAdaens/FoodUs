@@ -17,6 +17,21 @@ internal class StaticChangelog(private val appConfig: AppConfig) : Changelog {
     override val versions: List<Version> =
         listOf(
             Version(
+                version = "3.2.57.6",
+                date = LocalDate(2026, 12, 21),
+                newFeatures =
+                    listOf(
+                        "Undo and redo recent edits while FoodUs stays open.",
+                        "See which days have food logged on the calendar.",
+                    ),
+                changes =
+                    listOf(
+                        "Keep your daily goals in view as you scroll through meals.",
+                        "Save a food and close the entry screen in one tap.",
+                        "Pick a date more easily when you copy food to another day.",
+                    ),
+            ),
+            Version(
                 version = "3.2.41.5",
                 date = LocalDate(2026, 10, 28),
                 newFeatures =

@@ -1,4 +1,26 @@
-# Plan: Household proof
+# Plan: Private household proof
+
+## Current direction — 21 December 2026
+
+[Story 15](../../../milestones/milestone-3.md#story-15) owns status and dependencies.
+Use [Private Multiplayer](../../../design.md#private-multiplayer) and FoodUs-Server's
+`docs/wire-contract-v2.md`. The July draft below is historical evidence. Its
+execution steps, old gates, estimates and unanswered questions are superseded.
+
+Record evidence for all 22 checks in §9 of the [addendum](../../../dictations-tier-0/2026-12-21_private-multiplayer.md).
+Start with two phones and one Inner save. Complete the [acceptance matrix](../../../milestones/milestone-3.md#outcome--definition-of-done)
+with synthetic data. Follow [device rules](../../../../AGENTS.md#commands-and-constraints). Agent runtime
+testing uses only the verified SM-A057F. Two-phone acceptance requires separate
+owner-operated peer evidence and remains blocked without it. No emulator, implicit
+installation permission or re-key drill.
+
+Before execution reconcile current source and the released server capabilities.
+Use synthetic regression data, protect existing local records and verify failures
+without exposing personal data. Record evidence and remaining gates here.
+
+## Historical draft and evidence
+
+### Original plan: Household proof
 
 ## Metadata
 

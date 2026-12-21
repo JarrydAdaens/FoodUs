@@ -27,7 +27,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
@@ -40,7 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
@@ -54,11 +57,16 @@ import com.maksimowiczm.foodyou.app.ui.home.shared.HomeState
 import com.maksimowiczm.foodyou.common.compose.utility.LocalDateFormatter
 import com.maksimowiczm.foodyou.common.domain.date.DateProvider
 import com.maksimowiczm.foodyou.common.extension.now
+import com.maksimowiczm.foodyou.app.ui.home.goals.colorOn
+import com.maksimowiczm.foodyou.goals.domain.entity.EnergyBand
+import com.maksimowiczm.foodyou.goals.domain.entity.energyBand
+import com.maksimowiczm.foodyou.goals.domain.repository.GoalsRepository
+import kotlinx.coroutines.flow.combine
+import com.maksimowiczm.foodyou.fooddiary.domain.repository.DiaryCalendarRepository
 import com.maksimowiczm.foodyou.settings.domain.entity.WeekLayout
 import foodyou.app.generated.resources.*
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -111,7 +119,7 @@ private fun CalendarCard(
     }
 
     FoodYouHomeCard(onClick = { showDatePicker = true }, modifier = (modifier).uiName("CalendarCard.FoodYouHomeCard.1", "com.maksimowiczm.foodyou.app.ui.home.shared.FoodYouHomeCard", uiInspectionSource, "CalendarCard")) {
-        Column(modifier = (Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp)).uiName("CalendarCard.Column.1", "androidx.compose.foundation.layout.Column", uiInspectionSource, "CalendarCard")) {
+        Column(modifier = (Modifier.fillMaxWidth().padding(vertical = 4.dp)).uiName("CalendarCard.Column.1", "androidx.compose.foundation.layout.Column", uiInspectionSource, "CalendarCard")) {
             Row(
                 modifier = (Modifier.fillMaxWidth().padding(horizontal = 16.dp)).uiName("CalendarCard.Row.1", "androidx.compose.foundation.layout.Row", uiInspectionSource, "CalendarCard"),
                 verticalAlignment = Alignment.CenterVertically,
@@ -129,7 +137,7 @@ private fun CalendarCard(
                     contentDescription = stringResource(Res.string.action_show_calendar), modifier = Modifier.uiName("CalendarCard.Icon.1", "androidx.compose.material3.Icon", uiInspectionSource, "CalendarCard")
                 )
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             Box(modifier = (Modifier.fillMaxWidth()).uiName("CalendarCard.Box.1", "androidx.compose.foundation.layout.Box", uiInspectionSource, "CalendarCard")) {
                 CalendarCardDatePicker(calendarState = calendarState, colors = colors, modifier = Modifier.uiName("CalendarCard.CalendarCardDatePicker.1", "com.maksimowiczm.foodyou.app.ui.home.calendar.CalendarCardDatePicker", uiInspectionSource, "CalendarCard"))
             }
@@ -170,8 +178,9 @@ private fun CalendarCardDatePickerDialog(
             }
         }, modifier = Modifier.uiName("app.ui.home.calendar.CalendarCardDatePickerDialog.DatePickerDialog.1.root", "androidx.compose.material3.DatePickerDialog", uiInspectionSource, "CalendarCardDatePickerDialog")
     ) {
-        DatePicker(
+        DiaryDatePicker(
             state = state,
+            today = calendarState.referenceDate,
             title = {
                 Row(
                     modifier =
@@ -196,7 +205,7 @@ private fun CalendarCardDatePickerDialog(
                 }
             },
             // It won't fit on small screens, so we need to scroll
-            modifier = (Modifier.verticalScroll(rememberScrollState())).uiName("app.ui.home.calendar.CalendarCardDatePickerDialog.DatePicker.1", "androidx.compose.material3.DatePicker", uiInspectionSource, "CalendarCardDatePickerDialog"),
+            modifier = Modifier.verticalScroll(rememberScrollState()).uiName("CalendarCardDatePickerDialog.DiaryDatePicker.1", "com.maksimowiczm.foodyou.app.ui.home.calendar.DiaryDatePicker", uiInspectionSource, "CalendarCardDatePickerDialog"),
         )
     } }
 }
@@ -230,12 +239,24 @@ private fun CalendarCardDatePicker(
             }
     }
 
+    // Observe whole weeks around the viewport so a swipe doesn't start a query for each day.
+    val visibleWeeks by remember(calendarState) {
+        derivedStateOf {
+            val visible = calendarState.lazyListState.layoutInfo.visibleItemsInfo
+            fun monday(index: Int?) = mondayOf(
+                index?.let { calendarState.zeroDate.plus(it, DateTimeUnit.DAY) } ?: calendarState.selectedDate
+            )
+            monday(visible.firstOrNull()?.index) to monday(visible.lastOrNull()?.index)
+        }
+    }
+    val logged = loggedDays(visibleWeeks.first, visibleWeeks.second.plus(6, DateTimeUnit.DAY))
     LazyRow(modifier = (modifier).uiName("CalendarCardDatePicker.LazyRow.1", "androidx.compose.foundation.lazy.LazyRow", uiInspectionSource, "CalendarCardDatePicker"), state = calendarState.lazyListState) {
         items(calendarState.lazyListCount) {
             val date = calendarState.zeroDate.plus(it.toLong(), DateTimeUnit.DAY)
             DatePickerRowItem(
                 calendarState = calendarState,
                 date = date,
+                band = logged[date],
                 colors = colors,
                 onClick = {
                     calendarState.onDateSelect(date = date, scroll = false)
@@ -277,12 +298,14 @@ private fun FixedWeekStrip(
 
     HorizontalPager(state = pagerState, modifier = (modifier).uiName("FixedWeekStrip.HorizontalPager.1", "androidx.compose.foundation.pager.HorizontalPager", uiInspectionSource, "FixedWeekStrip")) { page ->
         val weekMonday = anchorMonday.plus((page - WEEK_PAGER_ANCHOR).toLong(), DateTimeUnit.WEEK)
+        val logged = loggedDays(weekMonday, weekMonday.plus(6, DateTimeUnit.DAY))
         Row(modifier = (Modifier.fillMaxWidth()).uiName("FixedWeekStrip.Row.1", "androidx.compose.foundation.layout.Row", uiInspectionSource, "FixedWeekStrip")) {
             repeat(7) { dayOffset ->
                 val date = weekMonday.plus(dayOffset.toLong(), DateTimeUnit.DAY)
                 DatePickerRowItem(
                     calendarState = calendarState,
                     date = date,
+                    band = logged[date],
                     colors = colors,
                     onClick = {
                         calendarState.onDateSelect(date = date, scroll = false)
@@ -296,9 +319,22 @@ private fun FixedWeekStrip(
 }
 
 @Composable
+internal fun loggedDays(first: LocalDate, last: LocalDate): Map<LocalDate, EnergyBand> {
+    val repository = koinInject<DiaryCalendarRepository>()
+    val goals = koinInject<GoalsRepository>()
+    val days by remember(repository, goals, first, last) {
+        combine(repository.observeLoggedDays(first, last), goals.observeWeeklyGoals()) { days, week ->
+            days.mapValues { (date, kcal) -> energyBand(kcal, week[date].macronutrientGoal.energyKcal) }
+        }
+    }.collectAsStateWithLifecycle(emptyMap())
+    return days
+}
+
+@Composable
 private fun DatePickerRowItem(
     calendarState: CalendarState,
     date: LocalDate,
+    band: EnergyBand?,
     colors: CalendarCardColors,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -308,6 +344,8 @@ private fun DatePickerRowItem(
     val selectedDate = calendarState.selectedDate
     val dayOfWeek = (date.dayOfWeek.isoDayNumber - 1) % 7
 
+    val label = LocalDateFormatter.current.formatDate(date)
+    val status = if (band != null) stringResource(Res.string.calendar_logged) else null
     val backgroundColor by
         animateColorAsState(
             targetValue =
@@ -331,15 +369,24 @@ private fun DatePickerRowItem(
             label = "Date text color",
         )
 
+    val fallback = if (date == selectedDate || date == referenceDate) color else colors.selectedDateContainerColor
+    val dot = band?.colorOn(backgroundColor, fallback) ?: fallback
     Box(
         modifier =
             (modifier
                 .height(IntrinsicSize.Min)
                 .padding(4.dp)
                 .clip(MaterialTheme.shapes.medium)
+                .semantics {
+                    contentDescription = label
+                    if (status != null) stateDescription = status
+                }
                 .clickable { onClick() }
-                .drawBehind { drawRect(backgroundColor) }
-                .padding(4.dp)).uiName("DatePickerRowItem.Box.1", "androidx.compose.foundation.layout.Box", uiInspectionSource, "DatePickerRowItem"),
+                .drawBehind {
+                    drawRect(backgroundColor)
+                    if (band != null) drawCircle(dot, 2.5.dp.toPx(), Offset(center.x, size.height - 4.dp.toPx()))
+                }
+                .padding(start = 4.dp, end = 4.dp, bottom = 8.dp)).uiName("DatePickerRowItem.Box.1", "androidx.compose.foundation.layout.Box", uiInspectionSource, "DatePickerRowItem"),
         contentAlignment = Alignment.Center,
     ) {
         Column(

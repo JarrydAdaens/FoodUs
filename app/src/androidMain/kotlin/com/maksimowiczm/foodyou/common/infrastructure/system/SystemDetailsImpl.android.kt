@@ -19,6 +19,9 @@ class AndroidSystemDetails(private val context: Context) : SystemDetails, Lifecy
 
     override val languageTag: Flow<String> = languageTagFlow
 
+    override val applicationLanguageTags: String
+        get() = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+
     override fun setLanguage(tag: String) {
         val locale = LocaleListCompat.forLanguageTags(tag)
         AppCompatDelegate.setApplicationLocales(locale)

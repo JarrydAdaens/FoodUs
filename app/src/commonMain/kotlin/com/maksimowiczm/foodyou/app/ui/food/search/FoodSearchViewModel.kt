@@ -3,10 +3,8 @@ package com.maksimowiczm.foodyou.app.ui.food.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
-import com.maksimowiczm.foodyou.app.ui.food.search.RemoteStatus.Companion.toRemoteStatus
 import com.maksimowiczm.foodyou.common.domain.date.DateProvider
-import com.maksimowiczm.foodyou.common.domain.food.ProductSource
-import com.maksimowiczm.foodyou.common.domain.search.searchQuery
+import com.maksimowiczm.foodyou.common.domain.search.SearchQuery
 import com.maksimowiczm.foodyou.common.domain.userpreferences.UserPreferencesRepository
 import com.maksimowiczm.foodyou.common.extension.combine
 import com.maksimowiczm.foodyou.food.domain.entity.NutritionalItemId
@@ -14,23 +12,12 @@ import com.maksimowiczm.foodyou.food.domain.repository.NutritionalItemSearchHist
 import com.maksimowiczm.foodyou.food.search.domain.FoodSearchPreferences
 import com.maksimowiczm.foodyou.food.search.domain.NutritionalItemSearchRepository
 import com.maksimowiczm.foodyou.food.search.domain.NutritionalItemSearchUseCase
-import kotlin.contracts.ExperimentalContracts
-import kotlin.contracts.contract
-import kotlin.time.Clock
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.takeWhile
-import kotlinx.coroutines.flow.update
+import com.maksimowiczm.foodyou.food.search.domain.FoodSearchSource
+import androidx.paging.PagingData
+import com.maksimowiczm.foodyou.food.search.domain.NutritionalItemSearch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 internal class FoodSearchViewModel(
     private val excludedRecipeId: NutritionalItemId.Recipe?,
@@ -41,244 +28,70 @@ internal class FoodSearchViewModel(
     private val dateProvider: DateProvider,
 ) : ViewModel() {
 
-    // Use shared flow to allow emitting same value multiple times
-    private val searchQuery =
-        MutableSharedFlow<String?>(replay = 1).apply { runBlocking { emit(null) } }
-
-    private val filter = MutableStateFlow(FoodFilter())
+    private val searchQuery = MutableSharedFlow<SearchQuery>(replay = 1).apply { tryEmit(SearchQuery.Blank) }
+    private val preferences = foodSearchPreferencesRepository.observe().distinctUntilChanged()
+    private val saveFailed = MutableStateFlow(false)
 
     fun search(query: String?) {
-        viewModelScope.launch { searchQuery.emit(query) }
+        viewModelScope.launch { searchQuery.emit(foodSearchUseCase.submit(query)) }
     }
 
-    fun changeSource(source: FoodFilter.Source) {
-        filter.update { it.copy(source = source) }
+    fun changeSource(source: FoodSearchSource) {
+        viewModelScope.launch {
+            try {
+                foodSearchPreferencesRepository.update { toggle(source) }
+                saveFailed.value = false
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                saveFailed.value = true
+            }
+        }
     }
 
-    private val foodPreferences =
-        foodSearchPreferencesRepository
-            .observe()
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(2_000),
-                initialValue = runBlocking { foodSearchPreferencesRepository.observe().first() },
-            )
+    private fun count(source: FoodSearchSource, query: SearchQuery) =
+        source.type?.let { foodSearchRepository.searchFoodCount(query, it, excludedRecipeId) }
+            ?: foodSearchRepository.searchRecentFoodCount(query, dateProvider.now(), excludedRecipeId)
 
-    private val recentFoodPages =
-        searchQuery.flatMapLatest { query ->
-            foodSearchUseCase.searchRecent(query, excludedRecipeId).cachedIn(viewModelScope)
-        }
-    private val recentFoodState =
-        searchQuery
-            .flatMapLatest { query ->
-                foodSearchRepository.searchRecentFoodCount(
-                    query = searchQuery(query),
-                    now = dateProvider.now(),
-                    excludedRecipeId = excludedRecipeId,
-                )
-            }
-            .map { count ->
-                FoodSourceUiState(
-                    remoteEnabled = RemoteStatus.LocalOnly,
-                    pages = recentFoodPages,
-                    count = count,
-                    alwaysShowFilter = true,
-                )
-            }
-
-    private val yourFoodPages = observeFoodPages(ProductSource.Type.User).cachedIn(viewModelScope)
-    private val yourFoodState =
-        observeFoodCount(ProductSource.Type.User).map { count ->
-            FoodSourceUiState(
-                remoteEnabled = RemoteStatus.LocalOnly,
-                pages = yourFoodPages,
-                count = count,
-                alwaysShowFilter = true,
-            )
-        }
-
-    private val openFoodFactsPages =
-        observeFoodPages(ProductSource.Type.OpenFoodFacts).cachedIn(viewModelScope)
-    private val openFoodFactsState =
-        combine(observeFoodCount(ProductSource.Type.OpenFoodFacts), foodPreferences) { count, prefs ->
-            FoodSourceUiState(
-                remoteEnabled = prefs.isOpenFoodFactsEnabled.toRemoteStatus(),
-                pages = openFoodFactsPages,
-                count = count,
-            )
-        }
-
-    private val usdaPages = observeFoodPages(ProductSource.Type.USDA).cachedIn(viewModelScope)
-    private val usdaState =
-        combine(observeFoodCount(ProductSource.Type.USDA), foodPreferences) { count, prefs ->
-            FoodSourceUiState(
-                remoteEnabled = prefs.isUsdaEnabled.toRemoteStatus(),
-                pages = usdaPages,
-                count = count,
-            )
-        }
-
-    private val swissPages =
-        observeFoodPages(ProductSource.Type.SwissFoodCompositionDatabase).cachedIn(viewModelScope)
-    private val swissState =
-        observeFoodCount(ProductSource.Type.SwissFoodCompositionDatabase).map { count ->
-            FoodSourceUiState(
-                remoteEnabled = RemoteStatus.LocalOnly,
-                pages = swissPages,
-                count = count,
-            )
-        }
-
-    private val afcdPages =
-        observeFoodPages(ProductSource.Type.AustralianFoodCompositionDatabase).cachedIn(viewModelScope)
-
-    // Null while the provider is disabled, so its rows are excluded from search without being
-    // deleted; re-enabling brings them straight back.
-    private val afcdState =
-        combine(
-            observeFoodCount(ProductSource.Type.AustralianFoodCompositionDatabase),
-            foodPreferences,
-        ) { count, prefs ->
-            if (prefs.isAustralianFoodCompositionDatabaseEnabled) {
-                FoodSourceUiState(
-                    remoteEnabled = RemoteStatus.LocalOnly,
-                    pages = afcdPages,
-                    count = count,
-                )
-            } else {
-                null
+    // Availability depends on installed data and provider settings, never on the current search text.
+    private fun available(source: FoodSearchSource): Flow<Boolean> = when (source) {
+        FoodSearchSource.Recent, FoodSearchSource.YourFood -> flowOf(true)
+        FoodSearchSource.AustralianFoodCompositionDatabase ->
+            preferences.map { it.isAustralianFoodCompositionDatabaseEnabled }
+        else -> combine(count(source, SearchQuery.Blank), preferences) { total, prefs ->
+            total > 0 || when (source) {
+                FoodSearchSource.OpenFoodFacts -> prefs.isOpenFoodFactsEnabled
+                FoodSearchSource.USDA -> prefs.isUsdaEnabled
+                else -> false
             }
         }
+    }
 
-    private val swissAndAfcdState =
-        combine(swissState, afcdState) { swiss, afcd -> swiss to afcd }
-
-    private fun observeFoodCount(source: ProductSource.Type) =
-        searchQuery.flatMapLatest { query ->
-            foodSearchRepository.searchFoodCount(
-                query = searchQuery(query),
-                source = source,
-                excludedRecipeId = excludedRecipeId,
-            )
-        }
-
-    private fun observeFoodPages(source: ProductSource.Type) =
-        searchQuery.flatMapLatest { query ->
-            foodSearchUseCase.search(query, source, excludedRecipeId)
-        }
-
-    private val searchHistory =
-        searchHistoryRepository
-            .observeHistory(limit = 10)
-            .map { list -> list.map { it.query } }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(2_000),
-                initialValue = emptyList(),
-            )
-
-    val uiState =
-        combine(
-                recentFoodState,
-                yourFoodState,
-                openFoodFactsState,
-                usdaState,
-                swissAndAfcdState,
-                filter,
-                searchHistory,
-            ) {
-                recentFoodState,
-                yourFoodState,
-                openFoodFactsState,
-                usdaState,
-                swissAndAfcd,
-                filter,
-                searchHistory ->
-                val (swissState, afcdState) = swissAndAfcd
-                FoodSearchUiState(
-                    sources =
-                        buildMap {
-                            put(FoodFilter.Source.Recent, recentFoodState)
-                            put(FoodFilter.Source.YourFood, yourFoodState)
-                            put(FoodFilter.Source.OpenFoodFacts, openFoodFactsState)
-                            put(FoodFilter.Source.USDA, usdaState)
-                            put(FoodFilter.Source.SwissFoodCompositionDatabase, swissState)
-                            if (afcdState != null) {
-                                put(
-                                    FoodFilter.Source.AustralianFoodCompositionDatabase,
-                                    afcdState,
-                                )
-                            }
-                        },
-                    filter = filter,
-                    recentSearches = searchHistory.map { it.query },
-                )
-            }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(2_000),
-                initialValue =
-                    FoodSearchUiState(
-                        sources = emptyMap(),
-                        filter = FoodFilter(),
-                        recentSearches = emptyList(),
-                    ),
-            )
-
-    init {
-        searchQuery
-            .flatMapLatest { query ->
-                if (query == null) {
-                    return@flatMapLatest emptyFlow()
+    private fun sourceState(source: FoodSearchSource): Flow<FoodSourceUiState?> {
+        val visible = available(source).distinctUntilChanged()
+        val checked = preferences.map { source in it.selectedSources }.distinctUntilChanged()
+        // Stop even previously cached remote searches when their checkbox is cleared.
+        val pages = combine(visible, checked) { shown, selected -> shown && selected }
+            .distinctUntilChanged()
+            .flatMapLatest { active ->
+                if (!active) return@flatMapLatest flowOf(PagingData.empty<NutritionalItemSearch>())
+                searchQuery.flatMapLatest { query ->
+                    source.type?.let { foodSearchUseCase.search(query, it, excludedRecipeId) }
+                        ?: foodSearchUseCase.searchRecent(query, excludedRecipeId)
                 }
-
-                val switchFlow =
-                    combine(filter, uiState) { currentFilter, uiState ->
-                        if (
-                            (currentFilter.source != FoodFilter.Source.Recent &&
-                                currentFilter.source != FoodFilter.Source.YourFood) ||
-                                uiState.currentSourceCount.positive()
-                        ) {
-                            return@combine
-                        }
-
-                        val recentCount = uiState.sources[FoodFilter.Source.Recent]?.count
-                        if (recentCount.positive()) {
-                            changeSource(FoodFilter.Source.Recent)
-                            return@combine
-                        }
-
-                        val yourFoodCount = uiState.sources[FoodFilter.Source.YourFood]?.count
-                        if (yourFoodCount.positive()) {
-                            changeSource(FoodFilter.Source.YourFood)
-                            return@combine
-                        }
-
-                        val openFoodFactsCount =
-                            uiState.sources[FoodFilter.Source.OpenFoodFacts]?.count
-                        if (openFoodFactsCount.positive()) {
-                            changeSource(FoodFilter.Source.OpenFoodFacts)
-                            return@combine
-                        }
-
-                        val usdaCount = uiState.sources[FoodFilter.Source.USDA]?.count
-                        if (usdaCount.positive()) {
-                            changeSource(FoodFilter.Source.USDA)
-                            return@combine
-                        }
-                    }
-
-                val now = Clock.System.now().toEpochMilliseconds()
-                val deadline = now + 100L
-                switchFlow.takeWhile { Clock.System.now().toEpochMilliseconds() < deadline }
             }
-            .launchIn(viewModelScope)
+            .cachedIn(viewModelScope)
+        val matches = searchQuery.flatMapLatest { count(source, it) }
+        return combine(visible, checked, matches) { shown, selected, total ->
+            if (shown) FoodSourceUiState(source, selected, pages, total) else null
+        }
     }
-}
 
-@OptIn(ExperimentalContracts::class)
-private fun Int?.positive(): Boolean {
-    contract { returns(true) implies (this@positive != null) }
-
-    return this != null && this > 0
+    val uiState = combine(
+        FoodSearchSource.entries.map(::sourceState).combine(),
+        searchHistoryRepository.observeHistory(limit = 10),
+        saveFailed,
+    ) { sources, history, failed ->
+        FoodSearchUiState(sources.filterNotNull(), history.map { it.query.query }, failed)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(2_000), FoodSearchUiState())
 }

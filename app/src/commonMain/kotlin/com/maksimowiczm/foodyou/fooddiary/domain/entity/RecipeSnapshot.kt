@@ -22,6 +22,7 @@ data class RecipeSnapshot(
     val calculationVersion: Int = 1,
     val reportedNutrition: ReportedNutrition? = null,
     val reportedComponents: List<ReportedRecipeComponent> = emptyList(),
+    override val foodKey: String? = null,
 ) : NutritionalItemSnapshot {
     val isReported: Boolean get() = calculationVersion == 2
 

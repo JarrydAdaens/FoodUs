@@ -19,9 +19,13 @@ interface NutritionalItemDiaryEntryRepository {
         date: LocalDate,
         food: NutritionalItemSnapshot,
         createdAt: LocalDateTime,
+        eaten: Boolean? = date <= createdAt.date,
     ): NutritionalItemDiaryEntryId
 
     suspend fun update(entry: NutritionalItemDiaryEntry)
+
+    /** Increment the stored portion atomically, returning false if missing or unsupported. */
+    suspend fun addServing(id: NutritionalItemDiaryEntryId): Boolean
 
     suspend fun delete(id: NutritionalItemDiaryEntryId)
 }

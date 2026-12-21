@@ -15,6 +15,10 @@ interface DateFormatter {
      */
     val weekDayNamesShort: List<String>
 
+    /** Localized narrow weekday labels in Monday-first order for month grids. */
+    val weekDayNamesNarrow: List<String>
+        get() = listOf("M", "T", "W", "T", "F", "S", "S")
+
     /**
      * Formats the specified [date] as a string in the "LLLL yyyy" format.
      *
@@ -35,6 +39,9 @@ interface DateFormatter {
      * For example, in English (US), this could return "23 February 2025, Sunday".
      */
     fun formatDate(date: LocalDate): String
+
+    /** Abbreviated weekday and month, for example "Wed 16 Dec 2026". */
+    fun formatCompactDate(date: LocalDate): String = formatDateShort(date)
 
     /**
      * Formats the specified [date] as a string in the "d MMMM yyyy" format.

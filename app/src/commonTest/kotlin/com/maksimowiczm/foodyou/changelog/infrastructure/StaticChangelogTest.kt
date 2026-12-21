@@ -15,33 +15,36 @@ class StaticChangelogTest {
     fun historyContainsThePreparedReleasePublishedHistoryAndFoundingAnnouncementNewestFirst() {
         val versions = StaticChangelog(config()).versions
         assertEquals(
-            listOf("3.2.41.5", "3.2.39.4", "2.23.0", "2.19.1", "1.0 announcement"),
+            listOf("3.2.57.6", "3.2.41.5", "3.2.39.4", "2.23.0", "2.19.1", "1.0 announcement"),
             versions.map { it.version },
         )
         assertEquals(
             listOf(
-                LocalDate(2026, 10, 28), LocalDate(2026, 10, 26), LocalDate(2026, 7, 27),
+                LocalDate(2026, 12, 21), LocalDate(2026, 10, 28), LocalDate(2026, 10, 26), LocalDate(2026, 7, 27),
                 LocalDate(2026, 7, 26), LocalDate(2026, 7, 24),
             ),
             versions.map { it.date },
         )
         assertTrue(versions.zipWithNext().all { (newer, older) -> newer.date > older.date })
-        val latest = versions[0]
+        val candidate = versions.first()
+        assertTrue(candidate.newFeatures.any { "Undo and redo" in it })
+        assertTrue(candidate.changes.any { "daily goals" in it })
+        val latest = versions[1]
         assertTrue(latest.newFeatures.any { "one library" in it })
         assertTrue(latest.newFeatures.any { "text only" in it })
         assertTrue(latest.newFeatures.any { "date, time or meal slot" in it })
-        val previous = versions[1]
+        val previous = versions[2]
         assertTrue(previous.newFeatures.any { "Choose which foods" in it })
         assertTrue(previous.changes.any { "Copy, move or delete" in it })
         assertTrue(previous.bugFixes.any { "nutrition details" in it })
-        listOf(latest, previous).forEach {
+        listOf(candidate, latest, previous).forEach {
             assertTrue((it.newFeatures + it.changes + it.bugFixes).size in 1..5)
         }
-        assertTrue(versions[2].newFeatures.any { "system prompt" in it && "one-off hint" in it })
-        assertTrue(versions[2].changes.any { "provider's website" in it })
-        assertTrue(versions[3].changes.any { "FoodUs launcher icon" in it })
-        assertTrue(versions[3].bugFixes.any { "privacy policy" in it })
-        val announcement = versions[4].changes.joinToString(" ")
+        assertTrue(versions[3].newFeatures.any { "system prompt" in it && "one-off hint" in it })
+        assertTrue(versions[3].changes.any { "provider's website" in it })
+        assertTrue(versions[4].changes.any { "FoodUs launcher icon" in it })
+        assertTrue(versions[4].bugFixes.any { "privacy policy" in it })
+        val announcement = versions[5].changes.joinToString(" ")
         assertTrue("ACME Food App" in announcement && "later renamed FoodUs" in announcement)
         assertTrue("not a published 1.0 release" in announcement)
         versions.forEach { version ->
@@ -55,7 +58,7 @@ class StaticChangelogTest {
 
     @Test
     fun repositorySelectsExactForkVersionEvenWhenUpstreamIdentityDisagrees() = runBlocking {
-        listOf("3.2.41.5", "3.2.39.4", "2.23.0", "2.19.1").forEach { fork ->
+        listOf("3.2.57.6", "3.2.41.5", "3.2.39.4", "2.23.0", "2.19.1").forEach { fork ->
             val changelog = ChangelogRepositoryImpl(config(fork = fork, upstream = "3.4.9"))
                 .observe().first()
             assertEquals(fork, changelog.currentVersion?.version)
@@ -73,7 +76,7 @@ class StaticChangelogTest {
             .forEach { fork ->
                 val changelog = StaticChangelog(config(fork = fork))
                 assertNull(changelog.currentVersion, "Unexpected current entry for $fork")
-                assertEquals(5, changelog.versions.size)
+                assertEquals(6, changelog.versions.size)
             }
     }
 

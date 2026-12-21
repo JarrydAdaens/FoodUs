@@ -40,6 +40,7 @@ data class Product(
     val factBasis: ProductFactBasis = ProductFactBasis.METRIC_100,
     val referencePortion: PortionDescription? = null,
     val nutritionMetadata: NutritionMetadata? = null,
+    val sourceRecordId: String? = null,
 ) : NutritionalItem {
     override val totalWeight: Double? = packageWeight
 

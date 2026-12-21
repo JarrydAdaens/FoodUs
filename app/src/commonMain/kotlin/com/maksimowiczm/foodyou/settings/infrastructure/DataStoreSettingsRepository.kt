@@ -28,6 +28,7 @@ internal class DataStoreSettingsRepository(dataStore: DataStore<Preferences>) :
             nutrientsOrder = this.getNutrientsOrder(SettingsPreferencesKeys.nutrientsOrder),
             secureScreen = this[SettingsPreferencesKeys.secureScreen] ?: false,
             homeCardOrder = this.getHomeCardOrder(SettingsPreferencesKeys.homeCardOrder),
+            remainingEnergyFirst = this[SettingsPreferencesKeys.remainingEnergyFirst] ?: false,
             expandGoalCard = this[SettingsPreferencesKeys.expandGoalCard] ?: true,
             onboardingFinished = this[SettingsPreferencesKeys.onboardingFinished] ?: false,
             energyFormat = this.getEnergyFormat(SettingsPreferencesKeys.energyFormat),
@@ -46,6 +47,7 @@ internal class DataStoreSettingsRepository(dataStore: DataStore<Preferences>) :
         setNutrientsOrder(SettingsPreferencesKeys.nutrientsOrder, updated.nutrientsOrder)
         this[SettingsPreferencesKeys.secureScreen] = updated.secureScreen
         setHomeCardOrder(SettingsPreferencesKeys.homeCardOrder, updated.homeCardOrder)
+        this[SettingsPreferencesKeys.remainingEnergyFirst] = updated.remainingEnergyFirst
         this[SettingsPreferencesKeys.expandGoalCard] = updated.expandGoalCard
         this[SettingsPreferencesKeys.onboardingFinished] = updated.onboardingFinished
         setEnergyFormat(SettingsPreferencesKeys.energyFormat, updated.energyFormat)
@@ -149,7 +151,7 @@ private fun MutablePreferences.setInstantAsEpochSeconds(
         else -> this[key] = epochSeconds
     }
 
-private object SettingsPreferencesKeys {
+internal object SettingsPreferencesKeys {
     val librarySortOrder = stringPreferencesKey("settings:librarySortOrder")
     val uiNameBarEnabled = booleanPreferencesKey("settings:uiNameBarEnabled")
     val uiNameBarIncludeHierarchy = booleanPreferencesKey("settings:uiNameBarIncludeHierarchy")
@@ -159,6 +161,7 @@ private object SettingsPreferencesKeys {
     val nutrientsOrder = stringPreferencesKey("settings:nutrientsOrder")
     val secureScreen = booleanPreferencesKey("settings:secureScreen")
     val homeCardOrder = stringPreferencesKey("settings:homeCardOrder")
+    val remainingEnergyFirst = booleanPreferencesKey("settings:remainingEnergyFirst")
     val expandGoalCard = booleanPreferencesKey("settings:expandGoalCard")
     val onboardingFinished = booleanPreferencesKey("settings:onboardingFinished")
     val energyFormat = intPreferencesKey("settings:energyFormat")
